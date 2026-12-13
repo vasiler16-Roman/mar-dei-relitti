@@ -541,10 +541,11 @@ function buildLayer(){
 }
 /* ---- interfaccia e grafica ---- */
 function btn(t,fn,alt){const b=document.createElement('button');b.textContent=t;if(alt)b.className='alt';b.onclick=fn;$('actions').appendChild(b)}
-/* tiro entro 45 secondi (poi parte da solo); fine turno automatica se non c'è nessuno da attaccare */
+/* tiro entro 45 secondi (poi si salta il turno); fine turno automatica se non c'è nessuno da attaccare */
 const ROLL_SEC=45;let tick=0,limit={};
 function countdown(b){const k=round+'-'+cur,g=gen,label=b.textContent;if(limit.k!=k)limit={k,end:Date.now()+ROLL_SEC*1000};
- const f=()=>{if(g!=gen||over||!b.isConnected)return clearInterval(tick);const s=Math.ceil((limit.end-Date.now())/1000);if(s>0)b.textContent=label+' · '+s+' s';else{clearInterval(tick);b.click()}};tick=setInterval(f,250);f()}
+ const f=()=>{if(g!=gen||over||!b.isConnected)return clearInterval(tick);const s=Math.ceil((limit.end-Date.now())/1000);if(s>0)b.textContent=label+' · '+s+' s';else{clearInterval(tick);typeof act=='function'?act({k:'skip'}):skipTurn()}};tick=setInterval(f,250);f()}
+function skipTurn(){log('⏱️ '+NAMES[cur]+' non ha tirato in tempo: turno saltato');next()}
 function autoEnd(b){const g=gen;b.style.display='none';setTimeout(()=>{if(g==gen&&!over&&!busy&&b.isConnected)b.click()},1200)}
 function ui(){
  clearInterval(tick);
@@ -629,7 +630,7 @@ async function decide(owner,fn){const n=NET;if(!n)return fn();
  waiting('⏳ Sta giocando '+NAMES[owner]+'…');const v=await n.next('d');waiting('');return v}
 function act(a){if(NET)NET.send({t:'a',a});return doAct(a)}
 async function doAct(a){
- if(a.k=='roll'){await throwDice();ui()}else if(a.k=='move')await moveTo(a.x,a.y);else if(a.k=='stay'){moved=true;reach=null;ui()}else if(a.k=='attack')await attack(P[a.o]);else if(a.k=='end')next()}
+ if(a.k=='roll'){await throwDice();ui()}else if(a.k=='move')await moveTo(a.x,a.y);else if(a.k=='stay'){moved=true;reach=null;ui()}else if(a.k=='attack')await attack(P[a.o]);else if(a.k=='end')next();else if(a.k=='skip')skipTurn()}
 async function follow(n){while(n.live){const a=await n.next('a'),g=gen;while(n.live&&g==gen&&(busy||cur==n.me))await new Promise(r=>setTimeout(r,80));if(!n.live||g!=gen)return;await doAct(a)}}
 const stateHash=()=>JSON.stringify([round,cur,P.map(p=>[p.x,p.y,p.stuck,[...p.hand].sort()]),[...spots].slice(0,12)]);
 function mulberry(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
