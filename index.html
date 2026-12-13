@@ -160,7 +160,7 @@ function start(o){
  const homes=homeList();
  for(let i=0;i<n;i++){const[hx,hy]=homes[i];
   P.push({i,goal:null,told:false,stuck:null,x:hx,y:hy,hx,hy,need:pick(MISSIONS),hand:['oro','argento','rum',fortune()],ai:i>=hu,last:null})}
- humans=hu;if(hu==1){P[0].skin=wallet.ship;P[0].upg={...wallet.upg};if(P[0].upg.stiva)P[0].hand.push(fortune())}scatter();makeFog();buildLayer();cur=0;round=1;over=false;busy=false;msgs=[];lastHuman=-1;span=Math.min(N,17);
+ humans=hu;if(hu==1){P[0].skin=wallet.ship;P[0].upg={...wallet.upg};if(P[0].upg.stiva)P[0].hand.push(fortune())}scatter();makeFog();buildLayer();cur=0;round=1;over=false;busy=false;msgs=[];lastHuman=-1;limit={};span=Math.min(N,17);
  $('setup').hidden=true;$('game').hidden=false;log('⚓ I pirati salpano!');turn()
 }
 const count=(p,k)=>p.hand.filter(c=>c==k).length;
@@ -541,7 +541,13 @@ function buildLayer(){
 }
 /* ---- interfaccia e grafica ---- */
 function btn(t,fn,alt){const b=document.createElement('button');b.textContent=t;if(alt)b.className='alt';b.onclick=fn;$('actions').appendChild(b)}
+/* tiro entro 45 secondi (poi parte da solo); fine turno automatica se non c'è nessuno da attaccare */
+const ROLL_SEC=45;let tick=0,limit={};
+function countdown(b){const k=round+'-'+cur,g=gen,label=b.textContent;if(limit.k!=k)limit={k,end:Date.now()+ROLL_SEC*1000};
+ const f=()=>{if(g!=gen||over||!b.isConnected)return clearInterval(tick);const s=Math.ceil((limit.end-Date.now())/1000);if(s>0)b.textContent=label+' · '+s+' s';else{clearInterval(tick);b.click()}};tick=setInterval(f,250);f()}
+function autoEnd(b){const g=gen;b.style.display='none';setTimeout(()=>{if(g==gen&&!over&&!busy&&b.isConnected)b.click()},1200)}
 function ui(){
+ clearInterval(tick);
  const p=P[cur],me=NET?P[NET.me]:p.ai?P[Math.max(0,lastHuman)]:p;
  $('status').innerHTML='<b style="color:'+COL[cur]+'">●  Turno di '+NAMES[cur]+(p.ai?' (computer)':NET?(cur==NET.me?' (tu)':''):'')+'</b> · giro '+round+'<br><small>'+P.map(q=>NAMES[q.i]+': '+q.hand.length+' carte').join(' · ')+'</small>';
  $('hand').innerHTML='<b>Missione '+NAMES[me.i]+':</b> '+needs(me).map(k=>mini(k)+' '+NAME[k]+' '+Math.min(count(me,k),me.need[k])+'/'+me.need[k]).join(' · ')+(me.goal&&me.told?' <b style="color:var(--gold)">→ seppellisci: '+me.goal.name+'</b>':'')+'<br>'+me.hand.map(cardHtml).join('');
@@ -549,9 +555,9 @@ function ui(){
  $('actions').innerHTML='';
  if(over)btn('Nuova partita',()=>{if(NET){NET.send({t:'bye'});leave()}$('game').hidden=true;$('setup').hidden=false;fit()});
  else if(mine(p)&&!busy){
-  if(roll==null)btn(nd>1?'🎲🎲 Tira i dadi':'🎲 Tira il dado',()=>act({k:'roll'}));
+  if(roll==null){btn(nd>1?'🎲🎲 Tira i dadi':'🎲 Tira il dado',()=>act({k:'roll'}));countdown($('actions').lastChild)}
   else if(!moved){const s=document.createElement('span');s.textContent='Tocca una casella chiara (max '+roll+')';$('actions').appendChild(s);btn('Resta fermo',()=>act({k:'stay'}),1)}
-  else{foes().forEach(o=>btn('⚔️ Attacca '+NAMES[o.i],()=>act({k:'attack',o:o.i})));btn('Fine turno',()=>act({k:'end'}),1)}
+  else{foes().forEach(o=>btn('⚔️ Attacca '+NAMES[o.i],()=>act({k:'attack',o:o.i})));btn('Fine turno',()=>act({k:'end'}),1);if(!foes().length)autoEnd($('actions').lastChild)}
  }else if(NET&&!mine(p)){const t=document.createElement('span');t.textContent='Tocca a '+NAMES[cur]+'…';$('actions').appendChild(t)}
  paint()
 }
