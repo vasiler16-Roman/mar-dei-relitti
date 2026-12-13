@@ -76,7 +76,7 @@ main{max-width:none;padding:8px}main>h1{display:none}
 @media (orientation:landscape) and (max-height:600px){#cover canvas.scn.mg{width:min(92vw,(100vh - 130px)*1.5);max-height:none}#cover:has(canvas.mg) h1,#cover:has(canvas.mg) p:not(.st){display:none}#cover canvas.scn{width:auto;height:auto;max-width:90vw;max-height:58vh}.coin{width:40px;height:40px}.tray{grid-template-columns:repeat(5,40px)!important;padding:6px}}
 #online{position:fixed;top:calc(6px + env(safe-area-inset-top));right:8px;z-index:4;padding:7px 14px;font-size:15px}
 #wait{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;background:#0b2233ee;border:2px solid #c9922f;border-radius:20px;padding:8px 16px;display:none;white-space:nowrap;pointer-events:none}
-#nick,#fq{font-size:18px;padding:8px;border-radius:8px;border:2px solid #c9922f;width:12em;max-width:80vw;text-align:center}#max{font-size:20px;padding:4px 10px;border-radius:8px}.dim{color:#9fb6c2;font-size:13px}.prow{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:5px 0;flex-wrap:wrap}.prow span{padding-left:6px;text-align:left;flex:1;min-width:9em}.prow button{padding:7px 9px;font-size:13px}#flist{width:min(420px,92vw)}
+#nick,#fq{font-size:18px;padding:8px;border-radius:8px;border:2px solid #c9922f;width:12em;max-width:80vw;text-align:center}#max{font-size:20px;padding:4px 10px;border-radius:8px}.dim{color:#9fb6c2;font-size:13px}.prow{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:5px 0;flex-wrap:wrap}.prow span{padding-left:6px;text-align:left;flex:1;min-width:9em}.prow button{padding:7px 9px;font-size:13px}#flist,#found{width:min(420px,92vw)}
 #side{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;max-height:70vh;max-height:70dvh;overflow:auto;z-index:8;background:#12293af7;border:2px solid #c9922f;border-radius:16px 16px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box}#side>.row:first-child{justify-content:space-between;margin-top:0}#msgs{max-height:34vh;overflow:auto;word-break:break-word}#side input{flex:1;min-width:0;font-size:16px;padding:9px;border-radius:8px;border:2px solid #c9922f}
 #toast{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:10;background:#0b2233f5;border:2px solid #c9922f;border-radius:14px;padding:9px 14px;max-width:88vw;display:none;text-align:center}
 #code{font-size:30px;width:7em;text-align:center;letter-spacing:6px;text-transform:uppercase;border-radius:10px;border:3px solid #c9922f;padding:8px}.code{font-size:44px;letter-spacing:10px;font-weight:700;margin:4px;user-select:all}
@@ -698,10 +698,29 @@ function drawer(kind){const old=$('side'),draft=old&&$('msg')?$('msg').value:'';
  s.appendChild(button(MIC?'🎤 Voce accesa · tocca per spegnere':'🎤 Accendi la voce (solo amici)',toggleMic,!!MIC));
  s.appendChild(el('div','dim','La voce parte tra due amici quando l\'hanno accesa tutti e due.'))}
 
+/* ---- elenco giocatori (Firebase, accesso anonimo): per cercare per nome. La chiave web è pubblica per natura, proteggono le regole del database. ---- */
+const FB={key:'AIzaSyD_mz0s9PRL9zhQNS5kTYEwsYzr7Ze8oDQ',db:'https://mar-dei-relitti-default-rtdb.europe-west1.firebasedatabase.app'};
+let fbAuth=null,published='';
+async function fbJson(url,opt){const r=await fetch(url,opt),j=await r.json().catch(()=>null);if(!r.ok)throw Error((j&&(j.error.message||j.error))||r.status);return j}
+async function fbToken(){
+ if(fbAuth&&fbAuth.until>Date.now())return fbAuth;const saved=load('mdr-fb',null);let j=null;
+ if(saved)j=await fbJson('https://securetoken.googleapis.com/v1/token?key='+FB.key,{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:saved})}).then(x=>({token:x.id_token,refresh:x.refresh_token,uid:x.user_id})).catch(()=>null);
+ if(!j)j=await fbJson('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'}).then(x=>({token:x.idToken,refresh:x.refreshToken,uid:x.localId}));
+ keep('mdr-fb',j.refresh);return fbAuth={...j,until:Date.now()+50*60000}}
+async function publish(){const name=ME.name;if(!name||published==name)return;try{const a=await fbToken();await fbJson(FB.db+'/players/'+a.uid+'.json?auth='+a.token,{method:'PUT',body:JSON.stringify({id:ME.id,name,n:name.toLowerCase()})});published=name}catch(e){console.warn('elenco giocatori:',e.message)}}
+async function findByName(q){const a=await fbToken(),k=q.toLowerCase(),j=await fbJson(FB.db+'/players.json?'+new URLSearchParams({auth:a.token,orderBy:'"n"',startAt:JSON.stringify(k),endAt:JSON.stringify(k+''),limitToFirst:'20'}));
+ return Object.values(j||{}).map(r=>({id:cleanId(r.id),name:clean(r.name)})).filter(r=>r.id.length==6&&r.id!=ME.id&&r.name)}
+
 /* ---- presenza: per cercare un giocatore tramite ID (deve avere il gioco aperto) ---- */
-function goHome(){if(HOME&&!HOME.destroyed)return;const p=HOME=newPeer(PRE+'u-'+ME.id);
+function goHome(){publish();if(HOME&&!HOME.destroyed)return;const p=HOME=newPeer(PRE+'u-'+ME.id);
  p.on('error',e=>{if(e.type=='unavailable-id'&&HOME==p){HOME=null;p.destroy()}});
  p.on('connection',c=>c.on('data',m=>{const id=cleanId(m.id);if(m.t=='friend'&&c.peer==PRE+'u-'+id&&id!=ME.id)request(id,m.name,()=>c.open&&c.send({t:'ok',name:ME.name||ME.id}))}))}
+async function search(q,say){q=q.trim();const box=$('found');box.textContent='';if(q.length<2)return say('Scrivi almeno 2 lettere del nome, oppure l\'ID.');say('Cerco…');
+ let list=[],err='';try{list=await findByName(q)}catch(e){err=e.message}
+ if(!box.isConnected)return;
+ if(list.length){say('Tocca "Amico" per inviare la richiesta. L\'altro deve avere il gioco aperto su "Online".');list.forEach(r=>{const row=el('div','prow');row.append(el('span','',r.name+' · ID '+r.id),isFriend(r.id)?el('small','','✔ amico'):button('➕ Amico',()=>searchId(r.id,say),1));box.appendChild(row)});return}
+ if(/^[A-Z0-9]{6}$/i.test(q))return searchId(q,say);
+ say(err?'Ricerca per nome non disponibile ('+err+').':'Nessun giocatore con questo nome.')}
 function searchId(id,say){id=cleanId(id);if(id.length!=6)return say('L\'ID ha 6 caratteri.');if(id==ME.id)return say('Questo è il tuo ID.');if(isFriend(id))return say('È già tra i tuoi amici.');
  goHome();say('Cerco…');const p=HOME,fail=e=>{if(e.type=='peer-unavailable')say('Nessuno trovato: l\'altro deve avere il gioco aperto su "Online".')};p.on('error',fail);
  const go=()=>{const c=p.connect(PRE+'u-'+id,{reliable:true});c.on('open',()=>{say('Trovato. Richiesta inviata, aspetta che accetti.');c.send({t:'friend',id:ME.id,name:ME.name||ME.id})});c.on('data',m=>{if(m.t=='ok'){addFriend(id,m.name);say('🤝 '+(clean(m.name)||id)+' è tra i tuoi amici.')}})};
@@ -712,8 +731,8 @@ function panel(html,btns){const c=show(html+'<p class="st"></p><div class="row" 
 const cancel=()=>{leave();hide()};
 const myName=()=>ME.name||'Pirata '+ME.id.slice(0,3);
 function onlineMenu(){leave();goHome();const u=panel('<h1>🌍 Gioca online</h1><label>Il tuo nome<br><input id="nick" maxlength="14" placeholder="Nome"></label><p>Il tuo ID: <b class="myid"></b></p>',[['Crea stanza',hostRoom],['Entra con un codice',()=>joinRoom('')],['👥 Amici',friendsMenu,1],['Annulla',cancel,1]]);
- const i=$('nick');i.value=ME.name;i.oninput=()=>{ME.name=clean(i.value);keep('mdr-me',ME)};u.c.querySelector('.myid').textContent=ME.id}
-function friendsMenu(){goHome();const u=panel('<h1>👥 Amici</h1><input id="fq" maxlength="14" autocomplete="off" placeholder="Nome o ID"><div id="flist"></div>',[['Cerca e aggiungi per ID',()=>searchId($('fq').value,u.st)],['Indietro',onlineMenu,1]]);
+ const i=$('nick');i.value=ME.name;i.oninput=()=>{ME.name=clean(i.value);keep('mdr-me',ME)};i.onchange=publish;u.st('Con il nome scritto, gli altri giocatori possono trovarti cercandolo.');u.c.querySelector('.myid').textContent=ME.id}
+function friendsMenu(){goHome();const u=panel('<h1>👥 Amici</h1><input id="fq" maxlength="14" autocomplete="off" placeholder="Nome o ID"><div id="found"></div><p class="dim">I tuoi amici</p><div id="flist"></div>',[['Cerca',()=>search($('fq').value,u.st)],['Indietro',onlineMenu,1]]);
  const draw=()=>{const box=$('flist');if(!box)return;box.textContent='';const q=$('fq').value.trim().toLowerCase(),list=FRIENDS.filter(f=>(f.name+' '+f.id).toLowerCase().includes(q));
   if(!list.length)box.appendChild(el('p','dim',FRIENDS.length?'Nessun amico con questo nome o ID.':'Ancora nessun amico.'));
   list.forEach(f=>{const row=el('div','prow');row.append(el('span','',f.name+' · ID '+f.id),button('Rimuovi',()=>{FRIENDS=FRIENDS.filter(x=>x.id!=f.id);keep('mdr-friends',FRIENDS);draw()},1));box.appendChild(row)})};
@@ -727,7 +746,7 @@ function hostRoom(){leave();const code=rand(5),link=location.origin+location.pat
   guests.forEach((g,i)=>{g.index=i+1;g.net=n});NET=n;const o={t:'start',seed:Math.random()*2**31|0,nd:+$('nd').value,size:+$('size').value,roster:list};
   conns.forEach((c,i)=>c&&c.send({...o,me:i}));hide();begin(o)}
  $('max').onchange=e=>{max=Math.max(+e.target.value,guests.length+1);e.target.value=max;draw();if(guests.length+1>=max)go()};
- u.st('Preparo la stanza…');startBtn().disabled=true;const p=PEER=newPeer(PRE+code);answering(p);
+ publish();u.st('Preparo la stanza…');startBtn().disabled=true;const p=PEER=newPeer(PRE+code);answering(p);
  p.on('open',draw);
  p.on('error',e=>{if(PEER==p&&!NET)u.st('Errore di collegamento ('+e.type+'). Riprova.')});
  p.on('connection',conn=>{let g=null;
@@ -737,7 +756,7 @@ function hostRoom(){leave();const code=rand(5),link=location.origin+location.pat
   conn.on('close',()=>{if(!g)return;if(!started){guests.splice(guests.indexOf(g),1);draw()}else if(NET==g.net&&NET){const name=NET.roster[g.index].name;NET.send({t:'bye',gone:name});lost('Collegamento con '+name+' perso.')}})})}
 function joinRoom(pre){leave();goHome();const u=panel('<h1>Entra in una stanza</h1><input id="nick" maxlength="14" placeholder="Il tuo nome"><br><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="CODICE"><div id="who"></div>',[['Entra',go_],['Annulla',cancel,1]]);
  const nick=$('nick'),inp=$('code');nick.value=ME.name;nick.oninput=()=>{ME.name=clean(nick.value);keep('mdr-me',ME)};inp.value=pre;let tm;
- function go_(){const code=inp.value.trim().toUpperCase();if(code.length!=5)return u.st('Il codice ha 5 caratteri.');leave();u.st('Mi collego…');const p=PEER=newPeer();answering(p);let n=null,heard=false;
+ function go_(){const code=inp.value.trim().toUpperCase();if(code.length!=5)return u.st('Il codice ha 5 caratteri.');leave();publish();u.st('Mi collego…');const p=PEER=newPeer();answering(p);let n=null,heard=false;
   clearTimeout(tm);tm=setTimeout(()=>{if(PEER==p&&!heard)u.st('Nessuna risposta. Controlla il codice; se è giusto, la rete potrebbe bloccare il collegamento: prova con i dati mobili.')},15000);
   p.on('error',e=>{if(PEER==p&&!NET)u.st(e.type=='peer-unavailable'?'Stanza non trovata. Controlla il codice.':'Errore di collegamento ('+e.type+'). Riprova.')});
   p.on('open',()=>{const conn=p.connect(PRE+code,{reliable:true});
