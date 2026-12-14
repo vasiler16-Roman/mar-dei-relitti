@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Pannello creatore · Mar dei Relitti</title>
+<style>
+body{margin:0;background:#0d2230;color:#f4ead2;font:15px system-ui,sans-serif;padding:10px;max-width:760px;margin:auto}
+h1{font-size:21px}h2{font-size:17px;margin:18px 0 6px;color:#ffd34d}
+input,select,textarea,button{font:inherit;padding:8px;border-radius:8px;border:2px solid #c9922f;background:#fff;color:#111;max-width:100%;box-sizing:border-box}
+button{background:#c9922f;color:#1b1204;font-weight:700;cursor:pointer}button.alt{background:#163446;color:#f4ead2}
+input[type=number]{width:6em}input[type=checkbox]{width:18px;height:18px}textarea{width:100%}
+nav{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;background:#0d2230;padding:6px 0}
+.card{background:#12293a;border:1px solid #2d5670;border-radius:12px;padding:8px 10px;margin:7px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:5px 0}.dim{color:#9fb6c2;font-size:13px}code{user-select:all;word-break:break-all;color:#ffd34d}
+#msg{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:#06131d;border:2px solid #c9922f;border-radius:12px;padding:8px 14px;display:none;max-width:90vw}
+</style></head><body>
+<h1>🏴‍☠️ Pannello creatore</h1><div id="app"></div><div id="msg"></div>
+<script>
+const KEY='AIzaSyD_mz0s9PRL9zhQNS5kTYEwsYzr7Ze8oDQ',DB='https://mar-dei-relitti-default-rtdb.europe-west1.firebasedatabase.app';
+const SHIPS=[['base','Brigantino',0,0],['corvo','Corvo Nero',600,0],['corallo','Regina di Corallo',900,3],['spettro','Vascello Fantasma',1500,8],['aurea',"Galeone d'Oro",2500,15],['squalo','Squalo Grigio',1200,5],['drago','Drago Rosso',2000,12],['onda','Onda Scura',3000,20],['leviatano','Leviatano',4000,30],['regina','Regina degli Abissi',5000,40]];
+const UPG=[['cannoni','Cannoni',[[400,0],[800,3],[1400,6],[2000,10],[3000,18]]],['vele','Vele',[[300,0],[600,2],[1100,5],[1700,9],[2500,14]]],['stiva','Stiva segreta',[[800,5]]]];
+const RANGE={20:[2,2],40:[2,5],60:[4,6],80:[5,8],100:[6,8]};
+const GAMES=[['m_cannone','Cannone'],['m_polpo','Coppe del Polpo'],['m_doblone','Doblone'],['m_tamburi','Tamburi'],['m_granchio','Granchio'],['m_chiavi','Chiavi']];
+const $=id=>document.getElementById(id);
+const el=(tag,props,...kids)=>{const e=Object.assign(document.createElement(tag),props||{});e.append(...kids.filter(k=>k!=null&&k!==false));return e};
+const btn=(t,fn,alt)=>el('button',{className:alt?'alt':'',textContent:t,onclick:fn});
+const card=(...k)=>el('div',{className:'card'},...k),row=(...k)=>el('div',{className:'row'},...k),dim=t=>el('div',{className:'dim',textContent:t});
+const label=(t,i)=>el('label',{},t+' ',i);
+const numIn=v=>el('input',{type:'number',min:0,value:v});
+let msgT;function say(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(msgT);msgT=setTimeout(()=>m.style.display='none',4000)}
+const parse=(s,d)=>{try{return JSON.parse(s)||d}catch(e){return d}};
+let S=null;try{S=JSON.parse(sessionStorage.getItem('mdr-admin'))}catch(e){}
+let ADMIN=false,DATA={},CFG={},tab='players',picked=new Set(),filter='';
+
+async function j(url,opt){const r=await fetch(url,opt),x=await r.json().catch(()=>null);if(!r.ok)throw Error((x&&x.error&&(x.error.message||x.error))||r.status);return x}
+async function token(){if(S.until>Date.now())return S.token;const x=await j('https://securetoken.googleapis.com/v1/token?key='+KEY,{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:S.refresh})});
+ S={...S,token:x.id_token,refresh:x.refresh_token,until:Date.now()+50*60000};keepS();return S.token}
+const keepS=()=>{try{sessionStorage.setItem('mdr-admin',JSON.stringify(S))}catch(e){}};
+async function db(path,method,body){return j(DB+'/'+path+'.json?auth='+await token(),{method:method||'GET',...(body===undefined?{}:{body:JSON.stringify(body)})})}
+const stamp={'.sv':'timestamp'};
+const note=text=>db('adminlog','POST',{text,by:S.email,at:stamp}).catch(()=>{});
+const act=(fn,ok)=>async()=>{try{await fn();if(ok)say(ok);await load();draw()}catch(e){say(/Permission/i.test(e.message)?'Permesso negato: controlla le regole del database o il tuo ruolo.':'Errore: '+e.message)}};
+
+function loginView(err){const e=el('input',{type:'email',placeholder:'Email',autocomplete:'username'}),p=el('input',{type:'password',placeholder:'Password',autocomplete:'current-password'});
+ const go=async ev=>{ev.preventDefault();try{const x=await j('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:e.value.trim(),password:p.value,returnSecureToken:true})});
+   S={uid:x.localId,email:x.email,token:x.idToken,refresh:x.refreshToken,until:Date.now()+50*60000};keepS();start()}catch(x){loginView('Accesso non riuscito: controlla email e password.')}};
+ $('app').replaceChildren(card(el('form',{onsubmit:go},dim('Entra con email e password del tuo account di gioco.'),row(e),row(p),row(el('button',{textContent:'Entra'}))),err&&dim(err)))}
+const logout=()=>{sessionStorage.removeItem('mdr-admin');S=null;loginView()};
+
+async function start(){if(!S)return loginView();
+ try{ADMIN=!!await db('admins/'+S.uid);const mod=ADMIN||!!await db('mods/'+S.uid);
+  if(!mod)return $('app').replaceChildren(card(el('p',{textContent:'Questo account non è ancora creatore né moderatore.'}),el('p',{},'Il tuo UID è: ',el('code',{textContent:S.uid})),dim('Nella console Firebase: Realtime Database → Dati → aggiungi admins → il tuo UID → true. Poi premi Riprova. Se l\'hai già fatto, controlla di aver pubblicato le regole.'),row(btn('Riprova',start),btn('Esci',logout,true))));
+  await load();draw()}catch(e){loginView('Errore: '+e.message)}}
+async function load(){const[players,accounts,bans,flags,mods,config,log,live]=await Promise.all(['players','accounts','bans','flags',ADMIN?'mods':null,'config',ADMIN?'adminlog':null,'live'].map(p=>p?db(p):null));
+ CFG=config||{};DATA={live:live||{},mods:mods||{},log:log||{},bans:bans||{},flags:flags||{}};
+ const all={};Object.entries(players||{}).forEach(([uid,r])=>all[uid]={uid,name:r.name,id:r.id,seen:+r.seen||0,acc:false});
+ Object.entries(accounts||{}).forEach(([uid,a])=>all[uid]={uid,name:a.nick,nk:a.nk,id:a.id,seen:Math.max(+a.seen||0,all[uid]&&all[uid].seen||0),created:a.created,w:parse(a.w,{}),acc:true});
+ Object.entries(bans||{}).forEach(([uid,b])=>{if(!all[uid]&&b.until>Date.now())all[uid]={uid,name:b.name||'Ospite',seen:0,acc:false}});
+ DATA.players=Object.values(all).sort((a,b)=>b.seen-a.seen)}
+
+const online=p=>Date.now()-p.seen<70000,banned=p=>(DATA.bans[p.uid]||{}).until>Date.now(),blocked=p=>(DATA.flags[p.uid]||{}).blocked;
+const ago=t=>{if(!t)return'mai';const m=(Date.now()-t)/60000;return m<2?'adesso':m<60?Math.round(m)+' min fa':m<1440?Math.round(m/60)+' ore fa':Math.round(m/1440)+' giorni fa'};
+
+function draw(){const P=DATA.players,tabs=[['players','Giocatori'],['games','🛡️ Partite'],...(ADMIN?[['gifts','🎁 Regali'],['game','Economia e partite'],['manage','Gestione']]:[])];
+ $('app').replaceChildren(
+  el('nav',{},...tabs.map(([k,t])=>btn(t,()=>{tab=k;draw()},tab!=k)),btn('↻',act(async()=>{}),true),btn('Esci',logout,true)),
+  dim('Account: '+P.filter(p=>p.acc).length+' · online: '+P.filter(online).length+' · bannati: '+P.filter(banned).length+' · bloccati: '+P.filter(blocked).length+(ADMIN?'':' · sei moderatore')),
+  ({games:gamesView,players:playersView,gifts:giftsView,game:gameView,manage:manageView})[tab]())}
+
+function gamesView(){const all=Object.entries(DATA.live),now=Date.now();
+ const on=all.filter(([,g])=>g.info&&now-g.info.t<60000).sort((a,b)=>b[1].info.t-a[1].info.t);
+ all.filter(([,g])=>!g.info||now-g.info.t>600000).forEach(([id])=>db('live/'+id,'DELETE').catch(()=>{}));
+ return el('div',{},dim('Per entrare devi aver fatto l\'accesso anche nel gioco (👤), su questo stesso telefono o computer. I giocatori vedono che sei entrato.'),
+  ...on.map(([id,g])=>card(el('b',{textContent:'ID '+id.slice(0,5)+' · '+(g.info.kind=='online'?'online':'contro i bot')}),dim(g.info.size+'×'+g.info.size+' · giro '+g.info.round+' · '+g.info.names),row(btn('Entra',()=>{location.href='index.html?modera='+id})))),
+  on.length?null:dim('Nessuna partita in corso in questo momento.'),row(btn('↻ Aggiorna',act(async()=>{}),true)))}
+
+function searchBox(list,render){const box=el('div'),i=el('input',{placeholder:'Cerca nome o ID',value:filter});
+ const fill=()=>{const q=filter.toLowerCase(),l=list().filter(p=>!q||(p.name+' '+p.id).toLowerCase().includes(q));box.replaceChildren(...l.slice(0,100).map(render));if(!l.length)box.append(dim('Nessuno.'));if(l.length>100)box.append(dim('Altri '+(l.length-100)+': usa la ricerca.'))};
+ i.oninput=()=>{filter=i.value;fill()};fill();return Object.assign(el('div',{},row(i),box),{refill:fill})}
+
+function playersView(){return searchBox(()=>DATA.players,p=>{const w=p.w||{},b=DATA.bans[p.uid]||{},d=el('select',{},...[['10','10 minuti'],['60','1 ora'],['1440','24 ore'],['10080','7 giorni'],['525600','1 anno']].map(([v,t])=>new Option(t,v)));
+ const ban=until=>act(async()=>{await db('bans/'+p.uid,'PUT',{n:until?5:0,until,last:stamp,at:stamp,by:S.email,name:String(p.name).slice(0,14)});await note((until?'Ban chat a ':'Tolto ban a ')+p.name)},'Fatto');
+ const det=el('details',{},el('summary',{textContent:'Azioni'}),
+  row(d,btn('Banna dalla chat',()=>ban(Date.now()+d.value*60000)()),banned(p)&&btn('Togli ban',ban(0),true)),
+  row(btn(blocked(p)?'Sblocca accesso':'Blocca accesso',act(async()=>{await db('flags/'+p.uid+'/blocked',blocked(p)?'DELETE':'PUT',blocked(p)?undefined:true);await note((blocked(p)?'Sbloccato ':'Bloccato ')+p.name)},'Fatto'),true),
+   p.acc&&btn('Fai cambiare nickname',act(async()=>{await db('flags/'+p.uid+'/rename','PUT',true);await note('Richiesto cambio nickname a '+p.name)},'Lo vedrà al prossimo accesso'),true),
+   ADMIN&&p.acc&&btn(DATA.mods[p.uid]?'Togli moderatore':'Nomina moderatore',act(async()=>{await db('mods/'+p.uid,DATA.mods[p.uid]?'DELETE':'PUT',DATA.mods[p.uid]?undefined:true);await note((DATA.mods[p.uid]?'Tolto moderatore ':'Nuovo moderatore ')+p.name)},'Fatto'),true),
+   ADMIN&&btn('Cancella dati',()=>confirm('Cancellare i progressi di '+p.name+'? Non si può annullare.')&&act(async()=>{await db('flags/'+p.uid+'/blocked','PUT',true);for(const x of['accounts/','players/','gifts/'])await db(x+p.uid,'DELETE');if(p.nk)await db('nicks/'+p.nk,'DELETE');await note('Cancellati i dati di '+p.name)},'Cancellati')(),true)));
+ return card(el('b',{textContent:(online(p)?'🟢 ':'⚪ ')+p.name}),dim((p.acc?'account':'ospite')+' · ID '+(p.id||'?')+' · ultimo accesso: '+ago(p.seen)+(DATA.mods[p.uid]?' · moderatore':'')+(banned(p)?' · 🚫 ban fino al '+new Date(b.until).toLocaleString('it'):'')+(blocked(p)?' · ⛔ bloccato':'')),
+  p.acc&&dim((w.o||0)+' ori · '+(w.d||0)+' diamanti · '+((w.ships||[]).length||1)+' navi · '+(w.wins||0)+' vittorie'),det)})}
+
+function giftsView(){const o=numIn(0),d=numIn(0),msg=el('input',{placeholder:'Messaggio (facoltativo)',maxLength:200});
+ const ships=SHIPS.slice(1).map(([id,n])=>[id,el('input',{type:'checkbox'}),n]);
+ const levels=UPG.map(([id,n,c])=>[id,el('select',{},new Option('nessuno','0'),...c.map((x,i)=>new Option('livello '+(i+1),i+1))),n]);
+ const count=el('b',{textContent:picked.size+' scelti'}),accounts=()=>DATA.players.filter(p=>p.acc);
+ const list=searchBox(accounts,p=>{const c=el('input',{type:'checkbox',checked:picked.has(p.uid)});c.onchange=()=>{c.checked?picked.add(p.uid):picked.delete(p.uid);count.textContent=picked.size+' scelti'};return el('label',{className:'row'},c,p.name+' · ID '+p.id)});
+ const send=async()=>{const g={at:stamp};if(+o.value>0)g.o=Math.floor(+o.value);if(+d.value>0)g.d=Math.floor(+d.value);
+  ships.forEach(([id,c])=>{if(c.checked)(g.ships=g.ships||{})[id]=true});levels.forEach(([id,s])=>{if(+s.value)(g.upg=g.upg||{})[id]=+s.value});if(msg.value.trim())g.msg=msg.value.trim();
+  const to=accounts().filter(p=>picked.has(p.uid));if(!to.length)return say('Scegli almeno un giocatore.');if(Object.keys(g).length==1)return say('Il regalo è vuoto.');
+  if(!confirm('Mandare il regalo a '+to.length+' giocatori?'))return;
+  await act(async()=>{for(const p of to)await db('gifts/'+p.uid,'POST',g);await note('Regalo a '+(to.length>5?to.length+' giocatori':to.map(p=>p.name).join(', '))+': '+JSON.stringify({...g,at:undefined}));picked=new Set()},'Regalo inviato')()};
+ return el('div',{},el('h2',{textContent:'Cosa regali'}),card(row(label('Ori',o),label('Diamanti',d)),el('div',{},...ships.map(([id,c,n])=>el('label',{className:'row'},c,n))),row(...levels.map(([id,s,n])=>label(n,s))),row(msg)),
+  el('h2',{textContent:'A chi (solo account)'}),row(btn('Tutti',()=>{accounts().forEach(p=>picked.add(p.uid));count.textContent=picked.size+' scelti';list.refill()},true),btn('Nessuno',()=>{picked.clear();count.textContent='0 scelti';list.refill()},true),count),list,row(btn('🎁 Manda il regalo',send)))}
+
+function gameView(){const w=CFG.win||{},fields={};
+ const ships=SHIPS.slice(1).map(([id,n,o,d])=>{const v=(CFG.ships||{})[id]||{},a=numIn(v.o??o),b=numIn(v.d??d);fields['s'+id]=[a,b];return row(el('span',{textContent:n+':'}),label('ori',a),label('💎',b))});
+ const upg=UPG.map(([id,n,c])=>card(el('b',{textContent:n}),...c.map(([o,d],i)=>{const v=((CFG.upg||{})[id]||{})['l'+i]||{},a=numIn(v.o??o),b=numIn(v.d??d);fields['u'+id+i]=[a,b];return row('Livello '+(i+1),label('ori',a),label('💎',b))})));
+ const base=numIn(w.base??40),per=numIn(w.per??10),wd=numIn(w.d??1),name=numIn(CFG.nameCost??20),sec=numIn(CFG.rollSec??45);
+ const range=Object.entries(RANGE).map(([k,[a,b]])=>{const v=(CFG.range||{})['s'+k]||{},min=numIn(v.min??a),max=numIn(v.max??b),on=el('input',{type:'checkbox',checked:!(CFG.mapsOff||{})['s'+k]});return{k,min,max,on,row:row(el('label',{},on,' '+k+'×'+k),label('min',min),label('max',max))}});
+ const games=GAMES.map(([k,n])=>{const c=el('input',{type:'checkbox',checked:!(CFG.off||{})[k]});return{k,c,row:el('label',{className:'row'},c,n)}});
+ const save=act(async()=>{const clamp=(i,a,b)=>Math.max(a,Math.min(b,Math.round(+i.value||0))),pr=([a,b])=>({o:clamp(a,0,1e7),d:clamp(b,0,1e7)});
+  if(range.every(r=>!r.on.checked))throw Error('lascia accesa almeno una mappa');if(games.every(g=>!g.c.checked))throw Error('lascia acceso almeno un minigioco');
+  if(range.some(r=>+r.min.value<2||+r.max.value>8||+r.min.value>+r.max.value))throw Error('i giocatori vanno da 2 a 8 e il minimo non può superare il massimo');
+  await db('config','PATCH',{ships:Object.fromEntries(SHIPS.slice(1).map(([id])=>[id,pr(fields['s'+id])])),upg:Object.fromEntries(UPG.map(([id,n,c])=>[id,Object.fromEntries(c.map((x,i)=>['l'+i,pr(fields['u'+id+i])]))])),
+   win:{base:clamp(base,0,1e6),per:clamp(per,0,1e6),d:clamp(wd,0,1e5)},nameCost:clamp(name,0,1e6),rollSec:clamp(sec,15,300),
+   range:Object.fromEntries(range.map(r=>['s'+r.k,{min:+r.min.value,max:+r.max.value}])),mapsOff:Object.fromEntries(range.filter(r=>!r.on.checked).map(r=>['s'+r.k,true])),off:Object.fromEntries(games.filter(g=>!g.c.checked).map(g=>[g.k,true]))});
+  await note('Modificate economia e partite')},'Salvato: vale entro un minuto');
+ return el('div',{},el('h2',{textContent:'Premi e costi'}),card(row(label('Premio base (ori)',base),label('in più per avversario oltre il primo',per),label('diamanti',wd)),row(label('Cambio nickname (💎)',name))),
+  el('h2',{textContent:'Prezzi navi'}),card(...ships),el('h2',{textContent:'Prezzi potenziamenti'}),...upg,
+  el('h2',{textContent:'Partite'}),card(row(label('Secondi per tirare',sec)),el('b',{textContent:'Mappe e giocatori'}),...range.map(r=>r.row),el('b',{textContent:'Minigiochi accesi'}),...games.map(g=>g.row)),
+  row(btn('💾 Salva tutto',save),btn('Torna ai valori iniziali',()=>confirm('Ripristinare prezzi, premi e regole di partita?')&&act(async()=>{await db('config','PATCH',{ships:null,upg:null,win:null,nameCost:null,rollSec:null,range:null,mapsOff:null,off:null})},'Ripristinati')(),true)))}
+
+function manageView(){const a=el('textarea',{rows:3,maxLength:400,value:(CFG.announce||{}).text||''}),words=el('textarea',{rows:3,maxLength:4000,value:CFG.words||'',placeholder:'parole separate da virgola, almeno 3 lettere'});
+ const m=CFG.maintenance||{},on=el('input',{type:'checkbox',checked:!!m.on}),mm=el('input',{value:m.msg||'',placeholder:'Messaggio di manutenzione',maxLength:200});
+ const put=(k,v,t)=>act(async()=>{await db('config/'+k,v===null?'DELETE':'PUT',v===null?undefined:v);await note(t)},'Salvato');
+ return el('div',{},el('h2',{textContent:'Avviso a tutti'}),card(a,row(btn('Pubblica',()=>a.value.trim()?put('announce',{text:a.value.trim(),id:Date.now()},'Nuovo avviso')():say('Scrivi il testo.')),btn('Togli avviso',put('announce',null,'Avviso tolto'),true))),
+  el('h2',{textContent:'Parole vietate in più'}),card(words,row(btn('Salva',()=>put('words',words.value,'Aggiornate le parole vietate')()))),
+  el('h2',{textContent:'Manutenzione'}),card(el('label',{className:'row'},on,'Gioco in manutenzione (tu e i moderatori entrate comunque)'),row(mm,btn('Salva',()=>put('maintenance',{on:on.checked,msg:mm.value},on.checked?'Manutenzione accesa':'Manutenzione spenta')()))),
+  el('h2',{textContent:'Registro'}),card(...Object.values(DATA.log).sort((x,y)=>y.at-x.at).slice(0,60).map(l=>dim(new Date(l.at).toLocaleString('it')+' · '+l.text))))}
+start();
+</script></body></html>
