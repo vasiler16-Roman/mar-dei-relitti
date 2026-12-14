@@ -1192,7 +1192,7 @@ function accountMenu(tab){
   if(tab=='in'){const u=field('Nickname o email','text',80,'username'),p=field('Password','password',64,'current-password');
    box.append(u,p,m,button('Entra',()=>login(u.value,p.value,say)),button('Non ho un account: registrati',()=>accountMenu('new'),1),button('Password dimenticata',()=>accountMenu('lost'),1))}
   else if(tab=='new'){const e=field('Email','email',80,'email'),u=field('Nickname','text',14,'username'),p=field('Password (almeno 8 caratteri)','password',64,'new-password');
-   const l=el('label','priv'),c=el('input');c.type='checkbox';l.append(c,' Accetto che vengano salvati email, nickname e progressi di gioco, e che i moderatori possano visitare le mie partite e leggere la chat. Posso cancellare l\'account quando voglio.');
+   const l=el('label','priv'),c=el('input');c.type='checkbox';l.append(c,' Accetto che vengano salvati email, nickname e progressi di gioco. Posso cancellare l\'account quando voglio.');
    box.append(e,u,p,l,m,button('Crea account',()=>c.checked?register(e.value,u.value,p.value,say):say('Serve il tuo consenso per salvare i dati.')),button('Ho già un account',()=>accountMenu('in'),1))}
   else{const e=field('La tua email','email',80,'email');box.append(el('p','','Ti mandiamo un link per scegliere una password nuova. Poi entra una volta con email e password.'),e,m,button('Invia il link',async()=>{try{await idp('sendOobCode',{requestType:'PASSWORD_RESET',email:e.value.trim()});say('Se l\'email ha un account, il link è in arrivo. Guarda anche nello spam.')}catch(x){say(errore(x))}}),button('Indietro',()=>accountMenu('in'),1))}
   box.appendChild(button('Chiudi',closeModal,1))})}
