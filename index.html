@@ -17,7 +17,7 @@ button:disabled{opacity:.35}
 .box{background:var(--panel);border-radius:10px;padding:8px 10px;margin:6px 0}
 canvas{width:100%;aspect-ratio:1;display:block;border-radius:10px;touch-action:none;background:#17607e}
 .card{display:inline-flex;flex-direction:column;align-items:center;width:66px;padding:5px 2px;border-radius:8px;margin:2px;background:linear-gradient(#f8efd8,#dcc48e);border:2px solid #8a6425;color:#3a2708;font:700 11px Georgia,serif;vertical-align:top}
-.card svg{width:40px;height:40px}.card .ci{width:52px;height:52px;border-radius:50%;object-fit:cover}.card .ci.sq{border-radius:8px}.won{max-width:min(78vw,42vh);max-height:46vh;border-radius:12px;display:block;margin:0 auto 8px}.mini{width:1.35em;height:1.35em;border-radius:50%;vertical-align:-.3em;object-fit:cover}
+.card svg{width:40px;height:40px}.card .ci{width:52px;height:52px;border-radius:50%;object-fit:cover}.card .ci.sq{border-radius:8px}.note{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:92vw}.cd{color:#ffd34d;font-size:15px}.pic.art{background:#1c130a;padding:20px;width:min(300px,70vw)}.won{max-width:min(78vw,42vh);max-height:46vh;border-radius:12px;display:block;margin:0 auto 8px}.mini{width:1.35em;height:1.35em;border-radius:50%;vertical-align:-.3em;object-fit:cover}
 #cover{position:fixed;inset:0;background:rgba(6,20,30,.96);display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center;padding:16px;z-index:5;overflow:auto}
 #cover canvas{width:min(320px,90vw);aspect-ratio:auto;height:auto}
 .grid{display:grid;gap:6px;justify-content:center}
@@ -117,10 +117,11 @@ const NAME={antidoto:'Antidoto',libero:'Libertà',bronzo:'Bronzo',oro:'Oro',arge
 art.antidoto='<path d="M16 5h8v8l7 9q4 14-11 14T9 22l7-9z" fill="#8fe0c0" stroke="#14532d" stroke-width="2"/><path d="M20 19v12M14 25h12" stroke="#14532d" stroke-width="3"/>';
 art.libero='<circle cx="13" cy="20" r="8" fill="none" stroke="#8a5d08" stroke-width="4"/><path d="M21 20h16M31 20v8M36 20v6" stroke="#8a5d08" stroke-width="4" fill="none"/>';
 const artOf=c=>art[/^f\d$/.test(c)?'fortuna':c];
-const PHOTO=['oro','argento','bronzo','rum','maled','antidoto'];
+const PHOTO=['oro','argento','bronzo','rum','maled','antidoto','libero'];
 const mini=k=>{const f=/^f\d$/.test(k)?'fortuna':PHOTO.includes(k)?k:null;return f?'<img class="mini" src="img/c_'+f+'.jpg" alt="">':''};
 const photoOf=c=>/^f\d$/.test(c)?'fortuna':PHOTO.includes(c)?c:null;
-const icon=c=>photoOf(c)?'<img class="ci'+(c=='rum'||c=='antidoto'?' sq':'')+'" src="img/c_'+photoOf(c)+'.jpg" alt="">':'<svg viewBox="0 0 40 40">'+artOf(c)+'</svg>';
+const icon=c=>photoOf(c)?'<img class="ci'+(c=='rum'||c=='antidoto'||c=='libero'?' sq':'')+'" src="img/c_'+photoOf(c)+'.jpg" alt="">':'<svg viewBox="0 0 40 40">'+artOf(c)+'</svg>';
+const bigArt=c=>photoOf(c)?'<img class="pic" src="img/d_'+photoOf(c)+'.jpg" alt="">':'<svg class="pic art" viewBox="0 0 40 40">'+artOf(c)+'</svg>';
 const cardHtml=c=>'<span class="card">'+icon(c)+NAME[c]+'</span>';
 let rnd=Math.random;
 const LR=n=>Math.floor(Math.random()*n),lpick=a=>a[LR(a.length)];
@@ -145,7 +146,15 @@ function scatter(){spots=new Set();const n=Math.round((N*N-land.size)*.2);while(
 function log(t){msgs.unshift(t);msgs.length=Math.min(msgs.length,7);$('log').innerHTML=msgs.join('<br>')}
 function show(html){const c=$('cover');c.innerHTML=html;c.style.display='flex';return c}
 const hide=()=>{$('cover').style.display='none';$('cover').classList.remove('keys')};
-function ask(html,opts){return new Promise(res=>{const c=show(html+'<div class="row" style="justify-content:center"></div>'),r=c.lastChild;opts.forEach(([label,val])=>{const b=document.createElement('button');b.innerHTML=label;b.onclick=()=>{hide();res(val)};r.appendChild(b)})})}
+/* conto alla rovescia legato a un elemento: se la finestra sparisce o si esce dalla partita, si ferma */
+function deadline(el,sec,show_,onOut){const g0=gen,end=Date.now()+sec*1000,iv=setInterval(f,250);function f(){if(g0!=gen||!el.isConnected)return clearInterval(iv);const s=Math.ceil((end-Date.now())/1000);if(s>0)show_(s);else{clearInterval(iv);onOut()}}f();return()=>clearInterval(iv)}
+/* t={sec,def}: allo scadere vale la scelta def */
+function ask(html,opts,t){return new Promise(res=>{const c=show(html+'<div class="row" style="justify-content:center"></div>'),r=c.lastChild;let stop=null,done=false;const pick_=v=>{if(done)return;done=true;stop&&stop();hide();res(v)};
+ opts.forEach(([label,val])=>{const b=document.createElement('button');b.innerHTML=label;b.onclick=()=>pick_(val);r.appendChild(b)});
+ if(t){const s=document.createElement('small');s.className='cd';c.insertBefore(s,r);stop=deadline(r,t.sec,n=>s.textContent='⏳ '+n+' s',()=>pick_(t.def))}})}
+/* avviso senza tasti: va avanti da solo (un tocco lo salta) */
+function notice(html,ms){return new Promise(res=>{const c=show('<div class="note">'+html+'</div>'),el=c.firstChild,born=performance.now(),g0=gen;let done=false;
+ const end=()=>{if(done||g0!=gen||!el.isConnected)return;done=true;clearTimeout(tm);c.onclick=null;hide();res()},tm=setTimeout(end,ms||MT.alert*1000);c.onclick=()=>{if(performance.now()-born>500)end()}})}
 function blob(cx,cy,r){for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++)if(x>=0&&y>=0&&x<N&&y<N&&Math.hypot(x-cx,y-cy)<=r+.3)land.add(key(x,y))}
 const HR=()=>N<40?2:3;
 const homeList=()=>{const a=HR()+1,b=N-2-HR(),m=N>>1;return[[a,a],[b,b],[b,a],[a,b],[m,a],[m,b],[a,m],[b,m]]};
@@ -187,7 +196,7 @@ function start(o){
  const homes=homeList(),missions=deal(n);
  for(let i=0;i<n;i++){const[hx,hy]=homes[i];
   P.push({i,goal:null,told:false,stuck:null,x:hx,y:hy,hx,hy,need:missions[i],hand:['oro','argento','rum',fortune()],ai:i>=hu,last:null})}
- humans=hu;if(hu==1){P[0].skin=wallet.ship;P[0].upg=perks();if(P[0].upg.stiva)P[0].hand.push(fortune())}scatter();makeFog();buildLayer();cur=0;round=1;over=false;busy=false;msgs=[];lastHuman=-1;limit={};span=Math.min(N,17);
+ MT=cleanTimes(MATCH_TIMES||TIMES);humans=hu;if(hu==1){P[0].skin=wallet.ship;P[0].upg=perks();if(P[0].upg.stiva)P[0].hand.push(fortune())}scatter();makeFog();buildLayer();cur=0;round=1;over=false;busy=false;msgs=[];lastHuman=-1;limit={};span=Math.min(N,17);
  $('setup').hidden=true;$('game').hidden=false;log('⚓ I pirati salpano!');turn()
 }
 const count=(p,k)=>p.hand.filter(c=>c==k).length;
@@ -203,15 +212,15 @@ function freeUp(p,why){p.stuck=null;log('🔓 '+NAMES[p.i]+' torna in mare'+why)
 async function strand(p,kind){
  const port=ports[kind=='prigione'?0:5];p.stuck=kind;p.x=port.x;p.y=port.y;cam={x:p.x,y:p.y};
  const t=kind=='prigione'?'⛓️ Finisci in prigione!':'Naufrago tra i contrabbandieri di rum!';log(NAMES[p.i]+': '+t);
- if(mine(p)){busy=true;ui();await ask('<h1>'+(kind=='prigione'?'':mini('rum')+' ')+t+'</h1><p>Esci con un numero dispari, con la carta Libertà, se un\'altra nave ti raggiunge'+(kind=='prigione'?' o pagando con una carta bottino.':'.')+'</p>',[['Continua',1]]);busy=false}
+ if(mine(p)){busy=true;ui();await notice('<h1>'+(kind=='prigione'?'':mini('rum')+' ')+t+'</h1><p>Esci con un numero dispari, con la carta Libertà, se un\'altra nave ti raggiunge'+(kind=='prigione'?' o pagando con una carta bottino.':'.')+'</p>');busy=false}
 }
 async function escape(){
  const p=P[cur],booty=p.hand.filter(c=>KINDS.includes(c)),opts=[['🎲 Tenta il dispari','roll']];
  if(count(p,'libero'))opts.unshift(['Usa la carta Libertà','card']);
  if(p.stuck=='prigione'&&booty.length)opts.push(['Paga con una carta','pay']);
- const how=p.ai?(count(p,'libero')?'card':'roll'):await decide(p.i,()=>ask('<h1>'+(p.stuck=='prigione'?'Sei in prigione':'Sei naufrago')+'</h1>',opts),()=>count(p,'libero')?'card':'roll');
+ const how=p.ai?(count(p,'libero')?'card':'roll'):await decide(p.i,()=>ask('<h1>'+(p.stuck=='prigione'?'Sei in prigione':'Sei naufrago')+'</h1>',opts,{sec:MT[p.stuck=='prigione'?'prison':'wreck'],def:'roll'}),()=>count(p,'libero')?'card':'roll');
  if(how=='card'){use(p,'libero');freeUp(p,' con la carta Libertà');return true}
- if(how=='pay'){const c=await decide(p.i,()=>ask('<h1>Quale carta lasci?</h1>',[...new Set(booty)].map(c=>[mini(c)+' '+NAME[c],c])),()=>booty[0]);use(p,c);await pirate(p);freeUp(p,' dopo aver pagato');return true}
+ if(how=='pay'){const c=await decide(p.i,()=>ask('<h1>Quale carta lasci?</h1>',[...new Set(booty)].map(c=>[mini(c)+' '+NAME[c],c]),{sec:MT.prison,def:null}),()=>booty[0]);if(c){use(p,c);await pirate(p);freeUp(p,' dopo aver pagato');return true}}
  const v=d6();await rollDice([{v,col:'#f2ead8'}],'Fuga di '+NAMES[p.i],v%2?'Dispari: sei libero!':'Pari: resti dove sei',[1,2,3,4,5,6]);
  if(v%2){freeUp(p,' con un '+v);return true}log(NAMES[p.i]+' tira '+v+' e resta bloccato');return false
 }
@@ -219,18 +228,18 @@ async function trade(p){
  busy=true;ui();
  for(let n=0;n<2;n++){
   const booty=p.hand.filter(c=>KINDS.includes(c)),others=P.filter(o=>o!=p);if(!booty.length)break;
-  const wi=await decide(p.i,()=>ask('<h1>⚖️ Mercato</h1><p>Scambio '+(n+1)+' di 2: con quale pirata?</p>',[...others.map(o=>[NAMES[o.i],o.i]),['Basta così',-1]]),()=>-1);if(wi<0)break;const who=P[wi];
-  const give=await decide(p.i,()=>ask('<h1>Cosa offri?</h1>',[...new Set(booty)].map(c=>[mini(c)+' '+NAME[c],c])),()=>booty[0]);
-  const want=await decide(p.i,()=>ask('<h1>Cosa chiedi?</h1>',KINDS.filter(k=>k!=give).map(c=>[mini(c)+' '+NAME[c],c])),()=>KINDS.find(k=>k!=give));
-  let ok=count(who,want)>0;
+  const wi=await decide(p.i,()=>ask('<h1>⚖️ Mercato</h1><p>Scambio '+(n+1)+' di 2: con quale pirata?</p>',[...others.map(o=>[NAMES[o.i],o.i]),['Basta così',-1]],{sec:MT.market,def:-1}),()=>-1);if(wi<0)break;const who=P[wi];
+  const give=await decide(p.i,()=>ask('<h1>Cosa offri?</h1>',[...new Set(booty)].map(c=>[mini(c)+' '+NAME[c],c]),{sec:MT.market,def:null}),()=>booty[0]);
+  if(!give)break;const want=await decide(p.i,()=>ask('<h1>Cosa chiedi?</h1>',KINDS.filter(k=>k!=give).map(c=>[mini(c)+' '+NAME[c],c]),{sec:MT.market,def:null}),()=>KINDS.find(k=>k!=give));
+  if(!want)break;let ok=count(who,want)>0;
   if(ok&&who.ai)ok=count(who,want)>(who.need[want]||0)||Math.random()<.35;
-  else if(!who.ai){await handOff(who);const r=await decide(who.i,()=>ask('<h1>'+NAMES[who.i]+'</h1><p>'+NAMES[p.i]+' offre '+mini(give)+' '+NAME[give]+' e chiede '+mini(want)+' '+NAME[want]+'.</p>',[['Accetto',1],['Rifiuto',0]]),()=>count(who,want)>(who.need[want]||0)||Math.random()<.35?1:0);ok=ok&&!!r;await handOff(p)}
+  else if(!who.ai){await handOff(who);const r=await decide(who.i,()=>ask('<h1>'+NAMES[who.i]+'</h1><p>'+NAMES[p.i]+' offre '+mini(give)+' '+NAME[give]+' e chiede '+mini(want)+' '+NAME[want]+'.</p>',[['Accetto',1],['Rifiuto',0]],{sec:MT.market,def:0}),()=>count(who,want)>(who.need[want]||0)||Math.random()<.35?1:0);ok=ok&&!!r;await handOff(p)}
   if(ok){use(p,give);use(who,want);p.hand.push(want);who.hand.push(give);log('⚖️ '+NAMES[p.i]+' e '+NAMES[who.i]+' si scambiano una carta')}
-  if(mine(p))await ask('<h1>'+(ok?'Scambio fatto!':'Scambio rifiutato')+'</h1>',[['Continua',1]]);await pirate(p);busy=true;ui()
+  if(mine(p))await notice('<h1>'+(ok?'Scambio fatto!':'Scambio rifiutato')+'</h1>');await pirate(p);busy=true;ui()
  }
  busy=false
 }
-async function handOff(p){if(NET)return;if(humans>1&&!p.ai&&lastHuman!=p.i)await ask('<h1>Passa il telefono a '+NAMES[p.i]+'</h1>',[['Sono pronto',1]]);if(!p.ai)lastHuman=p.i}
+async function handOff(p){if(NET)return;if(humans>1&&!p.ai&&lastHuman!=p.i)await ask('<h1>Passa il telefono a '+NAMES[p.i]+'</h1>',[['Sono pronto',1]],{sec:MT.roll,def:1});if(!p.ai)lastHuman=p.i}
 async function turn(){
  roll=null;reach=null;moved=false;busy=true;if(NET){const k=++NET.turns,h=stateHash();NET.send({t:'h',k,h});NET.check(k,h)}const p=P[cur];cam={x:p.x,y:p.y};ui();
  if(!p.ai)await handOff(p);
@@ -260,8 +269,7 @@ async function moveTo(x,y){
   const c=prize();p.hand.push(c);log((inFog?'🌫️ ':'📦 ')+NAMES[cur]+(inFog?' trova qualcosa nella nebbia':' scopre qualcosa'));
   if(mine(p)){busy=true;ui();
    if(inFog){await scene('wreck','Un relitto nella nebbia…',3800)}
-   if(c=='maled')await scene('curse','Maledizione!',3000,null,inFog);else await scene('gold',NAME[c]+'!',3800,c,inFog);
-   await ask('<h1>'+(c=='maled'?'Maledizione!':'Hai trovato')+'</h1>'+cardHtml(c)+(c=='maled'?'<p>Non puoi depositare il tesoro finché non torni al tuo porto di partenza o usi un Antidoto.</p>':''),[['Continua',1]]);busy=false}}
+   if(c=='maled')await scene('curse','Maledizione!',0,null,inFog);else await scene('gold',NAME[c]+'!',0,c,inFog);busy=false}}
  else if(mine(p))log('Qui non c\'è nessun tesoro.');
  if(count(p,'maled')){if(inHome(p)){p.hand=p.hand.filter(c=>c!='maled');log('⚓ '+NAMES[cur]+' si libera dalla maledizione')}
   else if(count(p,'antidoto')){use(p,'maled');use(p,'antidoto');log('🧪 '+NAMES[cur]+' usa l\'Antidoto contro la maledizione')}}
@@ -272,14 +280,18 @@ async function moveTo(x,y){
  if(port){if(p.last==port.i){log('Questa sfida va ripresa dopo aver visitato un altro porto.');ui()}else await challenge(p,port)}
  else ui()
 }
+/* il minigioco ha un tempo massimo: scaduto quello, la sfida è persa */
+function play(port){return new Promise(res=>{const g0=gen;let stop=null,done=false,s=null;POSTER=null;const end=w=>{if(done)return;done=true;stop&&stop();s&&s.remove();res(w)};
+ port.game().then(end);const S=POSTER;if(!S)return;s=document.createElement('small');s.className='cd';S.c.appendChild(s);
+ stop=deadline(S.cv,MT.mini,n=>s.textContent='Tempo per la sfida: '+n+' s',()=>{if(g0!=gen||S.done)return;S.done=true;hide();music();end(false)})})}
 async function challenge(p,port){
  p.last=port.i;busy=true;ui();let win;
  if(p.ai)win=rnd()<.5;
- else win=await decide(p.i,async()=>{await ask('<h1>'+port.name+'</h1><p>Superi la sfida? Ricevi una carta.</p>',[['Accetto la sfida',1]]);return !!await port.game()},()=>Math.random()<.5);
+ else win=await decide(p.i,async()=>{await ask('<h1>'+port.name+'</h1><p>Superi la sfida? Ricevi una carta.</p>',[['Accetto la sfida',1]],{sec:MT.move,def:1});return !!await play(port)},()=>Math.random()<.5);
  let c;if(win){c=reward();p.hand.push(c)}
  if(win&&!p.ai&&(typeof mine!='function'||mine(p)))sfx('vittoria');
  log('🏝️ '+NAMES[p.i]+(win?' vince':' perde')+' la sfida: '+port.name);
- if(mine(p))await ask(win?'<h1>Vittoria!</h1>'+(photoOf(c)?'<img class="won" src="img/d_'+photoOf(c)+'.jpg" alt="">':'')+'<div>'+cardHtml(c)+'</div>':'<h1>Sfida persa</h1>',[['Continua',1]]);
+ if(mine(p))await notice(win?'<h1>Vittoria! '+NAME[c]+'</h1>'+bigArt(c):'<h1>Sfida persa</h1>');
  await pirate(p);busy=false;next()
 }
 const inHome=q=>harbor.get(key(q.x,q.y))===q.i;
@@ -290,7 +302,7 @@ async function chooseFortune(q,role){
  const own=q.hand.filter(isF);if(!own.length)return null;
  if(q.ai){const c=own.sort().pop();return Math.random()<.7?c:null}
  await handOff(q);
- return decide(q.i,()=>ask('<h1>'+NAMES[q.i]+', '+role+'</h1><p>Giochi una carta Fortuna? Resta segreta fino al lancio.</p>',[...[...new Set(own)].map(c=>[mini(c)+' '+NAME[c],c]),['Nessuna',null]]),()=>Math.random()<.7?own[Math.random()*own.length|0]:null)
+ return decide(q.i,()=>ask('<h1>'+NAMES[q.i]+', '+role+'</h1><p>Giochi una carta Fortuna? Resta segreta fino al lancio.</p>',[...[...new Set(own)].map(c=>[mini(c)+' '+NAME[c],c]),['Nessuna',null]],{sec:MT.battle,def:null}),()=>Math.random()<.7?own[Math.random()*own.length|0]:null)
 }
 function steal(w,l,n){let s=0;while(s<n){const c=l.hand.map((c,i)=>[c,i]).filter(([c])=>KINDS.includes(c));if(!c.length)break;const[card,i]=pick(c);l.hand.splice(i,1);w.hand.push(card);s++}return s}
 async function attack(o){
@@ -305,7 +317,7 @@ async function attack(o){
   if(!p.ai||!o.ai)await scene('battle','Battaglia!');
   if(!p.ai||!o.ai)await rollDice([{v:a,col:'#e5484d'},{v:b,col:'#3b82f6'}],'Battaglia!',NAMES[p.i]+' <b>'+A+'</b> contro '+NAMES[o.i]+' <b>'+B+'</b>',[1,2,3,4,5,6]);
   html='<h1>Battaglia</h1><p>'+t+'</p>'}
- log(t);if(!p.ai||!o.ai)await ask(html,[['Continua',1]]);await pirate(p);if(o.goal&&!ready(o)){o.goal=null;o.told=false}busy=false;next()
+ log(t);if(!p.ai||!o.ai)await notice(html);await pirate(p);if(o.goal&&!ready(o)){o.goal=null;o.told=false}busy=false;next()
 }
 async function aiTurn(){
  if(over)return;const p=P[cur];await throwDice();
@@ -367,19 +379,20 @@ async function rollDice(dice,title,after,faces){
  for(let k=0;k<11;k++){diceTick();els.forEach(e=>{e.innerHTML=face(lpick(faces));e.style.transform='rotate('+(LR(50)-25)+'deg) scale('+(1+Math.random()*.15)+')'});await sleep(60+k*8)}
  sfx('dado');els.forEach((e,i)=>{e.innerHTML=face(dice[i].v);e.style.transform='none'});c.querySelector('.res').innerHTML=after;await sleep(1100);hide()
 }
-const PICS=['wreck',...['oro','argento','bronzo','rum','maled'].flatMap(k=>['d_'+k,'c_'+k]),'d_fortuna','c_fortuna','d_antidoto','c_antidoto','battle','pirate','win'];
+const PICS=['wreck',...['oro','argento','bronzo','rum','maled'].flatMap(k=>['d_'+k,'c_'+k]),'d_fortuna','c_fortuna','d_antidoto','c_antidoto','d_libero','c_libero','battle','pirate','win'];
 setTimeout(()=>PICS.forEach(n=>{new Image().src='img/'+n+'.jpg'}),500);
 function picture(name,title,ms,say){return new Promise(res=>{
- const c=show('<h1>'+title+'</h1><img class="pic" src="img/'+name+'.jpg" alt="">'+(say?'<div class="say">'+say+'</div>':'')+'<small>Tocca per continuare</small>'),born=performance.now();let done=false;
- const born_=gen,end=()=>{if(done||born_!=gen)return;done=true;clearTimeout(tm);c.onclick=null;hide();res()},tm=say?0:setTimeout(end,ms);
+ const c=show('<h1>'+title+'</h1><img class="pic" src="img/'+name+'.jpg" alt="">'+(say?'<div class="say">'+say+'</div>':'')),born=performance.now();let done=false;
+ const born_=gen,end=()=>{if(done||born_!=gen)return;done=true;clearTimeout(tm);c.onclick=null;hide();res()},tm=setTimeout(end,ms);
  c.onclick=()=>{if(performance.now()-born>500)end()}})}
 async function scene(kind,title,ms,extra,bg){
  if(kind=='wreck'){const p=picture('wreck',title,3800),img=$('cover').querySelector('.pic'),box=document.createElement('div');box.className='mist';img.replaceWith(box);box.append(img,document.createElement('i'),document.createElement('i'));return p}
- if(kind=='pirate')return picture('pirate',title,0,'Seppelliscilo a<br><span style="font-size:26px">'+extra+'!</span>');
+ if(kind=='pirate')return picture('pirate',title,Math.max(7,MT.alert)*1000,'Seppelliscilo a<br><span style="font-size:26px">'+extra+'!</span>');
  if(kind=='battle')return picture('battle',title,2200);
- if(kind=='curse'){const h=sfx('maledizione');return picture('d_maled',title,3200).finally(()=>h&&h.stop(.6))}
+ if(kind=='curse'){const h=sfx('maledizione');return picture('d_maled',title,MT.alert*1000,'Non puoi depositare il tesoro finché non torni al tuo porto o usi un Antidoto.').finally(()=>h&&h.stop(.6))}
  if(title=='Tesoro sepolto!')return picture('win',title,4500);
- return picture('d_'+extra,title,3800)}
+ if(photoOf(extra))return picture('d_'+photoOf(extra),title,MT.alert*1000);
+ return notice('<h1>'+title+'</h1>'+bigArt(extra))}
 let anim=null;
 function smooth(path){
  const out=[path[0]];for(let i=1;i<path.length-1;i++){const[a,b,c]=[path[i-1],path[i],path[i+1]],m=[(a[0]+b[0])/2,(a[1]+b[1])/2],n=[(b[0]+c[0])/2,(b[1]+c[1])/2];
@@ -447,12 +460,12 @@ function planks(g,w,h,dark){g.fillStyle=lg(g,0,0,0,h,dark?'#2a1709':'#7a4a22',da
 const MG={};['moneta','cannone','coppe','tamburi','chiavi','granchio','nave.png','coppa.png'].forEach(n=>{const i=new Image();i.src='img/mg_'+(n.includes('.')?n:n+'.jpg');MG[n.split('.')[0]]=i});
 /* scena: disegno in coordinate dell'immagine originale 1920x1280 */
 function poster(title,text,art){const c=show('<h1>'+title+'</h1><p>'+text+'</p><canvas class="scn mg" width="960" height="640"></canvas><p class="st"></p>'),cv=c.querySelector('canvas'),g=cv.getContext('2d'),g0=gen;
- const S={c,cv,g,done:false,st:t=>c.querySelector('.st').innerHTML=t,
+ const S={c,cv,g,done:false,st:t=>{const e=cv.isConnected&&c.querySelector('.st');if(e)e.innerHTML=t},
   loop(fn){const t0=performance.now(),f=n=>{if(S.done||g0!=gen)return;g.setTransform(.5,0,0,.5,0,0);g.drawImage(MG[art],0,0,1920,1280);fn(n,(n-t0)/1000);requestAnimationFrame(f)};requestAnimationFrame(f)},
   tap(fn){cv.onclick=e=>{const m=at(cv,e);fn(m.x*2,m.y*2)}},
   end(res,w,ms){S.lock=true;setTimeout(()=>{if(g0!=gen||S.done)return;S.done=true;hide();res(w)},ms||0)},
   timer(sec,onOut){S.left=sec;const iv=setInterval(()=>{if(S.done||S.lock||g0!=gen)return clearInterval(iv);if(--S.left<=0){clearInterval(iv);onOut()}},1000)}};
- return S}
+ POSTER=S;return S}
 const box=(g,x,y,w,h,f,r=14)=>{g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
 const txt=(g,s,x,y,px,f='#2a1a0a')=>{g.font='bold '+px+'px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=f;g.fillText(s,x,y)};
 const ring=(g,x,y,w,h,col)=>{g.strokeStyle=col;g.lineWidth=12;g.beginPath();g.roundRect(x,y,w,h,22);g.stroke()};
@@ -688,10 +701,13 @@ function buildLayer(){
 /* ---- interfaccia e grafica ---- */
 function btn(t,fn,alt){const b=document.createElement('button');b.textContent=t;if(alt)b.className='alt';b.onclick=fn;$('actions').appendChild(b)}
 /* tiro entro 45 secondi (poi si salta il turno); fine turno automatica se non c'è nessuno da attaccare */
-let ROLL_SEC=45;let tick=0,limit={};
-function countdown(b){const k=round+'-'+cur,g=gen,label=b.textContent;if(limit.k!=k)limit={k,end:Date.now()+ROLL_SEC*1000};
- const f=()=>{if(g!=gen||over||!b.isConnected)return clearInterval(tick);const s=Math.ceil((limit.end-Date.now())/1000);if(s>0)b.textContent=label+' · '+s+' s';else{clearInterval(tick);typeof act=='function'?act({k:'skip'}):skipTurn()}};tick=setInterval(f,250);f()}
-function skipTurn(){log('⏱️ '+NAMES[cur]+' non ha tirato in tempo: turno saltato');next()}
+const T_DEF={roll:45,move:45,prison:45,wreck:45,battle:45,market:45,mini:60,alert:4};
+const cleanTimes=c=>Object.fromEntries(Object.entries(T_DEF).map(([k,d])=>{const v=Math.round(+(c&&c[k]))||d,a=k=='alert'?2:15,b=k=='alert'?15:300;return[k,Math.max(a,Math.min(b,v))]}));
+/* TIMES: dal pannello; MT: quelli della partita in corso (non cambiano a metà) */
+let TIMES={...T_DEF},MT={...T_DEF},MATCH_TIMES=null,POSTER=null;let tick=0,limit={};
+function countdown(b,phase,sec,onOut){const k=round+'-'+cur+'-'+phase,g=gen,label=b.textContent;if(limit.k!=k)limit={k,end:Date.now()+sec*1000};
+ const f=()=>{if(g!=gen||over||!b.isConnected)return clearInterval(tick);const s=Math.ceil((limit.end-Date.now())/1000);if(s>0)b.textContent=label+' · '+s+' s';else{clearInterval(tick);onOut()}};tick=setInterval(f,250);f()}
+function skipTurn(why){moved=true;reach=null;log('⏱️ '+NAMES[cur]+(why=='move'?' non ha scelto in tempo: la nave resta ferma':' non ha tirato in tempo: turno saltato'));next()}
 function autoEnd(b){const g=gen;b.style.display='none';setTimeout(()=>{if(g==gen&&!over&&!busy&&b.isConnected)b.click()},1200)}
 function ui(){
  clearInterval(tick);
@@ -702,9 +718,9 @@ function ui(){
  $('actions').innerHTML='';
  if(over)btn('Nuova partita',()=>{if(NET){NET.send({t:'bye'});leave()}$('game').hidden=true;$('setup').hidden=false;fit()});
  else if(mine(p)&&!busy){
-  if(roll==null){btn(nd>1?'🎲🎲 Tira i dadi':'🎲 Tira il dado',()=>act({k:'roll'}));countdown($('actions').lastChild)}
-  else if(!moved){const s=document.createElement('span');s.textContent='Tocca una casella chiara (max '+roll+')';$('actions').appendChild(s);btn('Resta fermo',()=>act({k:'stay'}),1)}
-  else{foes().forEach(o=>btn('⚔️ Attacca '+NAMES[o.i],()=>act({k:'attack',o:o.i})));btn('Fine turno',()=>act({k:'end'}),1);if(!foes().length)autoEnd($('actions').lastChild)}
+  if(roll==null){btn(nd>1?'🎲🎲 Tira i dadi':'🎲 Tira il dado',()=>act({k:'roll'}));countdown($('actions').lastChild,'roll',MT.roll,()=>typeof act=='function'?act({k:'skip'}):skipTurn())}
+  else if(!moved){const s=document.createElement('span');s.textContent='Tocca una casella chiara (max '+roll+')';$('actions').appendChild(s);btn('Resta fermo',()=>act({k:'stay'}),1);countdown($('actions').lastChild,'move',MT.move,()=>typeof act=='function'?act({k:'skip',why:'move'}):skipTurn('move'))}
+  else{foes().forEach(o=>btn('⚔️ Attacca '+NAMES[o.i],()=>act({k:'attack',o:o.i})));btn('Fine turno',()=>act({k:'end'}),1);if(!foes().length)autoEnd($('actions').lastChild);else countdown($('actions').lastChild,'fight',MT.battle,()=>typeof act=='function'?act({k:'end'}):next())}
  }else if(NET&&!mine(p)){const t=document.createElement('span');t.textContent='Tocca a '+NAMES[cur]+'…';$('actions').appendChild(t)}
  paint()
 }
@@ -878,11 +894,11 @@ async function decide(owner,fn,bot){const n=NET;if(!n)return fn();
  waiting('⏳ Sta giocando '+NAMES[owner]+'…');const p=n.next('d');n.waitingFor={owner,bot};proxy(n);const v=await p;n.waitingFor=null;waiting('');return v}
 function act(a){if(NET)NET.send({t:'a',a});return doAct(a)}
 async function doAct(a){
- if(a.k=='roll'){await throwDice();ui()}else if(a.k=='move')await moveTo(a.x,a.y);else if(a.k=='stay'){moved=true;reach=null;ui()}else if(a.k=='attack')await attack(P[a.o]);else if(a.k=='end')next();else if(a.k=='skip')skipTurn()}
+ if(a.k=='roll'){await throwDice();ui()}else if(a.k=='move')await moveTo(a.x,a.y);else if(a.k=='stay'){moved=true;reach=null;ui()}else if(a.k=='attack')await attack(P[a.o]);else if(a.k=='end')next();else if(a.k=='skip')skipTurn(a.why)}
 async function follow(n){while(n.live){const a=await n.next('a'),g=gen;n.handling=true;while(n.live&&g==gen&&(busy||cur==n.me))await new Promise(r=>setTimeout(r,80));if(!n.live||g!=gen)return;const run=doAct(a);n.handling=false;await run}}
 const stateHash=()=>JSON.stringify([round,cur,P.map(p=>[p.x,p.y,p.stuck,[...p.hand].sort()]),[...spots].slice(0,12)]);
 function mulberry(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function begin(o){NET.roster=o.roster;NET.gid=String(o.gid||'').replace(/[^A-Z0-9]/g,'').slice(0,12);(o.bots||[]).forEach(j=>NET.gone[j]=true);o.roster.forEach((r,i)=>NAMES[i]=r.name);rnd=mulberry(o.seed);NET.turns=0;const k=o.roster.length;MATCH_OFF=o.off||{};start({n:k,hu:k,nd:o.nd,size:o.size});MATCH_OFF=null;tools();follow(NET);navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>wakeLock=l).catch(()=>{})}
+function begin(o){NET.roster=o.roster;NET.gid=String(o.gid||'').replace(/[^A-Z0-9]/g,'').slice(0,12);(o.bots||[]).forEach(j=>NET.gone[j]=true);o.roster.forEach((r,i)=>NAMES[i]=r.name);rnd=mulberry(o.seed);NET.turns=0;const k=o.roster.length;MATCH_OFF=o.off||{};MATCH_TIMES=o.times;start({n:k,hu:k,nd:o.nd,size:o.size});MATCH_OFF=null;MATCH_TIMES=null;tools();follow(NET);navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>wakeLock=l).catch(()=>{})}
 function newPeer(id){const p=new Peer(id,window.PEER_OPTS||{});p.on('disconnected',()=>{if(PEER==p)setTimeout(()=>{if(PEER==p&&p.disconnected&&!p.destroyed)p.reconnect()},800)});return p}
 function answering(p){p.on('call',call=>{const n=NET;if(!n)return call.close();const j=n.roster.findIndex(r=>r.peer==call.peer);
  if(j<0||!MIC||!isFriend(n.roster[j].id))return call.close();call.answer(MIC);listen(n,j,call)})}
@@ -1019,7 +1035,7 @@ function hostRoom(friend){leave();const code=rand(5),link=location.origin+locati
  function ready_(){const k=guests.length+1;return bots||k>=RANGE[size][0]&&guests.length>0}
  function go(){if(started||!PEER||!PEER.id||!ready_())return;started=true;const list=roster(),conns=[null,...guests.map(g=>g.conn)],n=channel(0,conns);
   if(bots)for(let k=1;list.length<max;k++){n.gone[list.length]=true;list.push({id:'BOT'+k,name:'Bot '+k+' 🤖',peer:'-'})}
-  guests.forEach((g,i)=>{g.index=i+1;g.net=n});NET=n;const o={t:'start',off:GAMES_OFF,gid:gameId(),seed:Math.random()*2**31|0,nd:+$('nd').value,size,roster:list,bots:Object.keys(n.gone).map(Number)};
+  guests.forEach((g,i)=>{g.index=i+1;g.net=n});NET=n;const o={t:'start',off:GAMES_OFF,times:{...TIMES},gid:gameId(),seed:Math.random()*2**31|0,nd:+$('nd').value,size,roster:list,bots:Object.keys(n.gone).map(Number)};
   conns.forEach((c,i)=>c&&c.send({...o,me:i}));conns.forEach((c,i)=>c&&(n.seen[i]=Date.now()));hide();begin(o)}
  const sizes=()=>{const[a,b]=RANGE[size];fill($('max'),Math.max(a,guests.length+1),Math.max(b,guests.length+1),max);max=+$('max').value;draw()};
  $('rsize').value=size;$('rsize').onchange=e=>{const v=+e.target.value;if(guests.length+1>RANGE[v][1]){e.target.value=size;return u.st('Su quella mappa non ci stanno tutti.')}size=v;sizes()};
@@ -1059,7 +1075,7 @@ let ACC=load('mdr-acc',null),FLAGS=load('mdr-flags',{});
 function applyConfig(c){CFG=c&&typeof c=='object'?c:{};
  SHIPS.forEach(h=>{const v=h.id!='base'&&CFG.ships&&CFG.ships[h.id]||{};h.o=num(v.o,DEF.ships[h.id][0]);h.d=num(v.d,DEF.ships[h.id][1])});
  UPG.forEach(u=>u.cost=DEF.upg[u.id].map((x,i)=>{const v=((CFG.upg||{})[u.id]||{})['l'+i]||{};return[num(v.o,x[0]),num(v.d,x[1])]}));
- NAME_COST=num(CFG.nameCost,20);ROLL_SEC=num(CFG.rollSec,45,15,300);
+ NAME_COST=num(CFG.nameCost,20);TIMES=cleanTimes({roll:CFG.rollSec,...(CFG.times||{})});
  const w=CFG.win||{};WIN={base:num(w.base,40),per:num(w.per,10),d:num(w.d,1)};
  Object.keys(DEF.range).forEach(k=>{const v=(CFG.range||{})['s'+k]||{},d=DEF.range[k],a=num(v.min,d[0],2,8),b=num(v.max,d[1],2,8);RANGE[k]=a<=b?[a,b]:[...d]});
  GAMES_OFF=CFG.off||{};EXTRA=String(CFG.words||'').split(/[,\n]+/).map(x=>squash(x).replace(/[^a-z]/g,'')).filter(x=>x.length>2);
