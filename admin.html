@@ -68,7 +68,7 @@ function gamesView(){const all=Object.entries(DATA.live),now=Date.now();
  const on=all.filter(([,g])=>g.info&&now-g.info.t<60000).sort((a,b)=>b[1].info.t-a[1].info.t);
  all.filter(([,g])=>!g.info||now-g.info.t>600000).forEach(([id])=>db('live/'+id,'DELETE').catch(()=>{}));
  return el('div',{},dim('Per entrare devi aver fatto l\'accesso anche nel gioco (👤), su questo stesso telefono o computer. I giocatori vedono che sei entrato.'),
-  ...on.map(([id,g])=>card(el('b',{textContent:'ID '+id.slice(0,5)+' · '+(g.info.kind=='online'?'online':'contro i bot')}),dim(g.info.size+'×'+g.info.size+' · giro '+g.info.round+' · '+g.info.names),row(btn('Entra',()=>{location.href='index.html?modera='+id})))),
+  ...on.map(([id,g])=>card(el('b',{textContent:'ID '+id.slice(0,5)+' · '+(g.info.kind=='online'?'online':'contro i bot')}),dim(g.info.size+'×'+g.info.size+' · giro '+g.info.round+' · '+g.info.names),row(btn('Entra',()=>{window.open('index.html?modera='+id,'_blank')})))),
   on.length?null:dim('Nessuna partita in corso in questo momento.'),row(btn('↻ Aggiorna',act(async()=>{}),true)))}
 
 function searchBox(list,render){const box=el('div'),i=el('input',{placeholder:'Cerca nome o ID',value:filter});

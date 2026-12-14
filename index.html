@@ -1278,7 +1278,7 @@ async function watchGame(id){
  let uid;try{uid=(await fbToken()).uid;if(!await db('admins/'+uid).catch(()=>null)&&!await db('mods/'+uid).catch(()=>null))return fail('Il tuo account non è moderatore.')}catch(e){return fail(errore(e))}
  WATCH={id,uid,me:{x:-1,y:-1,name:ACC.nick},others:{},ready:false};STAFF=true;
  const path='live/'+id,beat=()=>db(path+'/mod/'+uid,'PUT',{x:WATCH.me.x,y:WATCH.me.y,name:ACC.nick,t:stamp}).catch(()=>{});
- const leave_=async()=>{await db(path+'/mod/'+uid,'DELETE').catch(()=>{});location.href=location.pathname};
+ const leave_=async()=>{await db(path+'/mod/'+uid,'DELETE').catch(()=>{});if(window.opener)window.close();location.href=location.pathname};
  $('quit').textContent='Esci';$('zme').textContent='Nave di turno';$('log').hidden=true;$('quit').onclick=leave_;$('gear').hidden=true;
  $('actions').innerHTML='';btn('💬 Chat della partita',()=>chatBox('💬 Chat della partita',t=>{db(path+'/chat','POST',{text:t,at:stamp}).then(()=>toast('Inviato')).catch(e=>toast(errore(e)))}),1);
  const note=el('span','','Tocca la mappa per spostarti');$('actions').appendChild(note);
