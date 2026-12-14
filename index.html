@@ -398,7 +398,7 @@ function fade(node,to,sec){const t=AC.currentTime;node.gain.cancelScheduledValue
 /* loop=true: le ripetizioni si sovrappongono con una dissolvenza; il brano del doblone è a tempo e va in loop netto */
 function sfx(name,loop){if(!audio())return null;const out=AC.createGain();out.gain.value=SND[name];out.connect(/^(m_|festa)/.test(name)?MUS:FX);let timer=0,nodes=[];
  const h={name,stopped:false,stop(sec=.25){if(h.stopped)return;h.stopped=true;clearTimeout(timer);fade(out,0,sec);nodes.forEach(s=>{try{s.stop(AC.currentTime+sec+.05)}catch(e){}})}};
- buffer(name).then(b=>{if(!b||h.stopped)return;const exact=name=='m_doblone',x=loop&&!exact?Math.min(.6,b.duration*.15):0;
+ buffer(name).then(b=>{if(!b||h.stopped)return;const exact=/^m_/.test(name),x=loop&&!exact?Math.min(.6,b.duration*.15):0;
   const play=at=>{const s=AC.createBufferSource(),v=AC.createGain();s.buffer=b;s.loop=loop&&exact;s.connect(v);v.connect(out);if(x){v.gain.setValueAtTime(0,at);v.gain.linearRampToValueAtTime(1,at+x);v.gain.setValueAtTime(1,at+b.duration-x);v.gain.linearRampToValueAtTime(0,at+b.duration)}s.start(at);nodes=nodes.slice(-2).concat(s);
    if(x){const next=at+b.duration-x;const wait=()=>{if(h.stopped)return;if(AC.currentTime>next-.5)play(Math.max(next,AC.currentTime));else timer=setTimeout(wait,150)};timer=setTimeout(wait,150)}};
   play(AC.currentTime+.01)});return h}
@@ -424,7 +424,7 @@ addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))sfx
 /* ---- impostazioni (⚙️): pannello a parte, non tocca le finestre del gioco ---- */
 function settings(){if($('settings'))return;const d=document.createElement('div');d.id='settings';d.innerHTML='<div class="box"><h1>⚙️ Impostazioni</h1><label>🎵 Musica e mare<input type="range" min="0" max="100" data-k="m"></label><label>💥 Effetti<input type="range" min="0" max="100" data-k="f"></label><div class="namebox2"></div><p class="st2"></p><button>Chiudi</button></div>';document.body.appendChild(d);
  d.querySelectorAll('input[type=range]').forEach(i=>{i.value=Math.round(VOL[i.dataset.k]*100);i.oninput=()=>{audio();VOL[i.dataset.k]=i.value/100;setVolume()};i.onchange=()=>i.dataset.k=='f'&&sfx('click')});
- d.lastChild.lastChild.onclick=()=>d.remove();if(typeof nameBox=='function')nameBox(d.querySelector('.namebox2'),t=>{const p=d.querySelector('.st2');if(p)p.textContent=t})}
+ d.lastChild.lastChild.onclick=()=>d.remove();if(typeof nameBox=='function')nameBox(d.querySelector('.namebox2'),t=>{const p=d.querySelector('.st2');if(p)p.textContent=t},null,true)}
 /* ---- minigiochi ---- */
 const TAU=Math.PI*2;
 function stage_(title,text,w=640,h=400){const c=show('<h1>'+title+'</h1><p>'+text+'</p><canvas class="scn" width="'+w+'" height="'+h+'"></canvas>');return{c,cv:c.querySelector('canvas'),g:c.querySelector('canvas').getContext('2d')}}
@@ -572,11 +572,75 @@ function terrain(){
  g.putImageData(img,0,0);return cv
 }
 const sprites={};
+/* ogni nave ha una sagoma sua; il colore del giocatore resta su bandiere e fascia */
+const SHIPART={
+corvo(g,T,col){T.mast(64,140,30);T.mast(112,140,18);
+ /* vele ad ala di corvo, con le penne */
+ [[64,36,-1,1],[112,26,1,1.15]].forEach(([x,y,d,k])=>{g.save();g.translate(x,y);g.scale(k,k);T.path('M0 0Q34 -8 66 10L48 18L64 32L42 34L54 52L32 50L38 70L18 62L14 82L0 70Q-14 40 0 0Z',T.lg(0,0,60,80,'#4b4560','#17131f','#05040a'),'#8d86a8');g.strokeStyle='#8d86a866';g.lineWidth=1.5;[[48,18],[42,34],[32,50],[18,62]].forEach(([a,b])=>{g.beginPath();g.moveTo(2,4);g.quadraticCurveTo(a*.7,b*.4,a,b);g.stroke()});g.restore()});
+ T.path('M10 112L34 128L150 130L170 112L192 104L174 126Q160 160 134 164L56 164Q24 156 10 112Z',T.lg(0,110,0,164,'#3a3542','#1b1822','#05040a'),'#6d6680');
+ /* testa di corvo a prua */
+ T.path('M156 122Q156 96 176 96Q188 98 190 106L206 112L186 116Q176 130 156 122Z','#14101c','#6d6680');T.dot(178,106,4,'#ff3b30');T.band(44,140,154);T.flag(64,30);T.flag(112,18)},
+corallo(g,T,col){T.mast(96,140,26);
+ /* grande vela a conchiglia e due rami di corallo */
+ g.save();g.translate(96,128);const R=[[-78,-62],[-60,-92],[-30,-108],[4,-112],[38,-104],[66,-86],[80,-58]];g.beginPath();g.moveTo(0,0);g.lineTo(...R[0]);for(let i=1;i<R.length;i++){const[a,b]=R[i-1],[c,d]=R[i];g.quadraticCurveTo((a+c)/2*1.18,(b+d)/2*1.18,c,d)}g.closePath();g.fillStyle=T.lg(0,-115,0,0,'#fff0ea','#ff9e8d','#e2556a');g.fill();g.strokeStyle='#8c2f46';g.lineWidth=3;g.stroke();g.lineWidth=2;R.forEach(([a,b])=>{g.beginPath();g.moveTo(0,0);g.lineTo(a,b);g.stroke()});g.restore();
+ const ramo=(x,y,s)=>{g.strokeStyle='#ff5d6c';g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.lineTo(x+4*s,y-28);g.moveTo(x+2*s,y-12);g.lineTo(x+18*s,y-24);g.moveTo(x+3*s,y-20);g.lineTo(x-9*s,y-34);g.stroke()};ramo(30,126,-1);ramo(164,126,1);
+ T.path('M14 122Q40 140 96 132Q150 140 178 116Q180 162 132 166L62 166Q18 160 14 122Z',T.lg(0,120,0,166,'#ff8d80','#c4455a','#5c1830'),'#ffd9cf');
+ for(let x=42;x<165;x+=24){T.dot(x,150,7,'#ffe9df');T.dot(x-2,148,2.5,'#fff')}T.band(34,135,156);T.flag(96,26)},
+spettro(g,T,col){g.save();g.globalAlpha=.9;g.shadowColor='#7dffd0';g.shadowBlur=14;T.mast(58,142,28,'#1d3a35');T.mast(108,142,12,'#1d3a35');T.mast(148,136,44,'#1d3a35');
+ const straccio=(x,y,w,h)=>{let d='M'+x+' '+y+'Q'+(x+w/2)+' '+(y+10)+' '+(x+w)+' '+y+'L'+(x+w+8)+' '+(y+h*.8);for(let k=5;k>=0;k--)d+='L'+(x+w*k/6+6)+' '+(y+h*(k%2?.62:1));T.path(d+'L'+(x-6)+' '+(y+h*.75)+'Z',T.lg(0,y,0,y+h,'#dcfff0cc','#72d9b288','#2f7d6a22'))};
+ straccio(30,40,54,62);straccio(84,22,48,52);straccio(82,80,54,48);straccio(132,52,32,54);
+ T.path('M8 100L30 124L56 118L64 134L150 134L186 108Q178 156 140 164L54 164Q22 150 8 100Z',T.lg(0,100,0,164,'#3f8576','#1e4a44','#0a201f'),'#9fffd8');
+ g.fillStyle='#061312';[[50,146],[78,150],[118,146],[146,150]].forEach(([x,y])=>{g.beginPath();g.ellipse(x,y,9,5,.2,0,7);g.fill()});g.shadowBlur=18;g.shadowColor='#d8ff7a';T.dot(14,102,7,'#eaff9a');T.dot(182,110,7,'#eaff9a');g.restore();
+ /* teschio sulla vela */
+ T.dot(108,46,11,'#f1fff8');g.fillStyle='#f1fff8';g.fillRect(102,52,12,10);T.dot(104,46,3,'#123');T.dot(113,46,3,'#123');T.band(70,138,70);T.flag(58,28);T.flag(148,44)},
+aurea(g,T,col){T.mast(52,120,26);T.mast(100,136,8);T.mast(146,132,30);
+ const vela=(x,y,w,h)=>{T.path('M'+(x-w/2)+' '+y+'Q'+x+' '+(y+9)+' '+(x+w/2)+' '+y+'Q'+(x+w/2+12)+' '+(y+h/2)+' '+(x+w/2)+' '+(y+h)+'Q'+x+' '+(y+h-10)+' '+(x-w/2)+' '+(y+h)+'Q'+(x-w/2+12)+' '+(y+h/2)+' '+(x-w/2)+' '+y+'Z',T.lg(x-w/2,0,x+w/2,0,'#e0b040','#fff6cf','#eac260'),'#8a5d08');g.strokeStyle='#b8860b';g.lineWidth=2;T.dot(x,y+h/2+2,6,'#c98f12')};
+ vela(52,34,42,28);vela(52,66,48,32);vela(100,16,50,30);vela(100,50,58,34);vela(100,88,62,30);vela(146,40,40,26);vela(146,70,44,32);
+ /* castello di poppa alto */
+ T.path('M8 78L50 86L50 126L14 126Z',T.lg(0,78,0,126,'#f0c858','#a9741c'),'#5c3a08');g.fillStyle='#4a2c08';for(let x=16;x<42;x+=11){g.fillRect(x,94,7,10);g.fillRect(x,110,7,10)}T.dot(12,74,6,'#ffe9a0');
+ T.path('M12 122L150 126L188 104Q184 154 148 166L50 166Q18 160 12 122Z',T.lg(0,118,0,166,'#ffe08a','#c9922f','#5e3d0c'),'#3d2705');for(let x=44;x<160;x+=19){T.dot(x,145,6,'#2a1a04');T.dot(x,145,3,'#ffd34d')}T.path('M182 108Q202 96 196 82Q190 96 176 102Z','#ffd34d','#7a5408');T.band(20,129,140);T.flag(100,8);T.flag(52,26);T.flag(146,30)},
+squalo(g,T,col){T.mast(86,128,34);
+ /* vela a pinna */
+ T.path('M54 122Q84 92 92 28Q98 88 144 122Q100 110 54 122Z',T.lg(50,0,145,0,'#6f7d8a','#eef3f7','#8b99a6'),'#2c363f');
+ T.path('M22 126L4 92Q34 104 46 122Z','#7e8b97','#2c363f');T.path('M22 134L4 160Q32 156 46 142Z','#6b7782','#2c363f');
+ T.path('M20 130Q60 104 130 114Q178 120 192 138Q160 168 96 166Q44 162 20 130Z',T.lg(0,108,0,166,'#9aa8b4','#5d6975','#262e36'),'#1b2229');
+ T.path('M28 142Q96 158 188 140Q158 166 96 166Q50 162 28 142Z','#e8eef2');
+ /* bocca coi denti */
+ T.path('M130 144Q160 136 190 139Q174 158 140 156Z','#7a1018','#3a0508');g.fillStyle='#fff';for(let x=136;x<184;x+=9){g.beginPath();g.moveTo(x,143);g.lineTo(x+4,151);g.lineTo(x+8,142);g.fill()}
+ T.dot(160,126,7,'#fff');T.dot(162,126,3.5,'#111');g.strokeStyle='#2c363f';g.lineWidth=3;[96,106,116].forEach(x=>{g.beginPath();g.moveTo(x,124);g.quadraticCurveTo(x-7,135,x,146);g.stroke()});T.band(40,120,50);T.flag(90,26)},
+drago(g,T,col){T.mast(72,140,30);
+ /* vele ad ala di drago */
+ const ala=(x,y,k)=>{g.save();g.translate(x,y);g.scale(k,k);T.path('M0 100Q-8 40 20 0Q50 10 80 4Q66 24 74 42Q56 40 56 66Q38 58 34 86Q20 78 0 100Z',T.lg(0,0,70,90,'#ff7a45','#c21f16','#5e0906'),'#3a0503');g.strokeStyle='#3a0503';g.lineWidth=3.5;[[80,4],[74,42],[56,66],[34,86]].forEach(([a,b])=>{g.beginPath();g.moveTo(0,100);g.quadraticCurveTo(4,40,20,2);g.quadraticCurveTo(a*.6,b*.5,a,b);g.stroke()});g.restore()};
+ ala(36,28,.9);ala(84,16,1.05);
+ /* coda, scafo e testa */
+ g.strokeStyle='#8c1a10';g.lineWidth=14;g.lineCap='round';g.beginPath();g.moveTo(34,144);g.bezierCurveTo(0,140,2,100,26,96);g.stroke();T.path('M18 102L44 80L36 104Z','#ffb02e','#5e2a06');
+ T.path('M22 126L152 130L168 120Q170 160 134 166L56 166Q28 160 22 126Z',T.lg(0,124,0,166,'#c22a1c','#7a130c','#2c0503'),'#1d0201');g.strokeStyle='#ffb02e88';g.lineWidth=2;for(let y=140;y<162;y+=9)for(let x=40+(y%2)*6;x<150;x+=13){g.beginPath();g.arc(x,y,6,.1,3);g.stroke()}
+ T.path('M148 140Q152 108 160 92Q166 74 184 76L191 86L176 90L190 98Q178 110 172 104Q168 122 170 140Z',T.lg(0,76,0,140,'#e4432c','#8c1a10'),'#2c0503');T.path('M164 82L150 62L172 76Z','#ffd34d');T.path('M175 76L172 56L184 76Z','#ffd34d');T.dot(175,85,3.5,'#ffe34d');T.path('M188 98L206 94L194 104L202 110L184 104Z','#ffb02e');T.band(48,131,100);T.flag(72,30)},
+onda(g,T,col){g.save();g.strokeStyle='#3a220e';g.lineWidth=6;g.beginPath();g.moveTo(92,140);g.lineTo(92,18);g.moveTo(40,108);g.lineTo(150,14);g.stroke();g.restore();
+ /* due vele latine a mezzaluna */
+ T.path('M44 108Q100 96 150 14Q166 92 108 122Q78 130 44 108Z',T.lg(40,0,165,0,'#1d4c78','#d9f0ff','#2e6ea3'),'#0b2238');T.path('M92 36Q50 58 24 118Q62 104 92 112Z',T.lg(20,0,92,0,'#3f79ab','#bfe0f7'),'#0b2238');
+ T.path('M10 134Q60 150 130 128Q152 118 156 98Q168 80 186 92Q172 92 174 108Q196 112 184 134Q170 164 120 166L58 166Q22 160 10 134Z',T.lg(0,86,0,166,'#57a3d6','#1c4f7e','#07182a'),'#e8f8ff');
+ g.strokeStyle='#e8f8ff';g.lineWidth=3.5;g.lineCap='round';[[40,152],[78,148],[116,150],[150,140]].forEach(([x,y])=>{g.beginPath();g.arc(x,y,11,3.3,6.1);g.arc(x+4,y+1,5,0,3.6);g.stroke()});[[186,88],[194,100],[160,82]].forEach(([x,y])=>T.dot(x,y,3.5,'#fff'));T.band(30,137,80);T.flag(92,18)},
+leviatano(g,T,col){
+ /* cresta dorsale al posto delle vele, tentacoli tutt'intorno */
+ T.mast(88,130,30,'#20351a');[[30,70,22],[58,46,26],[90,30,28],[124,52,24]].forEach(([x,y,w])=>T.path('M'+(x-w)+' 134Q'+(x-4)+' '+(y+30)+' '+x+' '+y+'Q'+(x+8)+' '+(y+40)+' '+(x+w)+' 134Z',T.lg(0,y,0,134,'#b8e07a','#3f7a34','#1c3b18'),'#0f1d09'));
+ const tent=(d)=>{g.strokeStyle='#22461d';g.lineWidth=15;g.lineCap='round';g.stroke(new Path2D(d));g.strokeStyle='#5f9a44';g.lineWidth=9;g.stroke(new Path2D(d))};tent('M30 148Q-2 138 8 108Q14 94 26 104');tent('M160 144Q196 142 190 110Q184 90 170 102');
+ T.path('M18 132Q50 116 100 122Q150 114 178 134Q166 166 120 168L62 168Q26 160 18 132Z',T.lg(0,118,0,168,'#6fa84c','#33601f','#0f1d09'),'#0f1d09');
+ T.dot(146,138,13,'#ffd83b');g.fillStyle='#160d02';g.beginPath();g.ellipse(146,138,3.5,11,0,0,7);g.fill();[[46,146],[68,154],[92,144],[112,156]].forEach(([x,y])=>T.dot(x,y,5,'#a9cf6e'));tent('M84 160Q76 182 104 172');T.band(36,128,90);T.flag(90,28)},
+regina(g,T,col){T.mast(96,138,20,'#3d1f66');
+ /* vele a farfalla e corona in cima */
+ [[-1],[1]].forEach(([d])=>{g.save();g.translate(96,0);g.scale(d,1);T.path('M2 62Q36 14 82 30Q92 66 56 78Q30 84 2 72Z',T.lg(0,20,80,80,'#f6e6ff','#a873dd','#4c2380'),'#e8c34a');T.path('M2 80Q34 82 68 94Q74 126 40 124Q16 116 2 96Z',T.lg(0,80,70,125,'#e2c4ff','#7b46b4','#3d1f66'),'#e8c34a');T.dot(54,48,11,'#ffd86b');T.dot(54,48,5,'#6b2fb0');T.dot(42,102,7,'#ffd86b');g.restore()});
+ T.path('M18 116Q30 136 52 132L146 132Q172 134 180 106Q196 130 170 148Q158 166 132 166L60 166Q24 158 18 116Z',T.lg(0,108,0,166,'#8d57c9','#4c2380','#170a2b'),'#e8c34a');
+ g.strokeStyle='#e8c34a';g.lineWidth=3;g.beginPath();g.arc(180,104,9,1.2,6.6);g.moveTo(27,116);g.arc(18,114,9,0,5.4);g.stroke();[[52,150],[76,152],[100,152],[124,152],[146,148]].forEach(([x,y])=>{T.path('M'+x+' '+(y-7)+'L'+(x+6)+' '+y+'L'+x+' '+(y+7)+'L'+(x-6)+' '+y+'Z','#7ff0ff','#fff')});
+ T.path('M80 24L80 6L88 15L96 2L104 15L112 6L112 24Z','#ffd34d','#7a5408');T.dot(96,17,3,'#e5484d');T.band(44,135,110);T.flag(46,30);T.flag(146,30)}};
 function shipSprite(col,skin='base'){
  const id=col+skin,h=SHIPS.find(q=>q.id==skin)||SHIPS[0];if(sprites[id])return sprites[id];const c=document.createElement('canvas');c.width=c.height=192;const g=c.getContext('2d');
  const grad=(x0,y0,x1,y1,...s)=>{const l=g.createLinearGradient(x0,y0,x1,y1);s.forEach((v,i)=>l.addColorStop(i/(s.length-1),v));return l};
  const path=(d,f,st)=>{const p=new Path2D(d);g.fillStyle=f;g.fill(p);if(st){g.strokeStyle=st;g.lineWidth=2;g.stroke(p)}};
  g.fillStyle='#ffffff55';g.beginPath();g.ellipse(96,164,88,13,0,0,7);g.fill();g.fillStyle='#00203066';g.beginPath();g.ellipse(100,166,70,9,0,0,7);g.fill();
+ if(SHIPART[h.id]){SHIPART[h.id](g,{path,lg:grad,dot:(x,y,r,f)=>{g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,7);g.fill()},
+   mast:(x,y0,y1,cl='#3a220e')=>{g.strokeStyle=cl;g.lineWidth=5;g.beginPath();g.moveTo(x,y0);g.lineTo(x,y1);g.stroke()},
+   band:(x,y,w)=>{g.fillStyle=col;g.fillRect(x,y,w,5)},flag:(x,y)=>path('M'+x+' '+y+'L'+(x-30)+' '+(y-7)+'L'+(x-20)+' '+(y+2)+'L'+(x-30)+' '+(y+10)+'L'+x+' '+(y+9)+'Z',col,'#1008')},col);return sprites[id]=c}
  g.strokeStyle='#3a220e';g.lineWidth=5;g.beginPath();g.moveTo(70,138);g.lineTo(70,22);g.moveTo(122,138);g.lineTo(122,32);g.moveTo(150,130);g.lineTo(188,104);g.stroke();
  const sail=(d,x0,x1)=>path(d,grad(x0,0,x1,0,...h.sail),'#7a6a4c');
  sail('M48 34Q72 40 94 34Q112 62 96 76Q72 68 46 76Q62 56 48 34Z',46,105);sail('M40 82Q72 90 100 80Q122 110 102 126Q72 114 36 126Q56 104 40 82Z',36,115);
@@ -917,8 +981,8 @@ const cancel=()=>{leave();hide()};
 const myName=()=>ME.name||'Pirata '+ME.id.slice(0,3);
 /* cambio nome: per ora gratis; quando arriveranno i crediti il costo si mette qui */
 const NAME_COST=20;
-function nameBox(box,say,after){const draw=edit=>{box.textContent='';
-  if(ME.saved&&!edit){const p=el('p','','Il tuo nome: ');p.appendChild(el('b','',ME.name));box.append(p,button('✏️ Cambia nome'+(NAME_COST?' ('+NAME_COST+' 💎)':''),()=>draw(true),1));return}
+function nameBox(box,say,after,canChange){const draw=edit=>{box.textContent='';
+  if(ME.saved&&!edit){const p=el('p','','Il tuo nome: ');p.appendChild(el('b','',ME.name));box.append(p);if(canChange)box.append(button('✏️ Cambia nome'+(NAME_COST?' ('+NAME_COST+' 💎)':''),()=>draw(true),1));else box.append(el('small','dim','Si cambia da ⚙️ Impostazioni.'));return}
   const i=el('input');i.id='nick';i.maxLength=14;i.placeholder='Il tuo nome';i.value=ME.name;i.oninput=()=>{if(!ME.saved){ME.name=clean(i.value);keep('mdr-me',ME)}};
   box.append(i,button('💾 Salva nome',async()=>{const v=clean(i.value);if(v.length<2)return say('Il nome deve avere almeno 2 lettere.');if(ME.saved){if(v==ME.name)return draw();if(wallet.d<NAME_COST)return say('Servono '+NAME_COST+' diamanti: ne hai '+wallet.d+'.');if(!confirm('Cambiare nome in '+v+' per '+NAME_COST+' diamanti?'))return;wallet.d-=NAME_COST;save()}ME.name=v;ME.saved=true;keep('mdr-me',ME);draw();say('Salvo…');say(await publish()?'Nome salvato: gli altri possono trovarti.':'Nome salvato sul telefono, ma non nell\'elenco: controlla la connessione.');after&&after()}))};
  draw()}
