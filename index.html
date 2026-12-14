@@ -45,8 +45,8 @@ small{color:var(--dim)}
 #setup .hot:active{background:#fff3}
 #setup #amici.hot[data-n]::after{content:attr(data-n);position:absolute;right:6px;top:0;min-width:58px;line-height:58px;border-radius:29px;background:#d92c20;color:#fff;font:700 36px Georgia,serif}
 #setup #account.hot.in{outline:none}#setup #account.hot.in::after{content:'';position:absolute;right:14px;top:8px;width:26px;height:26px;border-radius:50%;background:#55c23f;border:3px solid #fff}
-#setup.v .pick{font-size:37px;gap:12px;border-radius:12px}#setup.v .pick select{font-size:37px}
-#setup.v #wallet{font-size:38px;line-height:72px;white-space:nowrap}#setup.v #wallet canvas,#setup.v #wallet img{width:50px!important;height:50px!important;vertical-align:middle}
+#setup.v .pick{font-size:calc(37px*var(--k));gap:calc(12px*var(--k));border-radius:calc(12px*var(--k))}#setup.v .pick select{font-size:calc(37px*var(--k))}
+#setup.v #wallet{font-size:calc(38px*var(--k));line-height:calc(72px*var(--k));white-space:nowrap}#setup.v #wallet canvas,#setup.v #wallet img{width:calc(50px*var(--k))!important;height:calc(50px*var(--k))!important;vertical-align:middle}
 .pic{width:min(540px,100%);border-radius:12px;border:3px solid #c9922f;animation:zoom 4s ease-out both}
 @keyframes zoom{from{opacity:0;transform:scale(1.12)}15%{opacity:1}to{transform:scale(1)}}
 .say{background:#f8efd8;color:#3a2708;border-radius:14px;padding:10px 18px;font:700 19px Georgia,serif}
@@ -744,19 +744,18 @@ cv.onwheel=e=>{e.preventDefault();span=clampSpan(span*(e.deltaY>0?1.12:.89));pai
 $('zin').onclick=()=>{span=clampSpan(span-6);paint()};$('zout').onclick=()=>{span=clampSpan(span+8);paint()};
 $('zall').onclick=()=>{span=N;paint()};$('zme').onclick=()=>{span=Math.min(N,17);cam={x:P[cur].x,y:P[cur].y};paint()};
 $('go').onclick=()=>start();
-/* lobby verticale: cornici dall'immagine, pulsanti invisibili sopra le cornici, numeri e scelte scritti dal gioco */
-const HOT={amici:[172,765,345,170],online:[556,765,345,170],account:[580,28,215,100],cog:[815,32,240,95]},VPICK={n:[101,1065],hu:[562,1065],size:[101,1188],nd:[562,1188]},wide={};
+/* lobby: stessi pezzi nei due orientamenti; pulsanti invisibili sopra le cornici, numeri e scelte scritti dal gioco */
 const put=(e,[x,y,w,h])=>Object.assign(e.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
-function lobby(up){const st=$('stage');
- for(const id in HOT){const e=$(id);if(!e)continue;e.classList.toggle('hot',up);if(up){if(e.parentNode!=st)st.appendChild(e);put(e,HOT[id])}else if(e.parentNode==st){e.style.cssText='';$('topbar').insertBefore(e,$('install'))}}
- const all=[...Object.keys(VPICK).map(id=>[$(id).parentNode,[...VPICK[id],414,96]]),[$('wallet'),[90,1300,892,72]]];
- all.forEach(([e,v],i)=>{if(wide[i]==null)wide[i]=e.style.cssText;if(up)put(e,v);else e.style.cssText=wide[i]});
- $('setup').classList.toggle('v',up)}
-const fit=()=>{const up=innerHeight>=innerWidth,W=up?1071:1280,H=up?2048:720,st=$('stage'),im=st.querySelector('img'),src=up?'img/lobby.jpg':'img/home.jpg',k=Math.min(innerWidth/W,innerHeight/H);
+const LOBBY={
+ v:{k:1,amici:[172,765,345,170],online:[556,765,345,170],account:[580,28,215,100],cog:[815,32,240,95],go:[25,1745,455,240],shop:[550,1745,470,240],n:[101,1065,414,96],hu:[562,1065,414,96],size:[101,1188,414,96],nd:[562,1188,414,96],wallet:[90,1300,892,72]},
+ h:{k:.665,amici:[30,330,320,185],online:[1092,330,322,185],account:[1068,4,178,100],cog:[1246,12,194,76],go:[14,492,349,221],shop:[1074,495,359,209],n:[431,257,275,64],hu:[737,257,275,64],size:[431,339,275,64],nd:[737,339,275,64],wallet:[423,413,593,48]}};
+function lobby(up){const st=$('stage'),L=LOBBY[up?'v':'h'];st.style.setProperty('--k',L.k);
+ for(const id of['amici','online','account','cog']){const e=$(id);if(!e)continue;e.classList.add('hot');if(e.parentNode!=st)st.appendChild(e);put(e,L[id])}
+ for(const id of['n','hu','size','nd'])put($(id).parentNode,L[id]);put($('wallet'),L.wallet);put($('go'),L.go);put($('shop'),L.shop);
+ $('setup').classList.add('v')}
+const fit=()=>{const up=innerHeight>=innerWidth,W=up?1071:1440,H=up?2048:720,st=$('stage'),im=st.querySelector('img'),src=up?'img/lobby.jpg':'img/lobby_h.jpg',k=Math.min(innerWidth/W,innerHeight/H);
  if(im.getAttribute('src')!=src)im.src=src;st.style.width=W+'px';st.style.height=H+'px';st.style.transform='translate(-50%,-50%) scale('+k+')';
- $('lay').style.width=W+'px';$('lay').style.height=H+'px';lobby(up);
- const pos=up?{go:[25,1745,455,240],shop:[550,1745,470,240]}:{go:[385,565,265,135],shop:[662,565,258,135]};
- for(const id in pos){const e=$(id).style,[x,y,w,h]=pos[id];e.left=x+'px';e.top=y+'px';e.width=w+'px';e.height=h+'px'}};
+ $('lay').style.width=W+'px';$('lay').style.height=H+'px';lobby(up)};
 const refit=()=>{fit();if(P&&!$('game').hidden)paint()};
 addEventListener('resize',refit);addEventListener('orientationchange',()=>setTimeout(refit,350));window.visualViewport&&visualViewport.addEventListener('resize',refit);
 new ResizeObserver(refit).observe(document.documentElement);fit();
