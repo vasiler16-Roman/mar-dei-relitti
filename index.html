@@ -747,7 +747,7 @@ $('shop').onclick=shop;$('gear').onclick=settings;
 $('quit').onclick=()=>{if($('quitbox'))return;const b=document.createElement('div');b.id='quitbox';b.innerHTML='<h1>Uscire dalla partita?</h1><p>La partita in corso va persa. Ori, diamanti e navi restano.</p><div class="row"><button>Esci</button><button class="alt">Continua a giocare</button></div>';$('app').appendChild(b);
  const[yes,no]=b.querySelectorAll('button');no.onclick=()=>b.remove();
  yes.onclick=()=>{if(NET){NET.send({t:'bye'});leave()}gen++;b.remove();hide();$('cover').innerHTML='';over=true;busy=false;anim=null;reach=null;drag=null;pinch=null;pts.clear();$('game').hidden=true;$('setup').hidden=false;scrollTo(0,0);showWallet();fit()}};showWallet();
-const RANGE={20:[2,2],40:[3,5],60:[4,6],80:[5,8],100:[6,8]};
+const RANGE={20:[2,2],40:[2,5],60:[4,6],80:[5,8],100:[6,8]};
 const fill=(sel,a,b,v)=>{sel.innerHTML='';for(let k=a;k<=b;k++)sel.add(new Option(k,k));sel.value=Math.max(a,Math.min(b,v||a))};
 function limits(){const[a,b]=RANGE[$('size').value],n=+$('n').value;fill($('n'),a,b,n);fill($('hu'),1,+$('n').value,+$('hu').value);document.querySelectorAll('.pick').forEach(l=>l.refresh&&l.refresh())}
 document.querySelectorAll('.pick').forEach(l=>{const sel=l.querySelector('select'),out=document.createElement('span'),name=l.textContent.replace(sel.textContent,'').trim(),show_=()=>out.textContent=sel.options[sel.selectedIndex].text;l.appendChild(out);show_();l.refresh=show_;
