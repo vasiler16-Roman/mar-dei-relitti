@@ -526,7 +526,7 @@ function gCups(){return new Promise(async res=>{const S=poster('Segui la perla',
  for(let k=0;k<7;k++){const a=LR(3),b=(a+1+LR(2))%3,p=pos[a],q=pos[b],x1=p.x,x2=q.x;await tween(320,(e,u)=>{p.x=x1+(x2-x1)*e;q.x=x2+(x1-x2)*e;p.y=Math.sin(u*Math.PI)*75;q.y=-Math.sin(u*Math.PI)*75})}
  msg='DOV\'È LA PERLA?';S.st('Tocca una coppa.');
  S.tap(async(mx,my)=>{const i=pos.findIndex(p=>Math.abs(p.x+20-mx)<195);if(i<0||pick_!=null||my<500||my>1010)return;pick_=i;await lift(i,0,220);if(i!=1){await sleep(300);await lift(1,0,220)}msg=i==1?'TROVATA!':'NIENTE PERLA';S.end(res,i==1,1000)})})}
-const SKULLS=[[240,355,292,368,78,46],[465,770,492,760,76,46],[965,650,985,657,76,46],[1700,425,1742,428,78,46],[1455,900,1388,880,138,80]];
+const SKULLS=[[240,355,229,372,185,160],[465,770,465,730,205,150],[965,650,965,650,205,145],[1700,425,1712,414,190,140],[1455,900,1472,905,270,210]];
 function gCoin(){return new Promise(res=>{const S=poster('La moneta maledetta','Un teschio porta la benda sull\'altro occhio. Toccalo!','moneta'),g=S.g,odd=LR(SKULLS.length);let pick_=null,flip=null;
  const mirror=i=>{const[,,x,y,rx,ry]=SKULLS[i],v=document.createElement('canvas');v.width=rx*2;v.height=ry*2;const q=v.getContext('2d'),k=MG.moneta.naturalWidth/1920;
   q.translate(rx*2,0);q.scale(-1,1);q.drawImage(MG.moneta,(x-rx)*k,(y-ry)*k,rx*2*k,ry*2*k,0,0,rx*2,ry*2);q.setTransform(1,0,0,ry/rx,0,0);q.globalCompositeOperation='destination-in';q.fillStyle=rg(q,rx,rx,rx,'#000','#000','#000','#000','#0000');q.fillRect(0,0,rx*2,rx*2);return v};
