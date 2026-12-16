@@ -633,9 +633,11 @@ squalo(g,T,col){T.mast(86,128,34);
  T.dot(160,126,7,'#fff');T.dot(162,126,3.5,'#111');g.strokeStyle='#2c363f';g.lineWidth=3;[96,106,116].forEach(x=>{g.beginPath();g.moveTo(x,124);g.quadraticCurveTo(x-7,135,x,146);g.stroke()});T.band(40,120,50);T.flag(90,26)},
 drago(g,T,col){const I=DRAGO_IMG;
  if(!(I.complete&&I.naturalWidth)){SHIPART.dragoV(g,T,col);setTimeout(()=>Object.keys(sprites).filter(k=>k.endsWith('drago')).forEach(k=>delete sprites[k]),400);return}
- const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
- g.save();g.shadowColor='#0008';g.shadowBlur=8;g.fillStyle=col;rr(8,6,176,176,30);g.fill();g.restore();   /* il bordo ha il colore del giocatore */
- g.drawImage(I,13,11,166,166)},
+ const w=182,h=w*I.naturalHeight/I.naturalWidth,x=5,y=171-h,P=(a,b)=>[x+a/640*w,y+b/588*h];
+ g.drawImage(I,x,y,w,h);
+ /* il colore del giocatore: fascia lungo il ponte e bandiera a poppa */
+ g.strokeStyle=col;g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(...P(26,420));g.quadraticCurveTo(...P(300,456),...P(612,372));g.stroke();
+ const[fx,fy]=P(135,296);T.mast(fx,fy+2,fy-26);T.flag(fx,fy-26)},
 dragoV(g,T,col){T.mast(72,140,30);
  /* vele ad ala di drago */
  const ala=(x,y,k)=>{g.save();g.translate(x,y);g.scale(k,k);T.path('M0 100Q-8 40 20 0Q50 10 80 4Q66 24 74 42Q56 40 56 66Q38 58 34 86Q20 78 0 100Z',T.lg(0,0,70,90,'#ff7a45','#c21f16','#5e0906'),'#3a0503');g.strokeStyle='#3a0503';g.lineWidth=3.5;[[80,4],[74,42],[56,66],[34,86]].forEach(([a,b])=>{g.beginPath();g.moveTo(0,100);g.quadraticCurveTo(4,40,20,2);g.quadraticCurveTo(a*.6,b*.5,a,b);g.stroke()});g.restore()};
