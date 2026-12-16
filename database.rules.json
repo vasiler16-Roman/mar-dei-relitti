@@ -110,6 +110,32 @@
     }
    }
   },
+  "deleted": {
+   ".read": "auth != null && (root.child('admins').child(auth.uid).val() === true || root.child('mods').child(auth.uid).val() === true)",
+   "$uid": {
+    ".read": "auth != null && auth.uid == $uid",
+    ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || (auth != null && auth.uid == $uid && ((!data.exists() && newData.child('by').val() == 'me' && newData.child('until').val() <= now + 2764800000) || (data.child('by').val() == 'me' && !newData.exists()))))",
+    ".validate": "newData.hasChildren(['at','until','by'])",
+    "at": {
+     ".validate": "newData.isNumber()"
+    },
+    "until": {
+     ".validate": "newData.isNumber()"
+    },
+    "by": {
+     ".validate": "newData.val() == 'me' || newData.val() == 'admin'"
+    },
+    "nk": {
+     ".validate": "newData.isString() && newData.val().length <= 14"
+    },
+    "nick": {
+     ".validate": "newData.isString() && newData.val().length <= 14"
+    },
+    "$other": {
+     ".validate": false
+    }
+   }
+  },
   "gifts": {
    ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
    ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
@@ -158,7 +184,7 @@
    }
   },
   "adminlog": {
-   ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+   ".read": "auth != null && (root.child('admins').child(auth.uid).val() === true || root.child('mods').child(auth.uid).val() === true)",
    "$id": {
     ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || root.child('mods').child(auth.uid).val() === true) && !data.exists()"
    }

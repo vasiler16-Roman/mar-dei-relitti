@@ -1133,6 +1133,8 @@ async function sync(){if(syncing||document.hidden)return;const known=ACC||ME.sav
   await pullBan(a.uid);
   if(ACC){
    if(flags.blocked)return logout('Il tuo account è stato bloccato.');
+   const del=await db('deleted/'+a.uid);
+   if(del)return logout(del.by=='me'?'Questo account è in eliminazione: rientra con nickname e password per annullare.':'Questo account è stato eliminato dai creatori del gioco.');
    const r=await db('accounts/'+ACC.uid);
    if(!r)return logout('Il tuo account non esiste più.');
    const changed=r.rev!=ACC.synced;
@@ -1187,19 +1189,34 @@ async function login(who,pw,say){who=who.trim();if(!who||!pw)return say('Scrivi 
    try{email=await unseal(rec.box,pw,nk)}catch(e){return say('Nickname o password errati. Se hai cambiato la password con il link, per questa volta entra con l\'email.')}}
   const r=await idp('signInWithPassword',{email,password:pw,returnSecureToken:true}),uid=r.localId;
   const flags=await db('flags/'+uid,'GET',undefined,r.idToken)||{};if(flags.blocked)return say('Questo account è bloccato.');
-  const acc=await db('accounts/'+uid,'GET',undefined,r.idToken);
-  if(!acc)return finishBox(r,email,pw);
-  await db('nicks/'+acc.nk,'PUT',{uid,box:await seal(email,pw,acc.nk)},r.idToken).catch(()=>{}); /* riallinea dopo un cambio password */
-  signedIn(r,email,acc)}
+  const del=await db('deleted/'+uid,'GET',undefined,r.idToken);
+  if(del){
+   if(del.by!='me')return say('Questo account è stato eliminato dai creatori del gioco. Se pensi sia un errore, scrivici.');
+   if(+del.until<=Date.now()){await purgeSelf(r,del);return say('Questo account è stato eliminato per sempre.')}
+   return modal('Account in eliminazione',box=>{const m=el('p','st3');box.append(el('p','','Hai chiesto di eliminare questo account. Hai tempo fino al '+dayStr(del.until)+' per ripensarci.'),m,
+    button('Annulla l\'eliminazione',async()=>{m.textContent='Un attimo…';try{await db('deleted/'+uid,'DELETE',undefined,r.idToken);await enter(r,email,pw)}catch(e){m.textContent=errore(e)}}),
+    button('Resta eliminato',()=>closeModal(),1))})}
+  await enter(r,email,pw)}
  catch(e){say(errore(e))}}
+async function enter(r,email,pw){const uid=r.localId,acc=await db('accounts/'+uid,'GET',undefined,r.idToken);
+ if(!acc)return finishBox(r,email,pw);
+ await db('nicks/'+acc.nk,'PUT',{uid,box:await seal(email,pw,acc.nk)},r.idToken).catch(()=>{}); /* riallinea dopo un cambio password */
+ signedIn(r,email,acc)}
 /* registrazione rimasta a metà: manca solo il nickname */
 function finishBox(r,email,pw){modal('Scegli il nickname',box=>{const n=field('Nickname','text',14),p=el('p','st3'),say=t=>p.textContent=t;
  box.append(n,p,button('Conferma',async()=>{const v=n.value.trim(),bad=nickError(v);if(bad)return say(bad);try{if(await nickOwner(v.toLowerCase()))return say('Nickname già usato.');signedIn(r,email,await createAccount(r,email,v,pw))}catch(e){say(errore(e))}}),button('Annulla',closeModal,1))})}
 async function logout(msg){if(ACC&&!msg){if(ACC.dirty&&!await pushAccount()&&!confirm('Gli ultimi progressi non sono ancora salvati online. Uscire lo stesso?'))return}
  ['mdr-acc','mdr-fb','mdr-me','mdr-wallet','mdr-friends','mdr-sent','mdr-flags'].forEach(k=>localStorage.removeItem(k));ACC=null;if(msg)alert(msg);location.reload()}
-async function deleteAccount(pw,say){try{const r=await idp('signInWithPassword',{email:ACC.email,password:pw,returnSecureToken:true}),t=r.idToken,uid=r.localId;
-  for(const p of['nicks/'+ACC.nk,'players/'+uid,'accounts/'+uid])await db(p,'DELETE',undefined,t);
-  await idp('delete',{idToken:t});ACC.dirty=false;logout('Account eliminato.')}catch(e){say(errore(e))}}
+/* eliminazione: il giocatore ha 30 giorni per ripensarci (i dati restano, l'account è solo segnato) */
+const DEL_DAYS=30,dayStr=t=>new Date(t).toLocaleDateString('it',{day:'numeric',month:'long',year:'numeric'});
+async function deleteAccount(pw,say){try{const r=await idp('signInWithPassword',{email:ACC.email,password:pw,returnSecureToken:true}),uid=r.localId,now=Date.now(),until=now+DEL_DAYS*864e5;
+  await db('deleted/'+uid,'PUT',{at:now,until,by:'me',nk:ACC.nk,nick:ACC.nick},r.idToken);
+  ACC.dirty=false;logout('Account in eliminazione. Hai tempo fino al '+dayStr(until)+' per ripensarci: rientra con nickname e password per annullare. Dopo quella data viene cancellato per sempre.')}catch(e){say(errore(e))}}
+/* scaduti i 30 giorni, quando il giocatore rientra l'account sparisce davvero (con il suo stesso accesso) */
+async function purgeSelf(r,d){const t=r.idToken,uid=r.localId;
+ const g=await db('gifts/'+uid,'GET',undefined,t).catch(()=>null);for(const id of Object.keys(g||{}))await db('gifts/'+uid+'/'+id,'DELETE',undefined,t).catch(()=>{});
+ for(const p of[d.nk?'nicks/'+d.nk:'','players/'+uid,'accounts/'+uid,'deleted/'+uid])if(p)await db(p,'DELETE',undefined,t).catch(()=>{});
+ await idp('delete',{idToken:t}).catch(()=>{})}
 async function rename(nick,pw,free,say){nick=nick.trim();const bad=nickError(nick);if(bad)return say(bad);const nk=nick.toLowerCase(),old=ACC.nk;
  if(!free&&wallet.d<NAME_COST)return say('Servono '+NAME_COST+' diamanti: ne hai '+wallet.d+'.');say('Cambio nickname…');
  try{const r=await idp('signInWithPassword',{email:ACC.email,password:pw,returnSecureToken:true});
@@ -1216,7 +1233,7 @@ function renameBox(forced){modal(forced?'Cambia nickname':'✏️ Nuovo nickname
 function accountMenu(tab){
  if(ACC)return modal('👤 '+ACC.nick,box=>{const m=el('p','st3',ACC.email),say=t=>m.textContent=t;
   box.append(el('p','','I tuoi progressi sono salvati online.'),m,button('✏️ Cambia nickname',()=>renameBox(false),1),button('Esci dall\'account',()=>logout(),1),
-   button('Elimina account',()=>modal('Elimina account',b=>{const p=field('La tua password','password',64,'current-password'),s=el('p','st3','Perdi progressi, navi e nickname. Non si può annullare.');b.append(s,p,button('Elimina per sempre',()=>deleteAccount(p.value,t=>s.textContent=t)),button('Annulla',closeModal,1))}),1),button('Chiudi',closeModal))});
+   button('Elimina account',()=>modal('Elimina account',b=>{const p=field('La tua password','password',64,'current-password'),s=el('p','st3','Per 30 giorni puoi ripensarci: basta rientrare con nickname e password. Poi progressi, navi e nickname spariscono per sempre.');b.append(s,p,button('Elimina account',()=>deleteAccount(p.value,t=>s.textContent=t)),button('Annulla',closeModal,1))}),1),button('Chiudi',closeModal))});
  tab=tab||'in';
  modal(tab=='new'?'Registrati':tab=='lost'?'Password dimenticata':'Accedi',box=>{const m=el('p','st3'),say=t=>m.textContent=t;
   if(tab=='in'){const u=field('Nickname o email','text',80,'username'),p=field('Password','password',64,'current-password');
@@ -1293,6 +1310,7 @@ async function watchGame(id){
  if(!ACC)return fail('Entra prima con il tuo account (👤), poi riapri la partita dal pannello.');
  let uid;try{uid=(await fbToken()).uid;if(!await db('admins/'+uid).catch(()=>null)&&!await db('mods/'+uid).catch(()=>null))return fail('Il tuo account non è moderatore.')}catch(e){return fail(errore(e))}
  WATCH={id,uid,me:{x:-1,y:-1,name:ACC.nick},others:{},ready:false};STAFF=true;
+ db('adminlog','POST',{text:'Moderatore '+ACC.nick+' è entrato nella partita '+id,by:ACC.email||ACC.nick,at:stamp,uid,kind:'mod'}).catch(()=>{});
  const path='live/'+id,beat=()=>db(path+'/mod/'+uid,'PUT',{x:WATCH.me.x,y:WATCH.me.y,name:ACC.nick,t:stamp}).catch(()=>{});
  const leave_=async()=>{await db(path+'/mod/'+uid,'DELETE').catch(()=>{});if(window.opener)window.close();location.href=location.pathname};
  $('quit').textContent='Esci';$('zme').textContent='Nave di turno';$('log').hidden=true;$('quit').onclick=leave_;$('gear').hidden=true;

@@ -35,7 +35,9 @@ async function token(){if(S.until>Date.now())return S.token;const x=await j('htt
 const keepS=()=>{try{sessionStorage.setItem('mdr-admin',JSON.stringify(S))}catch(e){}};
 async function db(path,method,body){return j(DB+'/'+path+'.json?auth='+await token(),{method:method||'GET',...(body===undefined?{}:{body:JSON.stringify(body)})})}
 const stamp={'.sv':'timestamp'};
-const note=text=>db('adminlog','POST',{text,by:S.email,at:stamp}).catch(()=>{});
+const note=(text,uid,why,kind)=>db('adminlog','POST',{text,by:S.email,at:stamp,...(uid?{uid}:{}),...(why?{why:String(why).slice(0,200)}:{}),...(kind?{kind}:{})}).catch(()=>{});
+const fmt=l=>new Date(l.at).toLocaleString('it')+' · '+l.text+(l.why?' · motivo: '+l.why:'')+' · da '+(l.by||'?');
+const askWhy=t=>{const r=(prompt(t+'\n\nMotivo (obbligatorio):')||'').trim();if(!r)say('Serve un motivo: azione annullata.');return r};
 const act=(fn,ok)=>async()=>{try{await fn();if(ok)say(ok);await load();draw()}catch(e){say(/Permission/i.test(e.message)?'Permesso negato: controlla le regole del database o il tuo ruolo.':'Errore: '+e.message)}};
 
 function loginView(err){const e=el('input',{type:'email',placeholder:'Email',autocomplete:'username'}),p=el('input',{type:'password',placeholder:'Password',autocomplete:'current-password'});
@@ -48,8 +50,12 @@ async function start(){if(!S)return loginView();
  try{ADMIN=!!await db('admins/'+S.uid);const mod=ADMIN||!!await db('mods/'+S.uid);
   if(!mod)return $('app').replaceChildren(card(el('p',{textContent:'Questo account non è ancora creatore né moderatore.'}),el('p',{},'Il tuo UID è: ',el('code',{textContent:S.uid})),dim('Nella console Firebase: Realtime Database → Dati → aggiungi admins → il tuo UID → true. Poi premi Riprova. Se l\'hai già fatto, controlla di aver pubblicato le regole.'),row(btn('Riprova',start),btn('Esci',logout,true))));
   await load();draw()}catch(e){loginView('Errore: '+e.message)}}
-async function load(){const[players,accounts,bans,flags,mods,config,log,live]=await Promise.all(['players','accounts','bans','flags',ADMIN?'mods':null,'config',ADMIN?'adminlog':null,'live'].map(p=>p?db(p):null));
- CFG=config||{};DATA={live:live||{},mods:mods||{},log:log||{},bans:bans||{},flags:flags||{}};
+async function purge(uid,d){if(d.by=='admin')await db('flags/'+uid+'/blocked','PUT',true);
+ for(const x of['accounts/','players/','gifts/'])await db(x+uid,'DELETE');if(d.nk)await db('nicks/'+d.nk,'DELETE');await db('deleted/'+uid,'DELETE')}
+async function load(){const[players,accounts,bans,flags,mods,config,log,live,deleted]=await Promise.all(['players','accounts','bans','flags',ADMIN?'mods':null,'config','adminlog','live',ADMIN?'deleted':null].map(p=>p?db(p):null));
+ CFG=config||{};DATA={live:live||{},mods:mods||{},log:log||{},bans:bans||{},flags:flags||{},del:deleted||{}};
+ if(ADMIN)for(const[uid,d]of Object.entries(DATA.del)){ /* scaduti: cancellazione definitiva */
+  if(+d.until>0&&+d.until<Date.now()){try{await purge(uid,d);delete DATA.del[uid];if(accounts)delete accounts[uid];if(players)delete players[uid];note('Cancellato per sempre (periodo scaduto): '+(d.nick||uid),uid,'','purge')}catch(e){console.warn('purge',e.message)}}}
  const all={};Object.entries(players||{}).forEach(([uid,r])=>all[uid]={uid,name:r.name,id:r.id,seen:+r.seen||0,acc:false});
  Object.entries(accounts||{}).forEach(([uid,a])=>all[uid]={uid,name:a.nick,nk:a.nk,id:a.id,seen:Math.max(+a.seen||0,all[uid]&&all[uid].seen||0),created:a.created,w:parse(a.w,{}),acc:true});
  Object.entries(bans||{}).forEach(([uid,b])=>{if(!all[uid]&&b.until>Date.now())all[uid]={uid,name:b.name||'Ospite',seen:0,acc:false}});
@@ -58,12 +64,20 @@ async function load(){const[players,accounts,bans,flags,mods,config,log,live]=aw
 const online=p=>Date.now()-p.seen<70000,banned=p=>(DATA.bans[p.uid]||{}).until>Date.now(),blocked=p=>(DATA.flags[p.uid]||{}).blocked;
 const ago=t=>{if(!t)return'mai';const m=(Date.now()-t)/60000;return m<2?'adesso':m<60?Math.round(m)+' min fa':m<1440?Math.round(m/60)+' ore fa':Math.round(m/1440)+' giorni fa'};
 
-function draw(){const P=DATA.players,tabs=[['players','Giocatori'],['games','🛡️ Partite'],...(ADMIN?[['gifts','🎁 Regali'],['game','Economia e partite'],['manage','Gestione']]:[])];
+function draw(){const P=DATA.players,tabs=[['players','Giocatori'],['games','🛡️ Partite'],['log','📜 Log'],...(ADMIN?[['gifts','🎁 Regali'],['game','Economia e partite'],['manage','Gestione']]:[])];
  $('app').replaceChildren(
   el('nav',{},...tabs.map(([k,t])=>btn(t,()=>{tab=k;draw()},tab!=k)),btn('↻',act(async()=>{}),true),btn('Esci',logout,true)),
   dim('Account: '+P.filter(p=>p.acc).length+' · online: '+P.filter(online).length+' · bannati: '+P.filter(banned).length+' · bloccati: '+P.filter(blocked).length+(ADMIN?'':' · sei moderatore')),
-  ({games:gamesView,players:playersView,gifts:giftsView,game:gameView,manage:manageView})[tab]())}
+  ({games:gamesView,log:logView,players:playersView,gifts:giftsView,game:gameView,manage:manageView})[tab]())}
 
+let logQ='',logK='';
+function logView(){const kinds=[['','Tutto'],['block','Blocchi'],['unblock','Sblocchi'],['ban','Ban chat'],['unban','Ban tolti'],['delete','Eliminazioni'],['restore','Ripristini'],['purge','Cancellazioni definitive'],['wipe','Dati cancellati'],['rename','Cambi nickname'],['mods','Moderatori'],['mod','Ingressi nelle partite'],['gift','Regali']];
+ const q=el('input',{placeholder:'Cerca nome, motivo o chi ha agito',value:logQ}),k=el('select',{},...kinds.map(([v,t])=>Object.assign(new Option(t,v),{selected:v==logK}))),box=el('div');
+ const fill=()=>{const s=logQ.toLowerCase(),l=Object.values(DATA.log).filter(x=>(!logK||x.kind==logK)&&(!s||(x.text+' '+(x.why||'')+' '+(x.by||'')).toLowerCase().includes(s))).sort((a,b)=>b.at-a.at);
+  box.replaceChildren(...l.slice(0,200).map(x=>card(el('b',{textContent:x.text}),dim(new Date(x.at).toLocaleString('it')+' · da '+(x.by||'?')),x.why?el('p',{textContent:'Motivo: '+x.why}):dim('Nessun motivo registrato.'))));
+  if(!l.length)box.append(dim('Nessuna azione.'));if(l.length>200)box.append(dim('Altre '+(l.length-200)+': usa la ricerca.'))};
+ q.oninput=()=>{logQ=q.value;fill()};k.onchange=()=>{logK=k.value;fill()};fill();
+ return el('div',{},dim('Le azioni fatte dal pannello e dai moderatori. Quelle precedenti a questa sezione non ci sono.'),row(q,k),box)}
 function gamesView(){const all=Object.entries(DATA.live),now=Date.now();
  const on=all.filter(([,g])=>g.info&&now-g.info.t<60000).sort((a,b)=>b[1].info.t-a[1].info.t);
  all.filter(([,g])=>!g.info||now-g.info.t>600000).forEach(([id])=>db('live/'+id,'DELETE').catch(()=>{}));
@@ -76,14 +90,16 @@ function searchBox(list,render){const box=el('div'),i=el('input',{placeholder:'C
  i.oninput=()=>{filter=i.value;fill()};fill();return Object.assign(el('div',{},row(i),box),{refill:fill})}
 
 function playersView(){return searchBox(()=>DATA.players,p=>{const w=p.w||{},b=DATA.bans[p.uid]||{},d=el('select',{},...[['10','10 minuti'],['60','1 ora'],['1440','24 ore'],['10080','7 giorni'],['525600','1 anno']].map(([v,t])=>new Option(t,v)));
- const ban=until=>act(async()=>{await db('bans/'+p.uid,'PUT',{n:until?5:0,until,last:stamp,at:stamp,by:S.email,name:String(p.name).slice(0,14)});await note((until?'Ban chat a ':'Tolto ban a ')+p.name)},'Fatto');
+ const ban=until=>{const w=until?askWhy('Ban dalla chat per '+p.name):'Ban tolto';if(!w)return()=>{};return act(async()=>{await db('bans/'+p.uid,'PUT',{n:until?5:0,until,last:stamp,at:stamp,by:S.email,name:String(p.name).slice(0,14)});await note((until?'Ban chat a ':'Tolto ban a ')+p.name+(until?' fino al '+new Date(until).toLocaleString('it'):''),p.uid,w,until?'ban':'unban')},'Fatto')};
+ const mine=Object.values(DATA.log).filter(l=>l.uid==p.uid).sort((x,y)=>y.at-x.at);
  const det=el('details',{},el('summary',{textContent:'Azioni'}),
-  row(d,btn('Banna dalla chat',()=>ban(Date.now()+d.value*60000)()),banned(p)&&btn('Togli ban',ban(0),true)),
-  row(btn(blocked(p)?'Sblocca accesso':'Blocca accesso',act(async()=>{await db('flags/'+p.uid+'/blocked',blocked(p)?'DELETE':'PUT',blocked(p)?undefined:true);await note((blocked(p)?'Sbloccato ':'Bloccato ')+p.name)},'Fatto'),true),
-   p.acc&&btn('Fai cambiare nickname',act(async()=>{await db('flags/'+p.uid+'/rename','PUT',true);await note('Richiesto cambio nickname a '+p.name)},'Lo vedrà al prossimo accesso'),true),
-   ADMIN&&p.acc&&btn(DATA.mods[p.uid]?'Togli moderatore':'Nomina moderatore',act(async()=>{await db('mods/'+p.uid,DATA.mods[p.uid]?'DELETE':'PUT',DATA.mods[p.uid]?undefined:true);await note((DATA.mods[p.uid]?'Tolto moderatore ':'Nuovo moderatore ')+p.name)},'Fatto'),true),
-   ADMIN&&btn('Cancella dati',()=>confirm('Cancellare i progressi di '+p.name+'? Non si può annullare.')&&act(async()=>{await db('flags/'+p.uid+'/blocked','PUT',true);for(const x of['accounts/','players/','gifts/'])await db(x+p.uid,'DELETE');if(p.nk)await db('nicks/'+p.nk,'DELETE');await note('Cancellati i dati di '+p.name)},'Cancellati')(),true)));
- return card(el('b',{textContent:(online(p)?'🟢 ':'⚪ ')+p.name}),dim((p.acc?'account':'ospite')+' · ID '+(p.id||'?')+' · ultimo accesso: '+ago(p.seen)+(DATA.mods[p.uid]?' · moderatore':'')+(banned(p)?' · 🚫 ban fino al '+new Date(b.until).toLocaleString('it'):'')+(blocked(p)?' · ⛔ bloccato':'')),
+  row(d,btn('Banna dalla chat',()=>ban(Date.now()+d.value*60000)()),banned(p)&&btn('Togli ban',()=>ban(0)(),true)),
+  row(btn(blocked(p)?'Sblocca accesso':'Blocca accesso',()=>{const un=blocked(p),w=un?'Sblocco':askWhy('Blocco accesso di '+p.name);if(!w)return;act(async()=>{await db('flags/'+p.uid+'/blocked',un?'DELETE':'PUT',un?undefined:true);await note((un?'Sbloccato ':'Bloccato ')+p.name,p.uid,un?'':w,un?'unblock':'block')},'Fatto')()},true),
+   p.acc&&btn('Fai cambiare nickname',act(async()=>{await db('flags/'+p.uid+'/rename','PUT',true);await note('Richiesto cambio nickname a '+p.name,p.uid,'','rename')},'Lo vedrà al prossimo accesso'),true),
+   ADMIN&&p.acc&&btn(DATA.mods[p.uid]?'Togli moderatore':'Nomina moderatore',act(async()=>{await db('mods/'+p.uid,DATA.mods[p.uid]?'DELETE':'PUT',DATA.mods[p.uid]?undefined:true);await note((DATA.mods[p.uid]?'Tolto moderatore ':'Nuovo moderatore ')+p.name,p.uid,'','mods')},'Fatto'),true),
+   ADMIN&&p.acc&&(DATA.del[p.uid]?btn('Ripristina account',act(async()=>{await db('deleted/'+p.uid,'DELETE');await note('Ripristinato '+p.name,p.uid,'','restore')},'Ripristinato'),true):btn('Elimina account (90 giorni)',()=>{if(!confirm('Eliminare l\'account di '+p.name+'? Hai 90 giorni per ripristinarlo.'))return;const w=askWhy('Eliminazione di '+p.name);if(!w)return;act(async()=>{await db('deleted/'+p.uid,'PUT',{at:stamp,until:Date.now()+90*864e5,by:'admin',nk:p.nk||'',nick:String(p.name).slice(0,14)});await note('Eliminato (ripristinabile per 90 giorni) '+p.name,p.uid,w,'delete')},'Eliminato')()},true)),
+   ADMIN&&!p.acc&&btn('Cancella dati',()=>{if(!confirm('Cancellare i progressi di '+p.name+'? Non si può annullare.'))return;const w=askWhy('Cancellazione dati di '+p.name);if(!w)return;act(async()=>{await db('flags/'+p.uid+'/blocked','PUT',true);for(const x of['accounts/','players/','gifts/'])await db(x+p.uid,'DELETE');if(p.nk)await db('nicks/'+p.nk,'DELETE');await note('Cancellati i dati di '+p.name,p.uid,w,'wipe')},'Cancellati')()},true)),...(mine.length?[el('b',{textContent:'Storico'}),...mine.slice(0,30).map(l=>dim(fmt(l)))]:[dim('Nessuna azione registrata.')]));
+ return card(el('b',{textContent:(online(p)?'🟢 ':'⚪ ')+p.name}),dim((p.acc?'account':'ospite')+' · ID '+(p.id||'?')+' · ultimo accesso: '+ago(p.seen)+(DATA.mods[p.uid]?' · moderatore':'')+(banned(p)?' · 🚫 ban fino al '+new Date(b.until).toLocaleString('it'):'')+(blocked(p)?' · ⛔ bloccato'+(mine.find(l=>l.kind=='block')?' da '+mine.find(l=>l.kind=='block').by+' il '+new Date(mine.find(l=>l.kind=='block').at).toLocaleDateString('it')+(mine.find(l=>l.kind=='block').why?' · motivo: '+mine.find(l=>l.kind=='block').why:''):' · nessun motivo registrato'):'')+(DATA.del[p.uid]?' · 🗑️ eliminato, definitivo il '+new Date(DATA.del[p.uid].until).toLocaleDateString('it'):'')),
   p.acc&&dim((w.o||0)+' ori · '+(w.d||0)+' diamanti · '+((w.ships||[]).length||1)+' navi · '+(w.wins||0)+' vittorie'),det)})}
 
 function giftsView(){const o=numIn(0),d=numIn(0),msg=el('input',{placeholder:'Messaggio (facoltativo)',maxLength:200});
@@ -95,7 +111,7 @@ function giftsView(){const o=numIn(0),d=numIn(0),msg=el('input',{placeholder:'Me
   ships.forEach(([id,c])=>{if(c.checked)(g.ships=g.ships||{})[id]=true});levels.forEach(([id,s])=>{if(+s.value)(g.upg=g.upg||{})[id]=+s.value});if(msg.value.trim())g.msg=msg.value.trim();
   const to=accounts().filter(p=>picked.has(p.uid));if(!to.length)return say('Scegli almeno un giocatore.');if(Object.keys(g).length==1)return say('Il regalo è vuoto.');
   if(!confirm('Mandare il regalo a '+to.length+' giocatori?'))return;
-  await act(async()=>{for(const p of to)await db('gifts/'+p.uid,'POST',g);await note('Regalo a '+(to.length>5?to.length+' giocatori':to.map(p=>p.name).join(', '))+': '+JSON.stringify({...g,at:undefined}));picked=new Set()},'Regalo inviato')()};
+  await act(async()=>{for(const p of to)await db('gifts/'+p.uid,'POST',g);await note('Regalo a '+(to.length>5?to.length+' giocatori':to.map(p=>p.name).join(', '))+': '+JSON.stringify({...g,at:undefined}),to.length==1?to[0].uid:'','','gift');picked=new Set()},'Regalo inviato')()};
  return el('div',{},el('h2',{textContent:'Cosa regali'}),card(row(label('Ori',o),label('Diamanti',d)),el('div',{},...ships.map(([id,c,n])=>el('label',{className:'row'},c,n))),row(...levels.map(([id,s,n])=>label(n,s))),row(msg)),
   el('h2',{textContent:'A chi (solo account)'}),row(btn('Tutti',()=>{accounts().forEach(p=>picked.add(p.uid));count.textContent=picked.size+' scelti';list.refill()},true),btn('Nessuno',()=>{picked.clear();count.textContent='0 scelti';list.refill()},true),count),list,row(btn('🎁 Manda il regalo',send)))}
 
@@ -124,6 +140,8 @@ function manageView(){const a=el('textarea',{rows:3,maxLength:400,value:(CFG.ann
  return el('div',{},el('h2',{textContent:'Avviso a tutti'}),card(a,row(btn('Pubblica',()=>a.value.trim()?put('announce',{text:a.value.trim(),id:Date.now()},'Nuovo avviso')():say('Scrivi il testo.')),btn('Togli avviso',put('announce',null,'Avviso tolto'),true))),
   el('h2',{textContent:'Parole vietate in più'}),card(words,row(btn('Salva',()=>put('words',words.value,'Aggiornate le parole vietate')()))),
   el('h2',{textContent:'Manutenzione'}),card(el('label',{className:'row'},on,'Gioco in manutenzione (tu e i moderatori entrate comunque)'),row(mm,btn('Salva',()=>put('maintenance',{on:on.checked,msg:mm.value},on.checked?'Manutenzione accesa':'Manutenzione spenta')()))),
-  el('h2',{textContent:'Registro'}),card(...Object.values(DATA.log).sort((x,y)=>y.at-x.at).slice(0,60).map(l=>dim(new Date(l.at).toLocaleString('it')+' · '+l.text))))}
+  el('h2',{textContent:'Account eliminati'}),card(...(Object.keys(DATA.del).length?Object.entries(DATA.del).sort((x,y)=>x[1].until-y[1].until).map(([uid,d])=>el('div',{},el('b',{textContent:d.nick||uid}),dim((d.by=='me'?'scelto dal giocatore':'eliminato da te')+' · definitivo fra '+Math.max(0,Math.ceil((d.until-Date.now())/864e5))+' giorni'),
+   row(btn('Ripristina',act(async()=>{await db('deleted/'+uid,'DELETE');await note('Ripristinato '+(d.nick||uid),uid,'','restore')},'Ripristinato'),true),btn('Elimina ora',()=>confirm('Cancellare subito e per sempre '+(d.nick||uid)+'?')&&act(async()=>{await purge(uid,d);await note('Cancellato per sempre '+(d.nick||uid),uid,'','purge')},'Cancellato')(),true)))):[dim('Nessuno.')])),
+  dim('Il registro delle azioni è nella scheda 📜 Log.'))}
 start();
 </script></body></html>
