@@ -23,7 +23,7 @@ canvas{width:100%;aspect-ratio:1;display:block;border-radius:10px;touch-action:n
 .grid{display:grid;gap:6px;justify-content:center}
 body{background:radial-gradient(circle at 50% 0,#1d4256,#081620 70%) fixed}
 .box{background:linear-gradient(#1b3c4f,#12293a);border:1px solid #8a6425;box-shadow:0 4px 12px #0007}
-#c{border:4px solid #5b3a17;box-shadow:0 0 0 2px #c79a4b,0 8px 20px #000a}
+#c{border:0;border-radius:4px}
 button{background:linear-gradient(#f4cd73,#c9922f);box-shadow:0 3px 0 #6e4a12}button.alt{background:linear-gradient(#24506a,#163446);box-shadow:0 3px 0 #0a1d29}
 .die{width:88px;height:88px;border-radius:18px;display:grid;place-items:center;color:#222;box-shadow:inset 0 -7px 0 #0003,0 6px 14px #0008}
 .pips{display:grid;grid-template:repeat(3,16px)/repeat(3,16px);gap:6px}.pips i{border-radius:50%}.pips i.on{background:#241208;box-shadow:0 0 0 1px #fff8}
@@ -56,7 +56,7 @@ body{overflow-x:hidden}
 main{max-width:none;padding:8px}main>h1{display:none}
 #game:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:10px;align-items:start}
 #game>*{grid-column:2;margin:0 0 6px}
-#game>#c{grid-column:1;grid-row:1/span 5;width:min(calc(100vh - 16px),58vw);width:min(calc(100dvh - 16px),58vw);margin:0}
+#game>#mapf{grid-column:1;grid-row:1/span 5;width:min(calc(100vh - 16px),58vw);width:min(calc(100dvh - 16px),58vw);margin:0}
 #cover{gap:6px;padding:8px}#cover h1{margin:0;font-size:20px}
 .pic{width:auto;max-width:92vw;max-height:48vh}
 #cover canvas{width:auto;max-width:90vw;max-height:60vh}
@@ -82,6 +82,21 @@ main{max-width:none;padding:8px}main>h1{display:none}
 #cover canvas.scn.mg{width:min(96vw,720px,max(300px,(100vh - 270px)*1.5));max-width:96vw;max-height:none;flex:none}#cover h1,#cover p,#cover button{flex:none}#cover .st{min-height:1.4em;font-size:18px}
 @media (orientation:landscape) and (max-height:600px){#cover canvas.scn.mg{width:min(92vw,(100vh - 130px)*1.5);max-height:none}#cover:has(canvas.mg) h1,#cover:has(canvas.mg) p:not(.st){display:none}#cover canvas.scn{width:auto;height:auto;max-width:90vw;max-height:58vh}.coin{width:40px;height:40px}.tray{grid-template-columns:repeat(5,40px)!important;padding:6px}}
 #settings{position:fixed;inset:0;z-index:12;background:#000a;display:flex;align-items:center;justify-content:center;padding:12px}#settings .box{background:#12293a;color:#f4ead2;border:3px solid #c9922f;border-radius:16px;padding:12px 18px;width:min(360px,100%);max-height:100%;overflow:auto;text-align:center}#settings label{display:block;margin:10px 0}#settings input[type=range]{display:block;width:100%;height:34px}#settings input:not([type=range]){font-size:18px;padding:8px;border-radius:8px;border:2px solid #c9922f;max-width:100%;text-align:center}
+/* cornici dorate e dadi a tessera */
+.die:has(img.tile){background:none!important;box-shadow:none}img.tile{width:88px;height:88px;border-radius:14px;display:block;box-shadow:0 6px 14px #0008}
+#mapf{position:relative;filter:drop-shadow(0 8px 14px #000a)}
+#mapf::after{content:'';position:absolute;inset:-4px;pointer-events:none;border:48px solid transparent;border-image:url(img/fr_map.png) 112/48px stretch}
+#game .box{position:relative;background:linear-gradient(#173a52,#0f2636);border-radius:6px;padding:12px 18px}
+#game .box::after{content:'';position:absolute;inset:0;pointer-events:none;border:23px solid transparent;border-image:url(img/fr_panel.png) 46/23px stretch}
+#game .row button.alt{border:10px solid transparent;border-image:url(img/fr_btn.png) 26/10px stretch;border-radius:14px;padding:2px 6px;background:linear-gradient(#1f4a63,#13303f);font-size:14px;min-height:42px}
+#hand .card{position:relative;border-color:transparent;min-height:82px;justify-content:center}
+#hand .card::after{content:'';position:absolute;inset:-2px;pointer-events:none;border:11px solid transparent;border-image:url(img/fr_card.png) 24/11px stretch}
+#settings .box{background:linear-gradient(#173a52,#0f2636);border:26px solid transparent;border-image:url(img/fr_panel.png) 46/26px stretch;border-radius:8px;padding:6px 10px;width:min(380px,100%)}
+#settings .box h1{font-size:26px}#settings .hint{color:#9fb6c2;font-size:13px;margin:6px 0 10px}
+#settings input[type=range]{-webkit-appearance:none;appearance:none;height:12px;border-radius:8px;background:linear-gradient(#08141c,#14323f);border:1px solid #c9922f;outline:none;margin:14px 0 6px}
+#settings input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1b8,#e8b64c 55%,#8a5d08);border:2px solid #5b3a17;box-shadow:0 2px 6px #000a}
+@media (orientation:landscape) and (max-height:600px){#settings .hint{display:none}#settings .box{border-width:20px;border-image-width:20px;padding:0 8px}#settings .box h1{font-size:22px;margin:0}#settings label{margin:4px 0}#settings input[type=range]{margin:8px 0 2px}#settings input:not([type=range]){padding:4px}#settings button{padding:6px 10px}}
+#settings input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1b8,#e8b64c 55%,#8a5d08);border:2px solid #5b3a17}
 #wait{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;background:#0b2233ee;border:2px solid #c9922f;border-radius:20px;padding:8px 16px;display:none;white-space:nowrap;pointer-events:none}
 #nick,#fq{font-size:18px;padding:8px;border-radius:8px;border:2px solid #c9922f;width:12em;max-width:80vw;text-align:center}#max{font-size:20px;padding:4px 10px;border-radius:8px}.dim{color:#9fb6c2;font-size:13px}.chk{display:block;margin:6px}.chk input{width:18px;height:18px;vertical-align:middle}#rsize{font-size:20px;padding:4px 10px;border-radius:8px}.prow{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:5px 0;flex-wrap:wrap}.prow span{padding-left:6px;text-align:left;flex:1;min-width:9em}.prow button{padding:7px 9px;font-size:13px}#flist,#found{width:min(420px,92vw)}
 #side{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;max-height:70vh;max-height:70dvh;overflow:auto;z-index:8;background:#12293af7;border:2px solid #c9922f;border-radius:16px 16px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box}#side>.row:first-child{justify-content:space-between;margin-top:0}#msgs{max-height:34vh;overflow:auto;word-break:break-word}#side input{flex:1;min-width:0;font-size:16px;padding:9px;border-radius:8px;border:2px solid #c9922f}
@@ -93,7 +108,7 @@ main{max-width:none;padding:8px}main>h1{display:none}
 <div id="setup"><div id="topbar"><button id="amici">👥 Amici</button><button id="online">🌍 Online</button><button id="account" aria-label="Account">👤</button><button id="cog" aria-label="Impostazioni">⚙️</button><button id="install" hidden>📲 Installa</button></div><div id="stage"><img src="img/home.jpg" alt="Mar dei Relitti. Raccogli il tesoro della tua missione segreta, poi un pirata ti svela dove seppellirlo."><div id="lay"><div class="fix" style="left:405px;top:247px;width:476px;height:22px">Solo allora un pirata ti svelerà l'isola dove seppellirlo.</div><label class="pick" style="left:438px;top:282px;width:193px">Pirati<select id="n"><option value="2" selected>2</option></select></label><label class="pick" style="left:653px;top:282px;width:192px">di cui persone<select id="hu"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select></label><label class="pick" style="left:438px;top:338px;width:193px">Mappa<select id="size"><option value="20" selected>20×20</option><option value="40">40×40</option><option value="60">60×60</option><option value="80">80×80</option><option value="100">100×100</option></select></label><label class="pick" style="left:653px;top:338px;width:192px">Movimento<select id="nd"><option value="1">1 dado</option><option value="2">2 dadi</option></select></label><p id="wallet"></p><div class="fix left" style="left:436px;top:512px;width:440px;height:38px">Si esce da prigione e naufragio con numero dispari,<br>carta Libertà o se arriva un'altra nave.</div></div><button id="go" aria-label="Salpa" style="left:385px;top:565px;width:265px;height:135px"></button><button id="shop" aria-label="Cantiere navale" style="left:662px;top:565px;width:258px;height:135px"></button></div></div>
 <div id="game" hidden>
 <div class="box" id="status"></div>
-<canvas id="c"></canvas>
+<div id="mapf"><canvas id="c"></canvas></div>
 <div class="row"><button class="alt" id="zin">＋</button><button class="alt" id="zout">－</button><button class="alt" id="zall">Tutta la mappa</button><button class="alt" id="zme">La mia nave</button><button class="alt" id="gear" aria-label="Impostazioni">⚙️</button><button class="alt" id="quit">🚪 Esci</button></div>
 <div class="row" id="actions"></div>
 <div class="box" id="hand"></div>
@@ -117,12 +132,12 @@ const NAME={antidoto:'Antidoto',libero:'Libertà',bronzo:'Bronzo',oro:'Oro',arge
 art.antidoto='<path d="M16 5h8v8l7 9q4 14-11 14T9 22l7-9z" fill="#8fe0c0" stroke="#14532d" stroke-width="2"/><path d="M20 19v12M14 25h12" stroke="#14532d" stroke-width="3"/>';
 art.libero='<circle cx="13" cy="20" r="8" fill="none" stroke="#8a5d08" stroke-width="4"/><path d="M21 20h16M31 20v8M36 20v6" stroke="#8a5d08" stroke-width="4" fill="none"/>';
 const artOf=c=>art[/^f\d$/.test(c)?'fortuna':c];
-const PHOTO=['oro','argento','bronzo','rum','maled','antidoto','libero'];
+const PHOTO=['oro','argento','bronzo','rum','maled','antidoto','libero','fuga'],NOLABEL=['rum','libero','fuga'];
 const mini=k=>{const f=/^f\d$/.test(k)?'fortuna':PHOTO.includes(k)?k:null;return f?'<img class="mini" src="img/c_'+f+'.jpg" alt="">':''};
 const photoOf=c=>/^f\d$/.test(c)?'fortuna':PHOTO.includes(c)?c:null;
-const icon=c=>photoOf(c)?'<img class="ci'+(c=='rum'||c=='antidoto'||c=='libero'?' sq':'')+'" src="img/c_'+photoOf(c)+'.jpg" alt="">':'<svg viewBox="0 0 40 40">'+artOf(c)+'</svg>';
+const icon=c=>photoOf(c)?'<img class="ci'+(c=='rum'||c=='antidoto'||c=='libero'||c=='fuga'?' sq':'')+'" src="img/c_'+photoOf(c)+'.jpg" alt="">':'<svg viewBox="0 0 40 40">'+artOf(c)+'</svg>';
 const bigArt=c=>photoOf(c)?'<img class="pic" src="img/d_'+photoOf(c)+'.jpg" alt="">':'<svg class="pic art" viewBox="0 0 40 40">'+artOf(c)+'</svg>';
-const cardHtml=c=>'<span class="card">'+icon(c)+NAME[c]+'</span>';
+const cardHtml=c=>'<span class="card" aria-label="'+NAME[c]+'">'+icon(c)+(NOLABEL.includes(c)?'':NAME[c])+'</span>';
 let rnd=Math.random;
 const LR=n=>Math.floor(Math.random()*n),lpick=a=>a[LR(a.length)];
 const $=id=>document.getElementById(id),R=n=>Math.floor(rnd()*n),d6=()=>1+R(6),key=(x,y)=>x+y*N,pick=a=>a[R(a.length)];
@@ -250,9 +265,9 @@ async function turn(){
 }
 function next(){if(over)return;cur=(cur+1)%P.length;if(cur==0){round++;scatter();moveFog();log('🌫️ Giro '+round+': la nebbia si sposta e i tesori cambiano posto')}turn()}
 async function throwDice(){
- const f=Array.from({length:nd},()=>pick([2,3,4,5,6,0])),p=P[cur],wind=f.includes(0);busy=true;ui();
+ const f=Array.from({length:nd},()=>pick([1,2,3,4,5,0])),p=P[cur],wind=f.includes(0);busy=true;ui();
  roll=(wind?15+R(26):f.reduce((a,b)=>a+b))+bonus(p,'vele');
- await rollDice(f.map(v=>({v,col:'#f2ead8'})),'Dado di '+NAMES[cur],wind?'🧭 Alisei! Fino a <b>'+roll+'</b> caselle':'Fino a <b>'+roll+'</b> caselle',[2,3,4,5,6,0]);
+ await rollDice(f.map(v=>({v,col:'#f2ead8'})),'Dado di '+NAMES[cur],wind?'🧭 Alisei! Fino a <b>'+roll+'</b> caselle':'Fino a <b>'+roll+'</b> caselle',[1,2,3,4,5,0]);
  log(wind?'🧭 '+NAMES[cur]+' prende gli alisei: fino a '+roll+' caselle':'🎲 '+NAMES[cur]+': '+f.join(' + ')+(nd>1?' = '+roll:''));
  busy=false;reach=new Map([[key(p.x,p.y),0]]);parent=new Map();const q=[[p.x,p.y]];
  for(let h=0;h<q.length;h++){const[x,y]=q[h],d=reach.get(key(x,y));if(d>=roll||(d&&fog.has(key(x,y))))continue;
@@ -310,7 +325,7 @@ async function attack(o){
  const ca=await chooseFortune(p,'attacchi'),cd=await chooseFortune(o,'ti attaccano');
  [[p,ca],[o,cd]].forEach(([q,c])=>{if(c)q.hand.splice(q.hand.indexOf(c),1)});
  let t,html;
- if(ca=='fuga'||cd=='fuga'){t='🛡️ Battaglia evitata';html='<h1>Battaglia evitata</h1>'}
+ if(ca=='fuga'||cd=='fuga'){t='🛡️ Battaglia evitata';html='<h1>Battaglia evitata</h1>'+bigArt('fuga')}
  else{const a=d6(),b=d6(),A=a+(ca?+ca[1]:0)+bonus(p,'cannoni'),B=b+(cd?+cd[1]:0)+bonus(o,'cannoni');
   t='⚔️ '+NAMES[p.i]+' '+A+' contro '+NAMES[o.i]+' '+B+': ';
   if(A>B)t+=NAMES[p.i]+' ruba '+steal(p,o,3)+' carte';else if(B>A)t+=NAMES[o.i]+' ruba '+steal(o,p,1)+' carta';else t+='pareggio';
@@ -372,14 +387,16 @@ function shop(){
  const x=document.createElement('button');x.textContent='Chiudi';x.className='alt';x.onclick=hide;c.appendChild(x)
 }
 /* ---- animazioni ---- */
+const tile=v=>'<img class="tile" src="img/dado_'+v+'.jpg" alt="">';
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const face=v=>v?'<div class="pips">'+Array.from({length:9},(_,i)=>'<i'+(PIPS[v].includes(i)?' class="on"':'')+'></i>').join('')+'</div>':'<svg viewBox="0 0 40 40" width="50" height="50" aria-label="Bussola"><circle cx="20" cy="20" r="18" fill="#f6e7c1" stroke="#8a5d08" stroke-width="3"/><circle cx="20" cy="20" r="13" fill="none" stroke="#b8904a"/><path d="M20 4l2 4h-4zM20 36l-2-4h4zM4 20l4-2v4zM36 20l-4 2v-4z" fill="#3a2708"/><g transform="rotate(35 20 20)"><path d="M20 7l4 13h-8z" fill="#c0262c"/><path d="M20 33l-4-13h8z" fill="#2b3a4a"/></g><circle cx="20" cy="20" r="2.5" fill="#e8b64c" stroke="#3a2708"/></svg>';
 async function rollDice(dice,title,after,faces){
  const c=show('<h1>'+title+'</h1><div class="row" style="gap:18px;justify-content:center">'+dice.map(d=>'<div class="die" style="background:'+d.col+'"></div>').join('')+'</div><p class="res">&nbsp;</p>'),els=[...c.querySelectorAll('.die')];
- for(let k=0;k<11;k++){diceTick();els.forEach(e=>{e.innerHTML=face(lpick(faces));e.style.transform='rotate('+(LR(50)-25)+'deg) scale('+(1+Math.random()*.15)+')'});await sleep(60+k*8)}
- sfx('dado');els.forEach((e,i)=>{e.innerHTML=face(dice[i].v);e.style.transform='none'});c.querySelector('.res').innerHTML=after;await sleep(1100);hide()
+ const fc=faces.includes(0)?tile:face;
+ for(let k=0;k<11;k++){diceTick();els.forEach(e=>{e.innerHTML=fc(lpick(faces));e.style.transform='rotate('+(LR(50)-25)+'deg) scale('+(1+Math.random()*.15)+')'});await sleep(60+k*8)}
+ sfx('dado');els.forEach((e,i)=>{e.innerHTML=fc(dice[i].v);e.style.transform='none'});c.querySelector('.res').innerHTML=after;await sleep(1100);hide()
 }
-const PICS=['wreck',...['oro','argento','bronzo','rum','maled'].flatMap(k=>['d_'+k,'c_'+k]),'d_fortuna','c_fortuna','d_antidoto','c_antidoto','d_libero','c_libero','battle','pirate','win'];
+const PICS=['wreck',...['oro','argento','bronzo','rum','maled'].flatMap(k=>['d_'+k,'c_'+k]),'d_fortuna','c_fortuna','d_antidoto','c_antidoto','d_libero','c_libero','d_fuga','c_fuga','dado_0','dado_1','dado_2','dado_3','dado_4','dado_5','battle','pirate','win'];
 setTimeout(()=>PICS.forEach(n=>{new Image().src='img/'+n+'.jpg'}),500);
 function picture(name,title,ms,say){return new Promise(res=>{
  const c=show('<h1>'+title+'</h1><img class="pic" src="img/'+name+'.jpg" alt="">'+(say?'<div class="say">'+say+'</div>':'')),born=performance.now();let done=false;
@@ -444,7 +461,7 @@ document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspe
 addEventListener('pointerdown',()=>{if(audio())['click','dado','cannone'].forEach(buffer)},{capture:true});
 addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))sfx('click')},{capture:true});
 /* ---- impostazioni (⚙️): pannello a parte, non tocca le finestre del gioco ---- */
-function settings(){if($('settings'))return;const d=document.createElement('div');d.id='settings';d.innerHTML='<div class="box"><h1>⚙️ Impostazioni</h1><label>🎵 Musica e mare<input type="range" min="0" max="100" data-k="m"></label><label>💥 Effetti<input type="range" min="0" max="100" data-k="f"></label><div class="namebox2"></div><p class="st2"></p><button>Chiudi</button></div>';document.body.appendChild(d);
+function settings(){if($('settings'))return;const d=document.createElement('div');d.id='settings';d.innerHTML='<div class="box"><h1>⚙️ Impostazioni</h1><p class="hint">Regola il volume della musica e degli effetti sonori.</p><label>🎵 Musica e mare<input type="range" min="0" max="100" data-k="m"></label><label>💥 Effetti<input type="range" min="0" max="100" data-k="f"></label><div class="namebox2"></div><p class="st2"></p><button>Chiudi</button></div>';document.body.appendChild(d);
  d.querySelectorAll('input[type=range]').forEach(i=>{i.value=Math.round(VOL[i.dataset.k]*100);i.oninput=()=>{audio();VOL[i.dataset.k]=i.value/100;setVolume()};i.onchange=()=>i.dataset.k=='f'&&sfx('click')});
  d.lastChild.lastChild.onclick=()=>d.remove();const ins=$('install');if(ins&&!ins.hidden&&$('setup').classList.contains('v')){const b=document.createElement('button');b.textContent='📲 Installa';b.onclick=()=>{d.remove();ins.click()};d.querySelector('.namebox2').before(b)}if(typeof nameBox=='function')nameBox(d.querySelector('.namebox2'),t=>{const p=d.querySelector('.st2');if(p)p.textContent=t},null,true)}
 /* ---- minigiochi ---- */
@@ -596,6 +613,7 @@ function terrain(){
 const sprites={};
 /* ogni nave ha una sagoma sua; il colore del giocatore resta su bandiere e fascia */
 const DRAGO_IMG=new Image();DRAGO_IMG.src='img/nave_drago.png';
+const SPETTRO_IMG=new Image();SPETTRO_IMG.src='img/nave_spettro.png';
 const SHIPART={
 corvo(g,T,col){T.mast(64,140,30);T.mast(112,140,18);
  /* vele ad ala di corvo, con le penne */
@@ -609,7 +627,13 @@ corallo(g,T,col){T.mast(96,140,26);
  const ramo=(x,y,s)=>{g.strokeStyle='#ff5d6c';g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.lineTo(x+4*s,y-28);g.moveTo(x+2*s,y-12);g.lineTo(x+18*s,y-24);g.moveTo(x+3*s,y-20);g.lineTo(x-9*s,y-34);g.stroke()};ramo(30,126,-1);ramo(164,126,1);
  T.path('M14 122Q40 140 96 132Q150 140 178 116Q180 162 132 166L62 166Q18 160 14 122Z',T.lg(0,120,0,166,'#ff8d80','#c4455a','#5c1830'),'#ffd9cf');
  for(let x=42;x<165;x+=24){T.dot(x,150,7,'#ffe9df');T.dot(x-2,148,2.5,'#fff')}T.band(34,135,156);T.flag(96,26)},
-spettro(g,T,col){g.save();g.globalAlpha=.9;g.shadowColor='#7dffd0';g.shadowBlur=14;T.mast(58,142,28,'#1d3a35');T.mast(108,142,12,'#1d3a35');T.mast(148,136,44,'#1d3a35');
+spettro(g,T,col){const I=SPETTRO_IMG;
+ if(!(I.complete&&I.naturalWidth)){SHIPART.spettroV(g,T,col);setTimeout(()=>Object.keys(sprites).filter(k=>k.endsWith('spettro')).forEach(k=>delete sprites[k]),400);return}
+ const w=184,h=w*I.naturalHeight/I.naturalWidth,x=4,y=171-h,P=(a,b)=>[x+a/464*w,y+b/392*h];
+ g.save();g.shadowColor='#8fe8ff';g.shadowBlur=9;g.drawImage(I,x,y,w,h);g.restore();g.drawImage(I,x,y,w,h);
+ g.strokeStyle=col;g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(...P(20,330));g.quadraticCurveTo(...P(235,356),...P(440,300));g.stroke();
+ const[fx,fy]=P(127,100);T.mast(fx,fy+2,fy-26);T.flag(fx,fy-26)},
+spettroV(g,T,col){g.save();g.globalAlpha=.9;g.shadowColor='#7dffd0';g.shadowBlur=14;T.mast(58,142,28,'#1d3a35');T.mast(108,142,12,'#1d3a35');T.mast(148,136,44,'#1d3a35');
  const straccio=(x,y,w,h)=>{let d='M'+x+' '+y+'Q'+(x+w/2)+' '+(y+10)+' '+(x+w)+' '+y+'L'+(x+w+8)+' '+(y+h*.8);for(let k=5;k>=0;k--)d+='L'+(x+w*k/6+6)+' '+(y+h*(k%2?.62:1));T.path(d+'L'+(x-6)+' '+(y+h*.75)+'Z',T.lg(0,y,0,y+h,'#dcfff0cc','#72d9b288','#2f7d6a22'))};
  straccio(30,40,54,62);straccio(84,22,48,52);straccio(82,80,54,48);straccio(132,52,32,54);
  T.path('M8 100L30 124L56 118L64 134L150 134L186 108Q178 156 140 164L54 164Q22 150 8 100Z',T.lg(0,100,0,164,'#3f8576','#1e4a44','#0a201f'),'#9fffd8');
