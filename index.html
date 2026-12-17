@@ -443,8 +443,8 @@ const face=v=>v?'<div class="pips">'+Array.from({length:9},(_,i)=>'<i'+(PIPS[v].
 async function rollDice(dice,title,after,faces){
  const c=show('<h1>'+title+'</h1><div class="row" style="gap:18px;justify-content:center">'+dice.map(d=>'<div class="die" style="background:'+d.col+'"></div>').join('')+'</div><p class="res">&nbsp;</p>'),els=[...c.querySelectorAll('.die')];
  const fc=faces.includes(0)?tile:face;
- for(let k=0;k<16;k++){diceTick();els.forEach(e=>{e.innerHTML=fc(lpick(faces));e.style.transform='rotate('+(LR(50)-25)+'deg) scale('+(1+Math.random()*.15)+')'});await sleep(90+k*k*4)}
- sfx('dado');els.forEach((e,i)=>{e.innerHTML=fc(dice[i].v);e.style.transform='none'});c.querySelector('.res').innerHTML=after;await sleep(1900);hide()
+ const DK=(DICE.anim*1000)/6400;for(let k=0;k<16;k++){diceTick();els.forEach(e=>{e.innerHTML=fc(lpick(faces));e.style.transform='rotate('+(LR(50)-25)+'deg) scale('+(1+Math.random()*.15)+')'});await sleep((90+k*k*4)*DK)}
+ sfx('dado');els.forEach((e,i)=>{e.innerHTML=fc(dice[i].v);e.style.transform='none'});c.querySelector('.res').innerHTML=after;await sleep(DICE.show*1000);hide()
 }
 const PICS=['wreck',...['oro','argento','bronzo','rum','maled'].flatMap(k=>['d_'+k,'c_'+k]),'d_fortuna','c_fortuna','d_antidoto','c_antidoto','d_libero','c_libero','d_fuga','c_fuga','dado_0','dado_1','dado_2','dado_3','dado_4','dado_5','battle','pirate','win'];
 setTimeout(()=>PICS.forEach(n=>{new Image().src='img/'+n+'.jpg'}),500);
@@ -796,7 +796,7 @@ function btn(t,fn,alt){const b=document.createElement('button');b.textContent=t;
 const T_DEF={roll:45,move:45,prison:45,wreck:45,battle:45,market:45,mini:60,alert:4};
 const cleanTimes=c=>Object.fromEntries(Object.entries(T_DEF).map(([k,d])=>{const v=Math.round(+(c&&c[k]))||d,a=k=='alert'?2:15,b=k=='alert'?15:300;return[k,Math.max(a,Math.min(b,v))]}));
 /* TIMES: dal pannello; MT: quelli della partita in corso (non cambiano a metà) */
-let TIMES={...T_DEF},MT={...T_DEF},MATCH_TIMES=null,POSTER=null;let tick=0,limit={};
+let DICE={anim:6.4,show:1.9};let TIMES={...T_DEF},MT={...T_DEF},MATCH_TIMES=null,POSTER=null;let tick=0,limit={};
 function countdown(b,phase,sec,onOut){const k=round+'-'+cur+'-'+phase,g=gen,label=b.textContent;if(limit.k!=k)limit={k,end:Date.now()+sec*1000};
  const f=()=>{if(g!=gen||over||!b.isConnected)return clearInterval(tick);const s=Math.ceil((limit.end-Date.now())/1000);if(s>0)b.textContent=label+' · '+s+' s';else{clearInterval(tick);onOut()}};tick=setInterval(f,250);f()}
 function skipTurn(why){moved=true;reach=null;log('⏱️ '+NAMES[cur]+(why=='move'?' non ha scelto in tempo: la nave resta ferma':' non ha tirato in tempo: turno saltato'));next()}
@@ -1259,7 +1259,7 @@ function applyRank(c){const q=c&&c.cups||{},r=c&&c.rand||{},m=(a,b,k)=>Object.fr
 function applyConfig(c){CFG=c&&typeof c=='object'?c:{};applyRank(CFG);
  SHIPS.forEach(h=>{const w=CFG.ships&&CFG.ships[h.id]||{},v=h.id!='base'?w:{};if(h.n0===undefined){h.n0=h.name;h.on0=h.id!='sangue'}h.o=num(v.o,DEF.ships[h.id][0]);h.d=num(v.d,DEF.ships[h.id][1]);h.name=String(w.n||h.n0).slice(0,24);h.on=h.id=='base'||(w.on===undefined?h.on0:!!w.on)});
  UPG.forEach(u=>u.cost=DEF.upg[u.id].map((x,i)=>{const v=((CFG.upg||{})[u.id]||{})['l'+i]||{};return[num(v.o,x[0]),num(v.d,x[1])]}));
- NAME_COST=num(CFG.nameCost,20);TIMES=cleanTimes({roll:CFG.rollSec,...(CFG.times||{})});
+ {const d=CFG.dice||{},f=(v,a,b,x)=>{v=+v;return isFinite(v)&&v>=a&&v<=b?v:x};DICE={anim:f(d.anim,1,15,6.4),show:f(d.show,.5,10,1.9)}}NAME_COST=num(CFG.nameCost,20);TIMES=cleanTimes({roll:CFG.rollSec,...(CFG.times||{})});
  const w=CFG.win||{};WIN={base:num(w.base,40),per:num(w.per,10),d:num(w.d,1)};
  Object.keys(DEF.range).forEach(k=>{const v=(CFG.range||{})['s'+k]||{},d=DEF.range[k],a=num(v.min,d[0],2,8),b=num(v.max,d[1],2,8);RANGE[k]=a<=b?[a,b]:[...d]});
  GAMES_OFF=CFG.off||{};EXTRA=String(CFG.words||'').split(/[,\n]+/).map(x=>squash(x).replace(/[^a-z]/g,'')).filter(x=>x.length>2);
