@@ -171,6 +171,7 @@ main{max-width:none;padding:8px}main>h1{display:none}
 .ps .pop{background:#0a1635f2;border:5px solid #c9922f;border-radius:22px;padding:20px;color:#f4dca0;font-size:34px;display:flex;flex-direction:column;gap:22px;align-items:center;justify-content:center;z-index:3}
 .ps .pop button{font-size:28px;padding:10px 18px;min-height:0}
 .ps .sm{font-size:27px}
+.ps .salpa{color:#14213f;font-family:Georgia,'Times New Roman',serif;letter-spacing:2px;text-shadow:0 2px 0 #f6dc8d;cursor:pointer}.ps .salpa:active{transform:scale(.96)}
 .ps .gbtn{border:12px solid transparent;border-image:url(img/fr_gold.png) 30/12px stretch;background:linear-gradient(#f9dc86,#dba233) padding-box;color:#4a2a06;text-shadow:0 2px 0 #fbe596;cursor:pointer;box-sizing:border-box}.ps .bbtn{background:url(img/fr_btn.png) 0 0/100% 100% no-repeat;color:#f6d98a;text-shadow:0 2px 3px #000;cursor:pointer}
 .ps .st1,.ps .cd{white-space:normal;line-height:1.15}
 @media (orientation:landscape) and (max-height:600px){
@@ -294,7 +295,7 @@ function start(o){
  const homes=homeList(),missions=deal(n);
  for(let i=0;i<n;i++){const[hx,hy]=homes[i];
   P.push({i,goal:null,told:false,stuck:null,x:hx,y:hy,hx,hy,need:missions[i],hand:['oro','argento','rum',fortune()],ai:i>=hu,last:null})}
- MT=cleanTimes(MATCH_TIMES||TIMES);humans=hu;if(hu==1){P[0].skin=wallet.ship;P[0].upg=perks();if(P[0].upg.stiva)P[0].hand.push(fortune())}scatter();makeFog();buildLayer();cur=0;round=1;over=false;busy=false;msgs=[];lastHuman=-1;limit={};span=Math.min(N,17);
+ MT=cleanTimes(MATCH_TIMES||TIMES);humans=hu;if(!(typeof NET!='undefined'&&NET)&&typeof BASE!='undefined'){BASE.forEach((v,i)=>NAMES[i]=v);if(hu==1&&typeof ME!='undefined'&&ME.name&&typeof myName=='function')NAMES[0]=myName()}if(hu==1){P[0].skin=wallet.ship;P[0].upg=perks();if(P[0].upg.stiva)P[0].hand.push(fortune())}scatter();makeFog();buildLayer();cur=0;round=1;over=false;busy=false;msgs=[];lastHuman=-1;limit={};span=Math.min(N,17);
  $('setup').hidden=true;$('game').hidden=false;log('⚓ I pirati salpano!');typeof gameStarted=='function'&&gameStarted();turn()
 }
 const count=(p,k)=>p.hand.filter(c=>c==k).length;
@@ -1307,7 +1308,8 @@ async function classifiche(tab){
   const d=phCrop(P,on?1197:1430,203,220,84,220,84,x,203,on?'tg':'tb',t,46);d.style.cursor='pointer';d.onclick=()=>classifiche(k)});
  phA(P,1606,288,100,30,'t hd','Coppe',26);
  const cc=wallet.cups|0,nx=CUPS.ranks[rankIdx(cc)+1];
- const info=phA(P,1090,978,650,32,'t inf','',25);
+ const info=phA(P,1060,976,712,34,'t inf','',25);info.style.display='block';info.style.lineHeight='34px';info.style.textOverflow='clip';
+ const fitInfo=()=>{let f=25;info.style.fontSize=f+'px';while(info.scrollWidth>info.clientWidth+1&&f>12){f--;info.style.fontSize=f+'px'}};new MutationObserver(fitInfo).observe(info,{childList:true,characterData:true,subtree:true});
  phHot(P,1270,1012,282,103,cancel,'Chiudi');
  info.textContent='Tu: '+myName()+' · '+rankName(cc)+' · '+cc+' coppe'+(nx?' · prossimo rango a '+nx:'');
  try{
@@ -1340,9 +1342,9 @@ function onlineMenu(){leave();endQ();
  const P=phShow('pc_onl.jpg',1120,2048,ONLF,()=>'50% 22%'),say=t=>{st.textContent=t};
  const st=phA(P,100,1355,920,46,'t mm','',26);
  const sel=el('select');sel.id='rmap';sz.forEach(k=>sel.appendChild(new Option(k+'×'+k,k)));
- const w=phA(P,485,1112,350,62,'sel');w.append(el('span','','Mappa'),sel);
- const pb=phA(P,485,1186,350,72,'t gbtn','🎲 Partita casuale',30);pb.style.cursor='pointer';
- if(!sz.length)pb.style.filter='grayscale(1) brightness(.7)';else pb.onclick=()=>randomMatch(+sel.value);
+  const w=phA(P,485,1112,350,62,'sel');w.append(el('span','','Mappa'),sel);
+  const pb=phA(P,365,948,470,84,'t salpa','Salpa',70);pb.style.cursor='pointer';
+  if(!sz.length)pb.style.filter='grayscale(1) brightness(.7)';else pb.onclick=()=>randomMatch(+sel.value);
  const nb=phA(P,405,1420,300,70,'nb');nb.id='namebox';nameBox(nb,say);phShrink(nb);
  phA(P,300,1514,520,30,'t inf',rankName(wallet.cups|0)+' · 🏆 '+(wallet.cups|0),24);
  phHot(P,144,1550,392,74,()=>hostRoom(),'Crea stanza');
