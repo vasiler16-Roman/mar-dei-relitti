@@ -139,6 +139,36 @@ main{max-width:none;padding:8px}main>h1{display:none}
 .lbr.p2 .md{background:radial-gradient(circle at 35% 30%,#fff,#bfc4cc 60%,#6e7580)}.lbr.p3 .md{background:radial-gradient(circle at 35% 30%,#ffd9b0,#c9772e 60%,#7a3f14)}.lbr .md.n{background:#14264f;color:#f4dca0;border-color:#b8862a}
 .lbr .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbr small{display:block;font:400 13px Georgia;opacity:.75}.lbr .cp{flex:none;text-align:right}.lbr.me{outline:3px solid #ffd34d}
 #cover.sky small,.lbr small{color:#6b4a1a;opacity:1}
+
+/* schermate a immagine intera */
+#cover.ph{padding:0;overflow:hidden;background:#06121c;gap:0}
+.ps{position:absolute;left:50%;top:50%;transform-origin:center;font-family:Georgia,'Times New Roman',serif;color:#4a1a0a}
+.ps img{display:block;pointer-events:none;user-select:none}
+.ps .a{position:absolute;box-sizing:border-box;margin:0}
+.ps .t{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1}
+.ps button.hot{all:unset;position:absolute;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ps .tg{color:#4a2a06;text-shadow:0 2px 0 #fbe596}.ps .tb{color:#f6d98a;text-shadow:0 2px 3px #000}
+.ps .hd{color:#f2d88a}.ps .inf{color:#f4dca0;text-shadow:0 2px 4px #000}
+.ps .nm{color:#4a1a0a;justify-content:flex-start;padding-left:2px}.ps .nm.me{color:#7a2a06;text-shadow:0 0 14px #ffd34d}
+.ps .cp{color:#4a1a0a}.ps .cl{color:#6b4a1a;font-weight:400}
+.ps .mm,.ps .st1,.ps .cd{color:#f6d98a;text-shadow:0 2px 5px #000,0 0 12px #000;white-space:normal}
+.ps .st1{font-size:30px;justify-content:flex-start;text-align:left}.ps .cd{font-size:42px;justify-content:flex-start;text-align:left}
+.ps .sel{display:flex;align-items:center;gap:14px;justify-content:center;color:#f6d98a;font-size:34px;font-weight:700}.ps .sel select{font-size:30px;padding:4px 10px;background:#0d1b3a;color:#f6d98a;border:3px solid #c9922f;border-radius:8px}
+.ps .nb{display:flex;align-items:center;justify-content:center;color:#f4e6c0;font-weight:700}.ps .nb p{margin:0;font-size:36px;white-space:nowrap}.ps .nb small{display:none}
+.ps .nb input{font-size:32px;width:200px;padding:4px 8px}.ps .nb button{font-size:26px;padding:4px 12px;min-height:0}
+#cover.ph #namebox{background:none;border:0;box-shadow:none;padding:0;color:#f4e6c0}
+.ps .nb p,.ps .nb b{color:#f4e6c0}
+.ps #namebox{color:#3a1a08}.ps .nb{color:#f4e6c0}
+.ps .idb{color:#f4e6c0;font-size:38px}.ps .nbd,.ps .nbd p,.ps .nbd b{color:#3a1a08!important}.ps .fb small{font-size:22px!important}
+.ps .fb{color:#f4e6c0;justify-content:flex-start;padding-left:2px}.ps .fb small{font-size:26px;font-weight:400;margin-left:8px;opacity:.8}
+.ps .fs{color:#3a1a08;justify-content:flex-start;padding-left:2px}.ps .fs.dk{color:#f4e6c0}
+.ps .dot{border-radius:50%;background:#3ddc84;box-shadow:0 0 10px #3ddc84}
+.ps .inb input{all:unset;box-sizing:border-box;width:100%;height:100%;padding:0 14px;font:700 36px Georgia,serif;color:#3a2708}.ps .inb input::placeholder{color:#8a7a5a;font-weight:400}
+.ps .sheet{background:#0a1635e6;border:4px solid #c9922f;border-radius:18px;padding:20px 26px;color:#f4dca0;font-size:34px;overflow:auto}.ps .sheet:not(:has(.prow)){display:none}
+.ps .sheet .prow{display:flex;gap:14px;align-items:center;justify-content:space-between;margin:8px 0}.ps .sheet button{font-size:30px;padding:8px 18px;min-height:0}
+.ps .pop{background:#0a1635f2;border:5px solid #c9922f;border-radius:22px;padding:30px;color:#f4dca0;font-size:44px;display:flex;flex-direction:column;gap:30px;align-items:center;justify-content:center;z-index:3}
+.ps .pop button{font-size:38px;padding:12px 26px;min-height:0}
+.ps .sm{font-size:27px}
 @media (orientation:landscape) and (max-height:600px){
  #cover.sky{gap:3px;padding:4px 8px}.rib{font-size:19px;padding:3px 24px;margin:0}
  #cover.sky #namebox,#cover.sky .rsel,#cover.sky .mine{padding:3px 10px}#cover.sky p{margin:2px 0}
@@ -208,7 +238,7 @@ const isPort=(x,y)=>ports.some(p=>p.x==x&&p.y==y)||isMarket(x,y);
 function free(){for(;;){const x=R(N),y=R(N),k=key(x,y);if(!land.has(k)&&!spots.has(k)&&!harbor.has(k)&&!isPort(x,y)&&!isGoal(x,y)&&!P.some(p=>p.x==x&&p.y==y||p.hx==x&&p.hy==y))return{x,y,k}}}
 function scatter(){spots=new Set();const n=Math.round((N*N-land.size)*.2);while(spots.size<n)spots.add(free().k)}
 function log(t){msgs.unshift(t);msgs.length=Math.min(msgs.length,7);$('log').innerHTML=msgs.join('<br>')}
-function show(html){const c=$('cover');c.classList.remove('rnd','sky','s-ami','s-cls','s-onl');c.innerHTML=html;c.style.display='flex';return c}
+function show(html){const c=$('cover');c.classList.remove('rnd','sky','s-ami','s-cls','s-onl','ph');c.innerHTML=html;c.style.display='flex';return c}
 const hide=()=>{$('cover').style.display='none';$('cover').classList.remove('keys')};
 /* conto alla rovescia legato a un elemento: se la finestra sparisce o si esce dalla partita, si ferma */
 function deadline(el,sec,show_,onOut){const g0=gen,end=Date.now()+sec*1000,iv=setInterval(f,250);function f(){if(g0!=gen||!el.isConnected)return clearInterval(iv);const s=Math.ceil((end-Date.now())/1000);if(s>0)show_(s);else{clearInterval(iv);onOut()}}f();return()=>clearInterval(iv)}
@@ -1215,7 +1245,7 @@ function randomMatch(size0){
  if(!sizes.length)return void panel('<h1>Partite casuali spente</h1><p>Per ora non sono disponibili.</p>',[['Ok',onlineMenu]]);
  let size=sizes.includes(+size0)?+size0:sizes[0];
  const q=RQ={stop:false,t0:Date.now(),since:Date.now()+skew,room:'',moved:false,hosting:false};stat('search');
- const u=panel('<div class="rib">Partita casuale</div><div class="hgbox"><span class="hg">⏳</span><div class="hgt"><span class="st1"></span><br><b class="cd"></b></div></div><p class="mm"></p>',[['Annulla',()=>{endQ();onlineMenu()},1]]);u.c.classList.add('sky','s-onl');
+ const u=randScreen();
  const set=(s,t)=>{const e=u.c.querySelector(s);if(e)e.textContent=t};
  const botGame=()=>{endQ();const s=RANGE[RAND.botSize]?RAND.botSize:20,o=[...$('size').options].find(o=>+o.value==s);if(o)$('size').value=o.value;limits();$('n').value=2;limits();$('hu').value=1;stat('botfallback');
   ask('<h1>Nessuno trovato</h1><p>Non ci sono altri giocatori: giochi contro un bot sulla mappa '+s+'×'+s+'.</p>',[['Salpa',1]],{sec:6,def:1}).then(()=>{hide();start()})};
@@ -1241,6 +1271,106 @@ function randomMatch(size0){
   }catch(e){if(!q.hosting&&el_>=limit)return botGame();set('.mm','Collegamento lento… riprovo.')}
   q.tm=setTimeout(tick,2000)};
  tick()}
+
+/* ===== schermate fatte con le immagini di Matteo (Classifiche, Amici, Gioca online) =====
+   L'immagine è lo sfondo intero; sopra ci scrivo i dati veri e metto le aree cliccabili.
+   Se il telefono è girato al contrario rispetto all'immagine, la schermata viene ruotata. */
+function phShow(img,W,H){
+ const c=show('<div class="ps" style="width:'+W+'px;height:'+H+'px"><img src="img/'+img+'" width="'+W+'" height="'+H+'" alt=""></div>');
+ c.classList.add('ph');const ps=c.firstChild;
+ const fit=()=>{if(!ps.isConnected||!c.classList.contains('ph'))return removeEventListener('resize',fit);
+  const vw=innerWidth,vh=innerHeight,rot=(vw>vh)!=(W>H),s=rot?Math.min(vh/W,vw/H):Math.min(vw/W,vh/H);
+  ps.style.transform='translate(-50%,-50%)'+(rot?' rotate(90deg)':'')+' scale('+s+')'};
+ addEventListener('resize',fit);fit();return{c,ps,W,H,img}}
+const phA=(P,x,y,w,h,cls,txt,sz)=>{const d=el('div','a '+(cls||''),txt);d.style.cssText='left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px'+(sz?';font-size:'+sz+'px':'');P.ps.appendChild(d);return d};
+const phHot=(P,x,y,w,h,fn,label)=>{const b=el('button','hot');b.style.cssText='left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px';b.setAttribute('aria-label',label||'');b.onclick=fn;P.ps.appendChild(b);return b};
+/* ritaglia un pezzo dell'immagine (es. un bottone) e lo stira a tw×th */
+const phCrop=(P,x,y,w,h,tw,th,tx,ty,cls,txt,sz)=>{const d=phA(P,tx,ty,tw,th,'t '+(cls||''),txt,sz),k=tw/w,k2=th/h;d.style.backgroundImage='url(img/'+(P.cropImg||P.img)+')';d.style.backgroundSize=(P.W*k)+'px '+(P.H*k2)+'px';d.style.backgroundPosition=(-x*k)+'px '+(-y*k2)+'px';return d};
+const phFit=(s,w,max,k)=>Math.max(14,Math.min(max,w/((String(s).length||1)*(k||.56))));
+
+/* ---------- CLASSIFICHE (foto 2048×1152) ---------- */
+async function classifiche(tab){
+ tab=tab||'global';leave();
+ const P=phShow('pc_cls.jpg',2048,1152),c=P.c,tops=[320,460,591,722,858];
+ [[1197,'global','Globale'],[1430,'friends','Amici']].forEach(([x,k,t])=>{const on=k==tab;
+  const d=phCrop(P,on?1197:1430,203,220,84,220,84,x,203,on?'tg':'tb',t,46);d.style.cursor='pointer';d.onclick=()=>classifiche(k)});
+ phA(P,1606,288,100,30,'t hd','Coppe',26);
+ const cc=wallet.cups|0,nx=CUPS.ranks[rankIdx(cc)+1];
+ const info=phA(P,1090,978,650,32,'t inf','',25);
+ phHot(P,1270,1012,282,103,cancel,'Chiudi');
+ info.textContent='Tu: '+myName()+' · '+rankName(cc)+' · '+cc+' coppe'+(nx?' · prossimo rango a '+nx:'');
+ try{
+  let rows;
+  if(tab=='global')rows=await topCups();
+  else rows=(await Promise.all(FRIENDS.map(f=>findById(f.id).then(l=>l.sort((a,b)=>b.seen-a.seen)[0]).catch(()=>null)))).filter(Boolean);
+  rows=rows.filter(r=>r.id!=ME.id);if(tab!='global'||cc>0)rows.push({id:ME.id,name:myName(),cups:cc,me:1});
+  rows.sort((a,b)=>b.cups-a.cups);if(!c.isConnected)return;
+  if(!rows.length)info.textContent=tab=='global'?'Ancora nessuno in classifica: gioca per guadagnare le prime coppe.':'Aggiungi degli amici per vedere la loro classifica.';
+  rows.slice(0,5).forEach((r,i)=>{const t=tops[i];
+   phA(P,1236,t+22,330,58,'t nm'+(r.me?' me':''),r.name,phFit(r.name,320,52,.55));
+   phA(P,1636,t+20,78,50,'t cp',String(r.cups),r.cups>9999?30:r.cups>999?38:46);
+   phA(P,1612,t+74,90,26,'t cl','coppe',22)});
+  if(rows.length>5){const mi=rows.findIndex(r=>r.me);if(mi>4)info.textContent='Sei '+(mi+1)+'° · '+rankName(cc)+' · '+cc+' coppe'}
+ }catch(e){info.textContent='Non riesco a leggere la classifica ('+e.message+').'}}
+
+/* ---------- GIOCA ONLINE (foto 1120×2048) ---------- */
+function randScreen(){
+ const P=phShow('pc_onl.jpg',1120,2048);
+ phA(P,480,1112,360,60,'t l1 st1','',30);phA(P,480,1180,360,70,'t l2 cd','',40);
+ phA(P,150,1352,820,50,'t mm','',26);
+ phHot(P,476,1694,168,60,()=>{endQ();onlineMenu()},'Annulla');
+ phHot(P,144,1550,392,74,()=>{endQ();hostRoom()},'Crea stanza');
+ phHot(P,584,1550,392,74,()=>{endQ();joinRoom('')},'Entra con un codice');
+ return P}
+function onlineMenu(){leave();endQ();
+ if(FLAGS.blocked)return void panel('<h1>Accesso bloccato</h1><p>Non puoi giocare online.</p>',[['Chiudi',cancel,1]]);
+ const sz=Object.keys(RAND.sizes).filter(k=>RAND.sizes[k]&&RANGE[k]);
+ const P=phShow('pc_onl.jpg',1120,2048),say=t=>{st.textContent=t};P.cropImg='pc_onlb.jpg';
+ const st=phA(P,100,1355,920,46,'t mm','',26);
+ const sel=el('select');sel.id='rmap';sz.forEach(k=>sel.appendChild(new Option(k+'×'+k,k)));
+ const w=phA(P,485,1112,350,62,'sel');w.append(el('span','','Mappa'),sel);
+ const pb=phCrop(P,584,1550,392,74,350,70,485,1190,'tg','🎲 Partita casuale',32);pb.style.cursor='pointer';
+ if(!sz.length)pb.style.filter='grayscale(1) brightness(.7)';else pb.onclick=()=>randomMatch(+sel.value);
+ const nb=phA(P,415,1418,330,80,'nb');nb.id='namebox';nameBox(nb,say);
+ phA(P,300,1512,520,34,'t inf',rankName(wallet.cups|0)+' · 🏆 '+(wallet.cups|0),26);
+ phHot(P,144,1550,392,74,()=>hostRoom(),'Crea stanza');
+ phHot(P,584,1550,392,74,()=>joinRoom(''),'Entra con un codice');
+ const ab=phCrop(P,476,1694,168,60,190,52,300,1642,'tb sm','👥 Amici',27);ab.id='friendsbtn';ab.style.cursor='pointer';ab.onclick=friendsMenu;
+ const cb=phCrop(P,476,1694,168,60,250,52,500,1642,'tb sm','🏆 Classifiche',27);cb.style.cursor='pointer';cb.onclick=()=>classifiche();
+ phHot(P,476,1694,168,60,cancel,'Chiudi');
+ P.st=say;pending();poll();return P}
+
+/* ---------- AMICI (foto 2048×1152) ---------- */
+function friendsMenu(){leave();endQ();
+ const P=phShow('pc_ami.jpg',2048,1152),say=t=>{st.textContent=t};
+ const st=phA(P,100,1000,900,60,'t mm','',32);
+ phA(P,1187,157,330,70,'t idb','Il tuo ID: '+ME.id,38);
+ const nb=phA(P,1170,255,370,62,'nb nbd');nb.id='namebox';nameBox(nb,say);
+ phHot(P,1213,323,274,57,()=>{typeof settings=='function'&&settings()},'Cambia nome');
+ const sheet=phA(P,100,430,900,500,'sheet');const ak=el('div');ak.id='asks';const fd=el('div');fd.id='found';sheet.append(ak,fd);asks(ak,()=>{asks(ak);pending()});
+ const inp=el('input');inp.id='fq';inp.maxLength=14;inp.autocomplete='off';inp.placeholder='Nome o ID';
+ const ib=phA(P,1160,962,385,58,'inb');ib.appendChild(inp);
+ const go=()=>search(inp.value,say);inp.onkeydown=e=>{if(e.key=='Enter')go()};
+ phHot(P,1188,1052,148,66,go,'Cerca');phHot(P,1362,1052,148,66,cancel,'Chiudi');
+ const fl=el('div');fl.id='flist';fl.style.cssText='position:absolute;left:0;top:0;width:0;height:0';P.ps.appendChild(fl);
+ const slots=[[1123,530],[1363,530],[1123,612],[1363,612],[1123,697],[1363,697],[1123,780],[1363,780]];
+ const actions=f=>{const old=P.ps.querySelector('.pop');if(old)old.remove();const on=!!(status[f.id]||{}).on;
+  const pop=phA(P,400,380,1000,360,'pop');pop.append(el('b','',f.name+(on?' · online':' · offline')));
+  const r=el('div','row');
+  if(on)r.append(button('🎲 Invita',()=>{if(!ME.saved)return say('Prima salva il tuo nome.');hostRoom(f)}));
+  r.append(button('✕ Rimuovi',()=>{FRIENDS=FRIENDS.filter(x=>x.id!=f.id);keep('mdr-friends',FRIENDS);pop.remove();draw()},1),button('Annulla',()=>pop.remove(),1));pop.append(r)};
+ const draw=()=>{if(!fl.isConnected)return;fl.textContent='';
+  const list=[...FRIENDS].sort((a,b)=>!!(status[b.id]||{}).on-!!(status[a.id]||{}).on);
+  list.slice(0,9).forEach((f,i)=>{const on=!!(status[f.id]||{}).on;
+   if(i==0){const n=phA(P,1195,443,300,50,'t fb',f.name,phFit(f.name,190,42,.56));fl.appendChild(n);n.appendChild(el('small','',on?'online':'offline'));
+    if(on)fl.appendChild(phA(P,1146,452,36,36,'dot on'));fl.appendChild(phHot(P,1123,430,457,75,()=>actions(f),f.name));return}
+   const [x,y]=slots[i-1],dark=i==1;
+   fl.appendChild(phA(P,x+14,y+6,190,48,'t fs'+(dark?' dk':''),f.name,phFit(f.name,170,30,.56)));
+   if(on)fl.appendChild(phA(P,x+196,y+20,16,16,'dot on'));
+   fl.appendChild(phHot(P,x,y,219,60,()=>actions(f),f.name))});
+  if(!list.length)fl.appendChild(phA(P,1123,430,457,75,'t fb','Ancora nessun amico',34));
+  if(list.length>9)say('Hai altri '+(list.length-9)+' amici: cercali per nome.')};
+ watch('flist',draw);poll();return P}
 
 /* ---- account (email + nickname + password), salvataggio online, impostazioni del creatore, regali ---- */
 const num=(v,d,a=0,b=1e7)=>v===''||v==null||!isFinite(+v)?d:Math.max(a,Math.min(b,Math.round(+v)));
