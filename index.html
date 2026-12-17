@@ -107,8 +107,21 @@ main{max-width:none;padding:8px}main>h1{display:none}
 /* menu: scelte con targa dorata */
 .pick{border:calc(8px*var(--k,1)) solid transparent;border-image:url(img/fr_btn.png) 26/calc(8px*var(--k,1)) stretch;background:linear-gradient(#2c1d10,#0f0905);color:#f4dca0;text-shadow:0 1px 2px #000}.pick select{color:#f4dca0}
 /* online, amici, classifiche: sfondo al tramonto, nastro, pergamene e pulsanti dorati */
-#cover.sky{background:linear-gradient(#1b1245 0,#3d1a5e 20%,#b9442f 46%,#f2922f 55%,#10265a 57%,#0a1635 100%)}
-#cover.sky>*{max-width:min(430px,94vw)}
+#cover.sky{background:#10265a center/cover no-repeat;box-sizing:border-box;justify-content:safe center;position:fixed}
+#cover.s-ami{background-image:url(img/bg_ami.jpg);background-position:31% 50%}
+#cover.s-cls{background-image:url(img/bg_cls.jpg);background-position:28% 50%}
+#cover.s-onl{background-image:url(img/bg_onl.jpg);background-position:50% 50%}
+#cover.sky::before{content:"";position:absolute;z-index:-1;left:3vw;right:3vw;top:11vh;bottom:3vh;border:4px solid #c9922f;border-radius:14px;background:linear-gradient(#12296a,#091431);box-shadow:0 0 0 2px #5a3d10,inset 0 0 40px #000b,0 10px 30px #000d}
+#cover.sky{padding:14vh 7vw 5vh;isolation:isolate}
+#cover.s-onl::before{top:41vh;bottom:5vh}#cover.sky.s-onl{padding:43vh 7vw 7vh}#cover.s-onl .dim{display:none}#cover.sky.s-onl{justify-content:flex-start;padding-top:42.5vh}#cover.s-onl::before{bottom:2vh}#cover.s-onl .rib{margin:0 auto 4px;font-size:22px;padding:5px 30px}#cover.s-onl #namebox small{display:none}#cover.s-onl button{min-height:38px}#cover.sky #namebox small,#cover.sky .prow small,#cover.sky .rsel small{color:#6b4a1a!important;opacity:1!important;text-shadow:none}#cover.s-onl .row{gap:6px}#cover.s-onl .row button{padding:6px 10px}
+@media (orientation:landscape){
+ #cover.s-ami::before,#cover.s-cls::before{left:49.5vw;right:10.5vw;top:-2px;bottom:-2px;border-radius:0}
+ #cover.sky.s-ami,#cover.sky.s-cls{padding:4px 12vw 4px 51vw}
+ #cover.s-onl::before{left:27vw;right:27vw;top:-2px;bottom:-2px;border-radius:0}
+ #cover.sky.s-onl{padding:4px 29vw}
+ #cover.s-ami{background-size:cover}
+}
+#cover.sky>*{max-width:min(430px,86vw)}
 .rib{position:relative;margin:4px auto 6px;padding:8px 36px;font:700 27px Georgia,serif;color:#1a1208;background:linear-gradient(#fbe596,#e0a93f);border:3px solid #7a5416;border-radius:4px;box-shadow:0 4px 8px #000a,inset 0 0 12px #fff7;clip-path:polygon(0 12%,4% 0,96% 0,100% 12%,100% 88%,96% 100%,4% 100%,0 88%)}
 #cover.sky #namebox,#cover.sky .rsel,#cover.sky .mine{background:radial-gradient(ellipse at 50% 40%,#f8efd6,#e6d09f);color:#3a2708;border:3px solid #a8741f;border-radius:6px;padding:7px 14px;box-shadow:inset 0 0 12px #8a5d1c88,0 3px 6px #000a}
 #cover.sky .mine{font-weight:700;margin:2px 0}#cover.sky .rsel select{margin-left:8px}
@@ -195,7 +208,7 @@ const isPort=(x,y)=>ports.some(p=>p.x==x&&p.y==y)||isMarket(x,y);
 function free(){for(;;){const x=R(N),y=R(N),k=key(x,y);if(!land.has(k)&&!spots.has(k)&&!harbor.has(k)&&!isPort(x,y)&&!isGoal(x,y)&&!P.some(p=>p.x==x&&p.y==y||p.hx==x&&p.hy==y))return{x,y,k}}}
 function scatter(){spots=new Set();const n=Math.round((N*N-land.size)*.2);while(spots.size<n)spots.add(free().k)}
 function log(t){msgs.unshift(t);msgs.length=Math.min(msgs.length,7);$('log').innerHTML=msgs.join('<br>')}
-function show(html){const c=$('cover');c.classList.remove('rnd','sky');c.innerHTML=html;c.style.display='flex';return c}
+function show(html){const c=$('cover');c.classList.remove('rnd','sky','s-ami','s-cls','s-onl');c.innerHTML=html;c.style.display='flex';return c}
 const hide=()=>{$('cover').style.display='none';$('cover').classList.remove('keys')};
 /* conto alla rovescia legato a un elemento: se la finestra sparisce o si esce dalla partita, si ferma */
 function deadline(el,sec,show_,onOut){const g0=gen,end=Date.now()+sec*1000,iv=setInterval(f,250);function f(){if(g0!=gen||!el.isConnected)return clearInterval(iv);const s=Math.ceil((end-Date.now())/1000);if(s>0)show_(s);else{clearInterval(iv);onOut()}}f();return()=>clearInterval(iv)}
@@ -1102,9 +1115,9 @@ function nameBox(box,say,after,canChange){const draw=edit=>{box.textContent='';
  draw()}
 function onlineMenu(){leave();endQ();if(FLAGS.blocked)return void panel('<h1>Accesso bloccato</h1><p>Non puoi giocare online.</p>',[['Chiudi',cancel,1]]);
  const sz=Object.keys(RAND.sizes).filter(k=>RAND.sizes[k]&&RANGE[k]);
- const u=panel('<div class="rib">🧭 Gioca online</div><label class="rsel">Mappa <select id="rmap">'+sz.map(k=>'<option value="'+k+'">'+k+'×'+k+'</option>').join('')+'</select></label><div id="namebox"></div><p class="dim">Il tuo ID: <b class="myid"></b> · '+rankName(wallet.cups|0)+' · 🏆 '+(wallet.cups|0)+'</p>',[['🎲 Partita casuale',()=>randomMatch(+$('rmap').value)],['Crea stanza',()=>hostRoom()],['Entra con un codice',()=>joinRoom('')],['👥 Amici',friendsMenu,1],['🏆 Classifiche',()=>classifiche(),1],['Chiudi',cancel,1]]);u.c.classList.add('sky');if(!sz.length)u.c.lastChild.children[0].disabled=true;
+ const u=panel('<div class="rib">🧭 Gioca online</div><label class="rsel">Mappa <select id="rmap">'+sz.map(k=>'<option value="'+k+'">'+k+'×'+k+'</option>').join('')+'</select></label><div id="namebox"></div><p class="dim">Il tuo ID: <b class="myid"></b> · '+rankName(wallet.cups|0)+' · 🏆 '+(wallet.cups|0)+'</p>',[['🎲 Partita casuale',()=>randomMatch(+$('rmap').value)],['Crea stanza',()=>hostRoom()],['Entra con un codice',()=>joinRoom('')],['👥 Amici',friendsMenu,1],['🏆 Classifiche',()=>classifiche(),1],['Chiudi',cancel,1]]);u.c.classList.add('sky','s-onl');if(!sz.length)u.c.lastChild.children[0].disabled=true;
  u.c.querySelector('.myid').textContent=ME.id;u.c.lastChild.children[3].id='friendsbtn';pending();nameBox($('namebox'),u.st);poll()}
-function friendsMenu(){leave();endQ();const u=panel('<div class="rib">👥 Amici</div><p class="dim">Il tuo ID: <b class="myid"></b></p><div id="namebox"></div><div id="asks"></div><div id="flist"></div><p class="dim">Aggiungi un amico</p><input id="fq" maxlength="14" autocomplete="off" placeholder="Nome o ID"><div id="found"></div>',[['Cerca',()=>search($('fq').value,u.st)],['Chiudi',cancel,1]]);u.c.classList.add('sky');
+function friendsMenu(){leave();endQ();const u=panel('<div class="rib">👥 Amici</div><p class="dim">Il tuo ID: <b class="myid"></b></p><div id="namebox"></div><div id="asks"></div><div id="flist"></div><p class="dim">Aggiungi un amico</p><input id="fq" maxlength="14" autocomplete="off" placeholder="Nome o ID"><div id="found"></div>',[['Cerca',()=>search($('fq').value,u.st)],['Chiudi',cancel,1]]);u.c.classList.add('sky','s-ami');
  u.c.querySelector('.myid').textContent=ME.id;nameBox($('namebox'),u.st);asks($('asks'));
  const draw=()=>$('flist')&&friendList($('flist'),u.st,(row,f,on)=>{if(on)row.appendChild(button('🎲 Invita',()=>{if(!ME.saved)return u.st('Prima salva il tuo nome.');hostRoom(f)}));row.appendChild(button('✕',()=>{if(!confirm('Rimuovere '+f.name+' dagli amici?'))return;FRIENDS=FRIENDS.filter(x=>x.id!=f.id);keep('mdr-friends',FRIENDS);draw()},1))});
  watch('flist',draw);poll()}
@@ -1172,7 +1185,7 @@ async function topCups(){const a=await fbToken(),j=await fbJson(FB.db+'/players.
  return Object.entries(j||{}).map(([uid,r])=>({uid,id:cleanId(r.id),name:clean(r.name),cups:+r.cups||0})).filter(r=>r.id.length==6&&r.name&&r.cups>0)}
 async function classifiche(tab){
  tab=tab||'global';leave();
- const u=panel('<div class="rib">🏆 Classifiche</div><div class="tabs"></div><p class="mine"></p><div id="lb"></div>',[['Chiudi',cancel,1]]);u.c.classList.add('sky');
+ const u=panel('<div class="rib">🏆 Classifiche</div><div class="tabs"></div><p class="mine"></p><div id="lb"></div>',[['Chiudi',cancel,1]]);u.c.classList.add('sky','s-cls');
  const tabs=u.c.querySelector('.tabs');
  [['global','Globale'],['friends','Amici']].forEach(([k,t])=>{const b=el('button',k==tab?'on':'alt',t);b.onclick=()=>classifiche(k);tabs.appendChild(b)});
  const c=wallet.cups|0,nx=CUPS.ranks[rankIdx(c)+1];
@@ -1202,7 +1215,7 @@ function randomMatch(size0){
  if(!sizes.length)return void panel('<h1>Partite casuali spente</h1><p>Per ora non sono disponibili.</p>',[['Ok',onlineMenu]]);
  let size=sizes.includes(+size0)?+size0:sizes[0];
  const q=RQ={stop:false,t0:Date.now(),since:Date.now()+skew,room:'',moved:false,hosting:false};stat('search');
- const u=panel('<div class="rib">Partita casuale</div><div class="hgbox"><span class="hg">⏳</span><div class="hgt"><span class="st1"></span><br><b class="cd"></b></div></div><p class="mm"></p>',[['Annulla',()=>{endQ();onlineMenu()},1]]);u.c.classList.add('sky');
+ const u=panel('<div class="rib">Partita casuale</div><div class="hgbox"><span class="hg">⏳</span><div class="hgt"><span class="st1"></span><br><b class="cd"></b></div></div><p class="mm"></p>',[['Annulla',()=>{endQ();onlineMenu()},1]]);u.c.classList.add('sky','s-onl');
  const set=(s,t)=>{const e=u.c.querySelector(s);if(e)e.textContent=t};
  const botGame=()=>{endQ();const s=RANGE[RAND.botSize]?RAND.botSize:20,o=[...$('size').options].find(o=>+o.value==s);if(o)$('size').value=o.value;limits();$('n').value=2;limits();$('hu').value=1;stat('botfallback');
   ask('<h1>Nessuno trovato</h1><p>Non ci sono altri giocatori: giochi contro un bot sulla mappa '+s+'×'+s+'.</p>',[['Salpa',1]],{sec:6,def:1}).then(()=>{hide();start()})};
