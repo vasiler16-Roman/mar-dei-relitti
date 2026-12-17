@@ -27,7 +27,7 @@ const numIn=v=>el('input',{type:'number',min:0,value:v});
 let msgT;function say(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(msgT);msgT=setTimeout(()=>m.style.display='none',4000)}
 const parse=(s,d)=>{try{return JSON.parse(s)||d}catch(e){return d}};
 let S=null;try{S=JSON.parse(sessionStorage.getItem('mdr-admin'))}catch(e){}
-let ADMIN=false,DATA={},CFG={},tab='players',picked=new Set(),filter='';
+let ADMIN=false,DATA={},CFG={},tab='stats',picked=new Set(),filter='';
 
 async function j(url,opt){const r=await fetch(url,opt),x=await r.json().catch(()=>null);if(!r.ok)throw Error((x&&x.error&&(x.error.message||x.error))||r.status);return x}
 async function token(){if(S.until>Date.now())return S.token;const x=await j('https://securetoken.googleapis.com/v1/token?key='+KEY,{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:S.refresh})});
@@ -52,23 +52,72 @@ async function start(){if(!S)return loginView();
   await load();draw()}catch(e){loginView('Errore: '+e.message)}}
 async function purge(uid,d){if(d.by=='admin')await db('flags/'+uid+'/blocked','PUT',true);
  for(const x of['accounts/','players/','gifts/'])await db(x+uid,'DELETE');if(d.nk)await db('nicks/'+d.nk,'DELETE');await db('deleted/'+uid,'DELETE')}
-async function load(){const[players,accounts,bans,flags,mods,config,log,live,deleted]=await Promise.all(['players','accounts','bans','flags',ADMIN?'mods':null,'config','adminlog','live',ADMIN?'deleted':null].map(p=>p?db(p):null));
- CFG=config||{};DATA={live:live||{},mods:mods||{},log:log||{},bans:bans||{},flags:flags||{},del:deleted||{}};
+async function load(){const[players,accounts,bans,flags,mods,config,log,live,deleted,stats]=await Promise.all(['players','accounts','bans','flags',ADMIN?'mods':null,'config','adminlog','live',ADMIN?'deleted':null,'stats'].map(p=>p?db(p).catch(e=>p=='stats'?null:Promise.reject(e)):null));
+ CFG=config||{};DATA={stats:stats||{},live:live||{},mods:mods||{},log:log||{},bans:bans||{},flags:flags||{},del:deleted||{}};
  if(ADMIN)for(const[uid,d]of Object.entries(DATA.del)){ /* scaduti: cancellazione definitiva */
   if(+d.until>0&&+d.until<Date.now()){try{await purge(uid,d);delete DATA.del[uid];if(accounts)delete accounts[uid];if(players)delete players[uid];note('Cancellato per sempre (periodo scaduto): '+(d.nick||uid),uid,'','purge')}catch(e){console.warn('purge',e.message)}}}
- const all={};Object.entries(players||{}).forEach(([uid,r])=>all[uid]={uid,name:r.name,id:r.id,seen:+r.seen||0,acc:false});
- Object.entries(accounts||{}).forEach(([uid,a])=>all[uid]={uid,name:a.nick,nk:a.nk,id:a.id,seen:Math.max(+a.seen||0,all[uid]&&all[uid].seen||0),created:a.created,w:parse(a.w,{}),acc:true});
+ const all={};Object.entries(players||{}).forEach(([uid,r])=>all[uid]={uid,name:r.name,id:r.id,seen:+r.seen||0,cups:+r.cups||0,acc:false});
+ Object.entries(accounts||{}).forEach(([uid,a])=>all[uid]={uid,name:a.nick,nk:a.nk,id:a.id,seen:Math.max(+a.seen||0,all[uid]&&all[uid].seen||0),created:a.created,w:parse(a.w,{}),cups:Math.max(+parse(a.w,{}).cups||0,all[uid]&&all[uid].cups||0),acc:true});
  Object.entries(bans||{}).forEach(([uid,b])=>{if(!all[uid]&&b.until>Date.now())all[uid]={uid,name:b.name||'Ospite',seen:0,acc:false}});
  DATA.players=Object.values(all).sort((a,b)=>b.seen-a.seen)}
 
 const online=p=>Date.now()-p.seen<70000,banned=p=>(DATA.bans[p.uid]||{}).until>Date.now(),blocked=p=>(DATA.flags[p.uid]||{}).blocked;
 const ago=t=>{if(!t)return'mai';const m=(Date.now()-t)/60000;return m<2?'adesso':m<60?Math.round(m)+' min fa':m<1440?Math.round(m/60)+' ore fa':Math.round(m/1440)+' giorni fa'};
 
-function draw(){const P=DATA.players,tabs=[['players','Giocatori'],['games','🛡️ Partite'],['log','📜 Log'],...(ADMIN?[['gifts','🎁 Regali'],['game','Economia e partite'],['manage','Gestione']]:[])];
+function draw(){const P=DATA.players,tabs=[['stats','📊 Dashboard'],['players','Giocatori'],['games','🛡️ Partite'],['log','📜 Log'],...(ADMIN?[['gifts','🎁 Regali'],['game','Economia e partite'],['rank','🏆 Classifica'],['rand','🎲 Casuali'],['manage','Gestione']]:[])];
  $('app').replaceChildren(
   el('nav',{},...tabs.map(([k,t])=>btn(t,()=>{tab=k;draw()},tab!=k)),btn('↻',act(async()=>{}),true),btn('Esci',logout,true)),
   dim('Account: '+P.filter(p=>p.acc).length+' · online: '+P.filter(online).length+' · bannati: '+P.filter(banned).length+' · bloccati: '+P.filter(blocked).length+(ADMIN?'':' · sei moderatore')),
-  ({games:gamesView,log:logView,players:playersView,gifts:giftsView,game:gameView,manage:manageView})[tab]())}
+  ({stats:statsView,rank:rankView,rand:randView,games:gamesView,log:logView,players:playersView,gifts:giftsView,game:gameView,manage:manageView})[tab]())}
+
+/* ---- classifica: coppe e ranghi ---- */
+const RANK_NAMES=['Mozzo','Marinaio','Corsaro','Bucaniere','Capitano','Comandante','Ammiraglio','Leggenda'];
+const CUPS0={modes:{bot:0,friends:1,random:1,room:1},win:{base:30,step:10,min:10,max:80},lose:{base:20,step:5,min:0,max:40},botRank:1,ranks:[0,200,500,900,1400,2000,2800,3800]};
+const RAND0={wait:10,move:10,botSize:20,gap:7,sizes:{20:1,40:1,60:1,80:1,100:1},min:{20:2,40:2,60:4,80:5,100:6}};
+const cupsCfg=()=>{const q=CFG.cups||{},m=(a,b)=>Object.fromEntries(Object.keys(a).map(k=>[k,(b||{})[k]??a[k]]));return{modes:m(CUPS0.modes,q.modes),win:m(CUPS0.win,q.win),lose:m(CUPS0.lose,q.lose),botRank:q.botRank??CUPS0.botRank,ranks:CUPS0.ranks.map((x,i)=>(q.ranks||[])[i]??x)}};
+const randCfg=()=>{const r=CFG.rand||{},m=(a,b)=>Object.fromEntries(Object.keys(a).map(k=>[k,(b||{})[k]??a[k]]));return{wait:r.wait??10,move:r.move??10,botSize:r.botSize??20,gap:r.gap??7,sizes:m(RAND0.sizes,r.sizes),min:m(RAND0.min,r.min)}};
+const rankOf=(c,ranks)=>{let r=0;ranks.forEach((t,i)=>{if(c>=t)r=i});return r};
+const chk=(t,on)=>{const c=el('input',{type:'checkbox',checked:!!on});return{c,row:el('label',{className:'row'},c,' '+t)}};
+function rankView(){const q=cupsCfg(),modes=[['random','🎲 Partite casuali online'],['friends','👥 Contro amici (anche per i test)'],['room','🏠 Stanze con codice (sconosciuti)'],['bot','🤖 Da soli contro il computer']].map(([k,t])=>({k,...chk(t,q.modes[k])}));
+ const w=Object.fromEntries(Object.keys(q.win).map(k=>[k,numIn(q.win[k])])),l=Object.fromEntries(Object.keys(q.lose).map(k=>[k,numIn(q.lose[k])])),ranks=q.ranks.map((x,i)=>i?numIn(x):null);
+ const bot=el('select',{},...RANK_NAMES.map((n,i)=>new Option(n,i)));bot.value=q.botRank;
+ const rows=(o,names)=>row(...Object.entries(o).map(([k,i])=>label(names[k],i)));
+ const save=act(async()=>{const n=i=>Math.max(0,Math.min(1000,Math.round(+i.value||0)));const r=q.ranks.map((x,i)=>i?Math.max(1,Math.min(1e6,Math.round(+ranks[i].value||0))):0);
+  for(let i=2;i<8;i++)if(r[i]<=r[i-1])throw Error('le soglie dei ranghi devono crescere');
+  await db('config','PATCH',{cups:{modes:Object.fromEntries(modes.map(m=>[m.k,m.c.checked?1:0])),win:Object.fromEntries(Object.entries(w).map(([k,i])=>[k,n(i)])),lose:Object.fromEntries(Object.entries(l).map(([k,i])=>[k,n(i)])),botRank:+bot.value,ranks:r}});await note('Modificata classifica e coppe')},'Salvato: vale entro un minuto');
+ return el('div',{},el('h2',{textContent:'Dove si guadagnano le coppe'}),card(...modes.map(m=>m.row),dim('Per i test lascia accesi «amici». Quando i test finiscono, spegnilo e lascia solo le partite casuali.')),
+  el('h2',{textContent:'Quante coppe'}),card(el('b',{textContent:'Vittoria'}),rows(w,{base:'base',step:'in più per ogni rango dell\'avversario sopra il tuo',min:'minimo',max:'massimo'}),el('b',{textContent:'Sconfitta (coppe perse)'}),rows(l,{base:'base',step:'in meno per ogni rango dell\'avversario sopra il tuo',min:'minimo',max:'massimo'}),
+   dim('Esempio: base 30, +10 a rango: contro uno 3 ranghi sopra vinci 60 coppe, contro uno 2 ranghi sotto ne vinci 10.'),row(label('Rango assegnato ai bot',bot))),
+  el('h2',{textContent:'Soglie dei ranghi (coppe necessarie)'}),card(...RANK_NAMES.map((n,i)=>i?row(el('span',{textContent:n+': da'}),ranks[i]):row(el('span',{textContent:'Mozzo: da 0'})))),
+  row(btn('Salva',save)))}
+
+/* ---- partite casuali ---- */
+function randView(){const q=randCfg(),wait=numIn(q.wait),move=numIn(q.move),gap=numIn(q.gap),bs=el('select',{},...[20,40,60,80,100].map(k=>new Option(k+'×'+k,k)));bs.value=q.botSize;
+ const sizes=[20,40,60,80,100].map(k=>({k,...chk(k+'×'+k,q.sizes[k]),min:numIn(q.min[k])}));
+ const save=act(async()=>{const c=(i,a,b)=>Math.max(a,Math.min(b,Math.round(+i.value||a)));if(sizes.every(s=>!s.c.checked))throw Error('lascia accesa almeno una mappa');
+  await db('config','PATCH',{rand:{wait:c(wait,3,120),move:c(move,3,120),botSize:+bs.value,gap:c(gap,0,7),sizes:Object.fromEntries(sizes.map(s=>[s.k,s.c.checked?1:0])),min:Object.fromEntries(sizes.map(s=>[s.k,c(s.min,2,8)]))}});await note('Modificate le partite casuali')},'Salvato: vale entro un minuto');
+ return el('div',{},el('h2',{textContent:'Ricerca di una partita casuale'}),card(row(label('Secondi di attesa sulla mappa scelta',wait),label('poi secondi per cercare altrove (spostamento di mappa)',move)),dim('Se nessuno arriva entro questi tempi, il giocatore parte contro un bot.'),row(label('Mappa contro il bot',bs)),
+   row(label('Distanza massima di rango (0 = solo stesso rango, 7 = tutti)',gap)),dim('La distanza si allarga da sola di 1 ogni 10 secondi.')),
+  el('h2',{textContent:'Mappe disponibili e giocatori minimi'}),card(...sizes.map(s=>row(s.row,label('giocatori minimi',s.min)))),row(btn('Salva',save)))}
+
+/* ---- dashboard ---- */
+function statsView(){const P=DATA.players,now=Date.now(),acc=P.filter(p=>p.acc),days=Object.keys(DATA.stats).sort().slice(-7),cfg=cupsCfg();
+ const tot={};days.forEach(d=>Object.entries(DATA.stats[d]).forEach(([k,v])=>tot[k]=(tot[k]||0)+(+v||0)));
+ const sum=pre=>Object.entries(tot).filter(([k])=>k.startsWith(pre)).sort((a,b)=>b[1]-a[1]);
+ const tile=(t,v)=>el('div',{className:'card',style:'flex:1;min-width:120px;text-align:center'},el('div',{style:'font-size:26px;font-weight:700',textContent:v}),el('small',{textContent:t}));
+ const bars=(list,fmt)=>{const m=Math.max(1,...list.map(x=>x[1]));return el('div',{},...(list.length?list:[['',0]]).map(([k,v])=>el('div',{style:'display:flex;gap:8px;align-items:center;margin:3px 0'},el('span',{style:'width:150px',textContent:k!==''?fmt(k):'ancora nessun dato'}),el('div',{style:'height:14px;border-radius:7px;background:#e0a93f;width:'+Math.round(v/m*100)+'%;min-width:3px'}),el('b',{textContent:v}))))};
+ const day=ms=>P.filter(p=>now-p.seen<ms).length;
+ const own={};acc.forEach(p=>((p.w||{}).ships||[]).forEach(s=>own[s]=(own[s]||0)+1));
+ const rk=Array(8).fill(0);P.filter(p=>p.cups>0).forEach(p=>rk[rankOf(p.cups,cfg.ranks)]++);
+ const top=P.filter(p=>p.cups>0).sort((a,b)=>b.cups-a.cups).slice(0,10);
+ const nameOf=id=>(SHIPS.find(s=>s[0]==id)||[0,id])[1],mapOf=k=>k.replace('map_','')+'×'+k.replace('map_','');
+ return el('div',{},el('h2',{textContent:'Giocatori'}),el('div',{className:'row',style:'flex-wrap:wrap;gap:8px'},tile('Online adesso (circa)',P.filter(online).length),tile('Attivi nelle ultime 24 ore',day(864e5)),tile('Attivi negli ultimi 7 giorni',day(6048e5)),tile('Account totali',acc.length),tile('Nell\'elenco (anche ospiti)',P.length),tile('Nuovi account (7 giorni)',acc.filter(p=>now-(+p.created||0)<6048e5).length)),
+  el('h2',{textContent:'Partite (ultimi '+(days.length||0)+' giorni con dati)'}),card(bars(sum('games_'),k=>({games_random:'🎲 casuali',games_friends:'👥 con amici',games_room:'🏠 stanze',games_bot:'🤖 contro bot'})[k]||k),dim('Ricerche casuali: '+(tot.search||0)+' · spostati di mappa: '+(tot.moved||0)+' · finite contro un bot: '+(tot.botfallback||0)+' · partite totali: '+sum('games_').reduce((a,x)=>a+x[1],0))),
+  el('h2',{textContent:'Mappe giocate'}),card(bars(sum('map_'),mapOf)),
+  el('h2',{textContent:'Navi comprate (ultimi giorni) e possedute dagli account'}),card(bars(sum('ship_'),k=>nameOf(k.replace('ship_',''))),el('hr'),bars(Object.entries(own).filter(([k])=>k!='base').sort((a,b)=>b[1]-a[1]),nameOf)),
+  el('h2',{textContent:'Ranghi'}),card(bars(rk.map((v,i)=>[i,v]).filter(x=>x[1]>0),i=>RANK_NAMES[i]),dim('Coppe vinte: '+(tot.cups_won||0)+' · perse: '+(tot.cups_lost||0))),
+  el('h2',{textContent:'Primi in classifica'}),card(...(top.length?top.map((p,i)=>row(el('span',{textContent:(i+1)+'. '+p.name+' · '+RANK_NAMES[rankOf(p.cups,cfg.ranks)]}),el('b',{textContent:'🏆 '+p.cups}))):[dim('Ancora nessuno.')])),
+  dim('I numeri delle partite li contano i telefoni dei giocatori: sono indicativi. «Online adesso» è chi ha aperto il gioco negli ultimi 70 secondi.'))}
 
 let logQ='',logK='';
 function logView(){const kinds=[['','Tutto'],['block','Blocchi'],['unblock','Sblocchi'],['ban','Ban chat'],['unban','Ban tolti'],['delete','Eliminazioni'],['restore','Ripristini'],['purge','Cancellazioni definitive'],['wipe','Dati cancellati'],['rename','Cambi nickname'],['mods','Moderatori'],['mod','Ingressi nelle partite'],['gift','Regali']];
