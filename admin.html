@@ -14,7 +14,7 @@ nav{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;background:#0d2230
 <h1>🏴‍☠️ Pannello creatore</h1><div id="app"></div><div id="msg"></div>
 <script>
 const KEY='AIzaSyD_mz0s9PRL9zhQNS5kTYEwsYzr7Ze8oDQ',DB='https://mar-dei-relitti-default-rtdb.europe-west1.firebasedatabase.app';
-const SHIPS=[['base','Brigantino',0,0],['corvo','Corvo Nero',600,0],['corallo','Regina di Corallo',900,3],['spettro','Vascello Fantasma',1500,8],['aurea',"Galeone d'Oro",2500,15],['squalo','Squalo Grigio',1200,5],['drago','Drago Rosso',2000,12],['onda','Onda Scura',3000,20],['leviatano','Leviatano',4000,30],['regina','Regina degli Abissi',5000,40]];
+const SHIPS=[['base','Brigantino',0,0],['corvo','Corvo Nero',600,0],['corallo','Regina di Corallo',900,3],['spettro','Vascello Fantasma',1500,8],['aurea',"Galeone d'Oro",2500,15],['squalo','Squalo Grigio',1200,5],['drago','Drago Rosso',2000,12],['onda','Onda Scura',3000,20],['leviatano','Leviatano',4000,30],['sangue','Vele di Sangue',3500,25],['regina','Regina degli Abissi',5000,40]];
 const UPG=[['cannoni','Cannoni',[[400,0],[800,3],[1400,6],[2000,10],[3000,18]]],['vele','Vele',[[300,0],[600,2],[1100,5],[1700,9],[2500,14]]],['stiva','Stiva segreta',[[800,5]]]];
 const RANGE={20:[2,2],40:[2,5],60:[4,6],80:[5,8],100:[6,8]};
 const GAMES=[['m_cannone','Cannone'],['m_polpo','Coppe del Polpo'],['m_doblone','Doblone'],['m_tamburi','Tamburi'],['m_granchio','Granchio'],['m_chiavi','Chiavi']];
@@ -116,7 +116,7 @@ function giftsView(){const o=numIn(0),d=numIn(0),msg=el('input',{placeholder:'Me
   el('h2',{textContent:'A chi (solo account)'}),row(btn('Tutti',()=>{accounts().forEach(p=>picked.add(p.uid));count.textContent=picked.size+' scelti';list.refill()},true),btn('Nessuno',()=>{picked.clear();count.textContent='0 scelti';list.refill()},true),count),list,row(btn('🎁 Manda il regalo',send)))}
 
 function gameView(){const w=CFG.win||{},fields={};
- const ships=SHIPS.slice(1).map(([id,n,o,d])=>{const v=(CFG.ships||{})[id]||{},a=numIn(v.o??o),b=numIn(v.d??d);fields['s'+id]=[a,b];return row(el('span',{textContent:n+':'}),label('ori',a),label('💎',b))});
+ const ships=SHIPS.map(([id,n,o,d])=>{const v=(CFG.ships||{})[id]||{},a=numIn(v.o??o),b=numIn(v.d??d),nm=el('input',{value:v.n||n,maxLength:24,placeholder:'Nome'}),on=el('input',{type:'checkbox',checked:id=='base'||(v.on===undefined?id!='sangue':!!v.on),disabled:id=='base'});fields['s'+id]=[a,b,nm,on];return id=='base'?row(label('Nome',nm),el('span',{textContent:'(gratis, sempre disponibile)'})):row(label('Nome',nm),label('ori',a),label('💎',b),el('label',{},on,' In vendita'))});
  const upg=UPG.map(([id,n,c])=>card(el('b',{textContent:n}),...c.map(([o,d],i)=>{const v=((CFG.upg||{})[id]||{})['l'+i]||{},a=numIn(v.o??o),b=numIn(v.d??d);fields['u'+id+i]=[a,b];return row('Livello '+(i+1),label('ori',a),label('💎',b))})));
  const base=numIn(w.base??40),per=numIn(w.per??10),wd=numIn(w.d??1),name=numIn(CFG.nameCost??20);
  const times=[['roll','Tiro del dado',45],['move','Scelta della casella',45],['prison','Prigione',45],['wreck','Naufragio',45],['battle','Battaglia',45],['market','Mercato',45],['mini','Minigiochi (tempo massimo)',60],['alert','Durata avvisi e premi',4]].map(([k,n,d])=>{const min=k=='alert'?2:15,max=k=='alert'?15:300,i=numIn((CFG.times||{})[k]??(k=='roll'?CFG.rollSec:undefined)??d);return{k,i,min,max,row:row(label(n+' ('+min+'–'+max+' s)',i))}});
@@ -125,7 +125,7 @@ function gameView(){const w=CFG.win||{},fields={};
  const save=act(async()=>{const clamp=(i,a,b)=>Math.max(a,Math.min(b,Math.round(+i.value||0))),pr=([a,b])=>({o:clamp(a,0,1e7),d:clamp(b,0,1e7)});
   if(range.every(r=>!r.on.checked))throw Error('lascia accesa almeno una mappa');if(games.every(g=>!g.c.checked))throw Error('lascia acceso almeno un minigioco');
   if(range.some(r=>+r.min.value<2||+r.max.value>8||+r.min.value>+r.max.value))throw Error('i giocatori vanno da 2 a 8 e il minimo non può superare il massimo');
-  await db('config','PATCH',{ships:Object.fromEntries(SHIPS.slice(1).map(([id])=>[id,pr(fields['s'+id])])),upg:Object.fromEntries(UPG.map(([id,n,c])=>[id,Object.fromEntries(c.map((x,i)=>['l'+i,pr(fields['u'+id+i])]))])),
+  await db('config','PATCH',{ships:Object.fromEntries(SHIPS.map(([id])=>{const f=fields['s'+id],n=f[2].value.trim().slice(0,24);if(!n)throw Error('ogni nave ha bisogno di un nome');return [id,id=='base'?{n}:{...pr(f),n,on:f[3].checked}]})),upg:Object.fromEntries(UPG.map(([id,n,c])=>[id,Object.fromEntries(c.map((x,i)=>['l'+i,pr(fields['u'+id+i])]))])),
    win:{base:clamp(base,0,1e6),per:clamp(per,0,1e6),d:clamp(wd,0,1e5)},nameCost:clamp(name,0,1e6),rollSec:null,times:Object.fromEntries(times.map(t=>[t.k,clamp(t.i,t.min,t.max)])),
    range:Object.fromEntries(range.map(r=>['s'+r.k,{min:+r.min.value,max:+r.max.value}])),mapsOff:Object.fromEntries(range.filter(r=>!r.on.checked).map(r=>['s'+r.k,true])),off:Object.fromEntries(games.filter(g=>!g.c.checked).map(g=>[g.k,true]))});
   await note('Modificate economia e partite')},'Salvato: vale entro un minuto');

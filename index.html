@@ -91,12 +91,21 @@ main{max-width:none;padding:8px}main>h1{display:none}
 #game .row button.alt{border:10px solid transparent;border-image:url(img/fr_btn.png) 26/10px stretch;border-radius:14px;padding:2px 6px;background:linear-gradient(#1f4a63,#13303f);font-size:14px;min-height:42px}
 #hand .card{position:relative;border-color:transparent;min-height:82px;justify-content:center}
 #hand .card::after{content:'';position:absolute;inset:-2px;pointer-events:none;border:11px solid transparent;border-image:url(img/fr_card.png) 24/11px stretch}
-#settings .box{background:linear-gradient(#173a52,#0f2636);border:26px solid transparent;border-image:url(img/fr_panel.png) 46/26px stretch;border-radius:8px;padding:6px 10px;width:min(380px,100%)}
-#settings .box h1{font-size:26px}#settings .hint{color:#9fb6c2;font-size:13px;margin:6px 0 10px}
-#settings input[type=range]{-webkit-appearance:none;appearance:none;height:12px;border-radius:8px;background:linear-gradient(#08141c,#14323f);border:1px solid #c9922f;outline:none;margin:14px 0 6px}
-#settings input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1b8,#e8b64c 55%,#8a5d08);border:2px solid #5b3a17;box-shadow:0 2px 6px #000a}
-@media (orientation:landscape) and (max-height:600px){#settings .hint{display:none}#settings .box{border-width:20px;border-image-width:20px;padding:0 8px}#settings .box h1{font-size:22px;margin:0}#settings label{margin:4px 0}#settings input[type=range]{margin:8px 0 2px}#settings input:not([type=range]){padding:4px}#settings button{padding:6px 10px}}
-#settings input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1b8,#e8b64c 55%,#8a5d08);border:2px solid #5b3a17}
+#settings{overflow:auto}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+#settings .box{position:relative;width:min(356px,94vw);max-height:none;overflow:visible;color:#f3d98f;border-style:solid;border-width:120px 31px 93px 31px;border-image:url(img/set_frame.png) 241 62 186 62 stretch;border-radius:0;padding:0 6px 6px;box-shadow:none;text-align:center;background:radial-gradient(circle at 20% 15%,#d9a54a40 0 2px,transparent 3px) 0 0/90px 70px,radial-gradient(circle at 70% 60%,#d9a54a40 0 1.5px,transparent 3px) 0 0/70px 90px,linear-gradient(#142346,#0a1330);background-clip:padding-box}
+#settings .sl{display:block;text-align:left;margin:8px 14px 0}#settings .sl span{display:flex;align-items:center;gap:12px;font:700 24px Georgia,serif;color:#f3d487;text-shadow:0 2px 3px #000}#settings .sl img{width:38px;height:auto}
+#settings input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:8px;background:linear-gradient(90deg,#f0c04c var(--v,50%),#4a2e18 var(--v,50%));border:2px solid #2a170a;box-shadow:inset 0 2px 4px #0008;outline:none;margin:16px 0 12px}
+#settings input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;background:url(img/ic_knob.png) center/contain no-repeat;border:0;box-shadow:none}
+#settings input[type=range]::-moz-range-thumb{width:46px;height:46px;background:url(img/ic_knob.png) center/contain no-repeat;border:0}
+#settings input:not([type=range]){background:#0e1a33;color:#f3e3b8;border:2px solid #b8862a;border-radius:8px}
+#settings .box>button:last-child{position:absolute;left:15%;width:70%;height:66px;bottom:-62px;opacity:0;background:#fff;border:0;border-radius:14px;padding:0;box-shadow:none}#settings .box>button:last-child:active{opacity:.18}
+@media (orientation:landscape) and (max-height:600px){#settings .box{transform:scale(.62);margin:-112px 0}}
+/* cantiere: righe con cornice e pulsanti dorati */
+.item{position:relative;background:linear-gradient(#173a52,#0f2636);border:0;border-radius:6px;padding:14px 18px 14px 14px}.item canvas{background:none!important;border-radius:0}
+.item::after{content:'';position:absolute;inset:0;pointer-events:none;border:22px solid transparent;border-image:url(img/fr_row.png) 44/22px stretch}
+.item button{border:12px solid transparent;border-image:url(img/fr_gold.png) 30/12px stretch;border-radius:12px;background:linear-gradient(#f7d77c,#d6a033);color:#2f1c0a;font:700 15px Georgia,serif;padding:0 2px;min-width:88px;min-height:46px;text-shadow:0 1px 0 #fff7;box-shadow:none}.item button:disabled{filter:saturate(.55) brightness(.82)}
+/* menu: scelte con targa dorata */
+.pick{border:calc(8px*var(--k,1)) solid transparent;border-image:url(img/fr_btn.png) 26/calc(8px*var(--k,1)) stretch;background:linear-gradient(#2c1d10,#0f0905);color:#f4dca0;text-shadow:0 1px 2px #000}.pick select{color:#f4dca0}
 #wait{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;background:#0b2233ee;border:2px solid #c9922f;border-radius:20px;padding:8px 16px;display:none;white-space:nowrap;pointer-events:none}
 #nick,#fq{font-size:18px;padding:8px;border-radius:8px;border:2px solid #c9922f;width:12em;max-width:80vw;text-align:center}#max{font-size:20px;padding:4px 10px;border-radius:8px}.dim{color:#9fb6c2;font-size:13px}.chk{display:block;margin:6px}.chk input{width:18px;height:18px;vertical-align:middle}#rsize{font-size:20px;padding:4px 10px;border-radius:8px}.prow{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:5px 0;flex-wrap:wrap}.prow span{padding-left:6px;text-align:left;flex:1;min-width:9em}.prow button{padding:7px 9px;font-size:13px}#flist,#found{width:min(420px,92vw)}
 #side{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;max-height:70vh;max-height:70dvh;overflow:auto;z-index:8;background:#12293af7;border:2px solid #c9922f;border-radius:16px 16px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box}#side>.row:first-child{justify-content:space-between;margin-top:0}#msgs{max-height:34vh;overflow:auto;word-break:break-word}#side input{flex:1;min-width:0;font-size:16px;padding:9px;border-radius:8px;border:2px solid #c9922f}
@@ -355,6 +364,7 @@ const SHIPS=[
  {id:'drago',name:'Drago Rosso',o:2000,d:12,hull:['#b3261e','#6f120e','#2c0504'],sail:['#d8433a','#ff9a7a','#a81f19']},
  {id:'onda',name:'Onda Scura',o:3000,d:20,hull:['#2f5d8a','#163654','#07131f'],sail:['#3f79ab','#bfe0f7','#24527c']},
  {id:'leviatano',name:'Leviatano',o:4000,d:30,hull:['#4f7a3a','#2b4a1e','#0f1d09'],sail:['#1f3a2a','#6fa06a','#2e5238']},
+ {id:'sangue',name:'Vele di Sangue',o:3500,d:25,hull:['#7a1a16','#3d0a08','#140303'],sail:['#8f1d18','#d8574a','#5a0f0c']},
  {id:'regina',name:'Regina degli Abissi',o:5000,d:40,hull:['#6b3fa0','#3d1f66','#170a2b'],sail:['#8f62c9','#f0ddff','#6a3ba8']}];
 const UPG=[
  {id:'cannoni',title:'Cannoni',names:['Colubrina','Cannone di bronzo','Cannone di ferro','Lungo da caccia','Bocca del Drago'],cost:[[400,0],[800,3],[1400,6],[2000,10],[3000,18]],bonus:[1,1,2,2,3],info:l=>'+'+[1,1,2,2,3][l]+' in battaglia, mira più larga nella sfida del cannone'},
@@ -379,7 +389,7 @@ function shop(){
  const item=(pic,title,info,label,on,fn)=>{const e=document.createElement('div');e.className='item';if(pic)e.appendChild(pic);const t=document.createElement('div');t.innerHTML='<b>'+title+'</b><br><small>'+info+'</small>';e.appendChild(t);const b=document.createElement('button');b.innerHTML=label;b.disabled=!on;b.onclick=fn;e.appendChild(b);c.appendChild(e)};
  const buy=(o,d,fn)=>()=>{wallet.o-=o;wallet.d-=d;fn();save();const y=c.scrollTop;shop();c.scrollTop=y};
  const can=(o,d)=>wallet.o>=o&&wallet.d>=d;
- [...SHIPS].sort((a,b)=>a.o-b.o).forEach(h=>{const pic=document.createElement('canvas');pic.width=pic.height=192;pic.getContext('2d').drawImage(shipSprite(COL[0],h.id),0,0);
+ SHIPS.filter(h=>h.on!==false||wallet.ships.includes(h.id)).sort((a,b)=>a.o-b.o).forEach(h=>{const pic=document.createElement('canvas');pic.width=pic.height=192;const px=pic.getContext('2d');px.save();const sg=px.createRadialGradient(96,152,6,96,160,100);sg.addColorStop(0,'#4fc0de');sg.addColorStop(.7,'#1b82a8');sg.addColorStop(1,'#0e5d82');px.fillStyle=sg;px.beginPath();px.ellipse(96,162,92,28,0,0,7);px.fill();px.strokeStyle='#ffffffaa';px.lineWidth=2.5;px.stroke();px.strokeStyle='#ffffff77';[[52,156,15],[126,150,13],[150,168,11],[36,168,11]].forEach(([a,b,r])=>{px.beginPath();px.arc(a,b,r,Math.PI*1.1,Math.PI*1.9);px.stroke()});px.restore();px.drawImage(shipSprite(COL[0],h.id),0,0);
   const own=wallet.ships.includes(h.id),used=wallet.ship==h.id;
   item(pic,h.name,own?'Nella tua flotta':price(h.o,h.d),used?'In uso':own?'Usa':'Compra',!used&&(own||can(h.o,h.d)),buy(own?0:h.o,own?0:h.d,()=>{if(!own)wallet.ships.push(h.id);wallet.ship=h.id}))});
  UPG.forEach(u=>{const l=wallet.upg[u.id]||0,next=u.cost[l],max=u.cost.length;
@@ -461,8 +471,8 @@ document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspe
 addEventListener('pointerdown',()=>{if(audio())['click','dado','cannone'].forEach(buffer)},{capture:true});
 addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))sfx('click')},{capture:true});
 /* ---- impostazioni (⚙️): pannello a parte, non tocca le finestre del gioco ---- */
-function settings(){if($('settings'))return;const d=document.createElement('div');d.id='settings';d.innerHTML='<div class="box"><h1>⚙️ Impostazioni</h1><p class="hint">Regola il volume della musica e degli effetti sonori.</p><label>🎵 Musica e mare<input type="range" min="0" max="100" data-k="m"></label><label>💥 Effetti<input type="range" min="0" max="100" data-k="f"></label><div class="namebox2"></div><p class="st2"></p><button>Chiudi</button></div>';document.body.appendChild(d);
- d.querySelectorAll('input[type=range]').forEach(i=>{i.value=Math.round(VOL[i.dataset.k]*100);i.oninput=()=>{audio();VOL[i.dataset.k]=i.value/100;setVolume()};i.onchange=()=>i.dataset.k=='f'&&sfx('click')});
+function settings(){if($('settings'))return;const d=document.createElement('div');d.id='settings';d.innerHTML='<div class="box"><h1 class="sr">Impostazioni</h1><label class="sl"><span><img src="img/ic_vol.png" alt="">Volume</span><input type="range" min="0" max="100" data-k="m"></label><label class="sl"><span><img src="img/ic_fx.png" alt="">Effetti</span><input type="range" min="0" max="100" data-k="f"></label><div class="namebox2"></div><p class="st2"></p><button aria-label="Chiudi"></button></div>';document.body.appendChild(d);
+ d.querySelectorAll('input[type=range]').forEach(i=>{i.value=Math.round(VOL[i.dataset.k]*100);i.style.setProperty('--v',i.value+'%');i.oninput=()=>{i.style.setProperty('--v',i.value+'%');audio();VOL[i.dataset.k]=i.value/100;setVolume()};i.onchange=()=>i.dataset.k=='f'&&sfx('click')});
  d.lastChild.lastChild.onclick=()=>d.remove();const ins=$('install');if(ins&&!ins.hidden&&$('setup').classList.contains('v')){const b=document.createElement('button');b.textContent='📲 Installa';b.onclick=()=>{d.remove();ins.click()};d.querySelector('.namebox2').before(b)}if(typeof nameBox=='function')nameBox(d.querySelector('.namebox2'),t=>{const p=d.querySelector('.st2');if(p)p.textContent=t},null,true)}
 /* ---- minigiochi ---- */
 const TAU=Math.PI*2;
@@ -687,6 +697,13 @@ regina(g,T,col){T.mast(96,138,20,'#3d1f66');
  T.path('M18 116Q30 136 52 132L146 132Q172 134 180 106Q196 130 170 148Q158 166 132 166L60 166Q24 158 18 116Z',T.lg(0,108,0,166,'#8d57c9','#4c2380','#170a2b'),'#e8c34a');
  g.strokeStyle='#e8c34a';g.lineWidth=3;g.beginPath();g.arc(180,104,9,1.2,6.6);g.moveTo(27,116);g.arc(18,114,9,0,5.4);g.stroke();[[52,150],[76,152],[100,152],[124,152],[146,148]].forEach(([x,y])=>{T.path('M'+x+' '+(y-7)+'L'+(x+6)+' '+y+'L'+x+' '+(y+7)+'L'+(x-6)+' '+y+'Z','#7ff0ff','#fff')});
  T.path('M80 24L80 6L88 15L96 2L104 15L112 6L112 24Z','#ffd34d','#7a5408');T.dot(96,17,3,'#e5484d');T.band(44,135,110);T.flag(46,30);T.flag(146,30)}};
+const SHIPIMG={};
+for(const k of ['sangue','base','corvo','corallo','spettro','aurea','squalo','drago','onda','leviatano','regina']){const im=new Image();im.src='img/nave_'+k+'.png';SHIPIMG[k]=im;const V=SHIPART[k+'V']||SHIPART[k]||SHIPART.corvo;
+ SHIPART[k]=(g,T,col)=>{if(!(im.complete&&im.naturalWidth)){V(g,T,col);setTimeout(()=>Object.keys(sprites).filter(x=>x.endsWith(k)).forEach(x=>delete sprites[x]),400);return}
+  const s=Math.min(180/im.naturalWidth,140/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s,x=(192-w)/2,y=166-h;
+  g.drawImage(im,x,y,w,h);g.lineCap='round';
+  g.strokeStyle='#ffffffcc';g.lineWidth=3;g.beginPath();g.ellipse(96,166,w*.46,6,0,.08*Math.PI,.92*Math.PI);g.stroke();
+  g.strokeStyle='#ffffff77';g.lineWidth=2;g.beginPath();g.ellipse(96,169,w*.53,8,0,.1*Math.PI,.9*Math.PI);g.stroke()}}
 function shipSprite(col,skin='base'){
  const id=col+skin,h=SHIPS.find(q=>q.id==skin)||SHIPS[0];if(sprites[id])return sprites[id];const c=document.createElement('canvas');c.width=c.height=192;const g=c.getContext('2d');
  const grad=(x0,y0,x1,y1,...s)=>{const l=g.createLinearGradient(x0,y0,x1,y1);s.forEach((v,i)=>l.addColorStop(i/(s.length-1),v));return l};
@@ -709,7 +726,10 @@ function shipSprite(col,skin='base'){
 }
 function ship(x,y,c,p,moving,tilt){const s=c*1.55,t=performance.now()/1000,ph=p.i*1.7,bob=Math.sin(t*2.2+ph)*c*.05,roll=Math.sin(t*1.6+ph)*(moving?.07:.045)+tilt;
  if(!moving){g.strokeStyle='#ffffff55';g.lineWidth=1.5;const u=(t*.6+p.i*.3)%1;g.globalAlpha=1-u;g.beginPath();g.ellipse(x,y+c*.38,c*(.45+u*.4),c*(.1+u*.12),0,0,7);g.stroke();g.globalAlpha=1}
- g.save();g.translate(x,y+bob+c*.3);g.rotate(roll);g.scale(p.dir||1,1);g.drawImage(shipSprite(COL[p.i],p.skin),-s/2,-s*.62-c*.3,s,s);g.restore()}
+ g.save();g.translate(x,y+bob+c*.3);g.rotate(roll);g.scale(p.dir||1,1);g.drawImage(shipSprite(COL[p.i],p.skin),-s/2,-s*.62-c*.3,s,s);g.restore();
+ const nm=typeof NAMES!='undefined'&&NAMES[p.i];if(nm){const fs=Math.max(11,Math.round(c*.3));g.save();g.font='700 '+fs+'px Georgia,serif';g.textAlign='center';g.textBaseline='middle';
+  const w=g.measureText(nm).width+fs*.9,h=fs*1.45,bx=x-w/2,by=y+bob+c*.52,r=h/2;g.beginPath();g.moveTo(bx+r,by);g.arcTo(bx+w,by,bx+w,by+h,r);g.arcTo(bx+w,by+h,bx,by+h,r);g.arcTo(bx,by+h,bx,by,r);g.arcTo(bx,by,bx+w,by,r);g.closePath();
+  g.fillStyle='#f6ebcfee';g.fill();g.lineWidth=p.i==cur?3:1.5;g.strokeStyle=p.i==cur?'#e0a21c':'#8a5d1c';g.stroke();g.fillStyle='#3a2708';g.fillText(nm,x,by+h/2+1);g.restore()}}
 function tower(g,x,y,col){g.fillStyle='#0006';g.beginPath();g.ellipse(x+5,y+13,19,8,0,0,7);g.fill();
  const l=g.createLinearGradient(x-13,0,x+13,0);l.addColorStop(0,'#b9b2a4');l.addColorStop(.45,'#ddd6c6');l.addColorStop(1,'#6f685c');g.fillStyle=l;g.beginPath();g.moveTo(x-14,y+14);g.lineTo(x-11,y-22);g.lineTo(x+11,y-22);g.lineTo(x+14,y+14);g.fill();
  g.fillRect(x-14,y-28,28,7);for(let k=-14;k<14;k+=10)g.fillRect(x+k,y-34,7,7);g.strokeStyle='#4a443a';g.lineWidth=1;for(let k=-14;k<12;k+=9){g.beginPath();g.moveTo(x-12,y+k);g.lineTo(x+12,y+k);g.stroke()}
@@ -1105,7 +1125,7 @@ let CFG={},STAFF=false;
 let ACC=load('mdr-acc',null),FLAGS=load('mdr-flags',{});
 
 function applyConfig(c){CFG=c&&typeof c=='object'?c:{};
- SHIPS.forEach(h=>{const v=h.id!='base'&&CFG.ships&&CFG.ships[h.id]||{};h.o=num(v.o,DEF.ships[h.id][0]);h.d=num(v.d,DEF.ships[h.id][1])});
+ SHIPS.forEach(h=>{const w=CFG.ships&&CFG.ships[h.id]||{},v=h.id!='base'?w:{};if(h.n0===undefined){h.n0=h.name;h.on0=h.id!='sangue'}h.o=num(v.o,DEF.ships[h.id][0]);h.d=num(v.d,DEF.ships[h.id][1]);h.name=String(w.n||h.n0).slice(0,24);h.on=h.id=='base'||(w.on===undefined?h.on0:!!w.on)});
  UPG.forEach(u=>u.cost=DEF.upg[u.id].map((x,i)=>{const v=((CFG.upg||{})[u.id]||{})['l'+i]||{};return[num(v.o,x[0]),num(v.d,x[1])]}));
  NAME_COST=num(CFG.nameCost,20);TIMES=cleanTimes({roll:CFG.rollSec,...(CFG.times||{})});
  const w=CFG.win||{};WIN={base:num(w.base,40),per:num(w.per,10),d:num(w.d,1)};
