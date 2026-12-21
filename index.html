@@ -250,7 +250,7 @@ function free(){for(;;){const x=R(N),y=R(N),k=key(x,y);if(!land.has(k)&&!spots.h
 function scatter(){spots=new Set();const n=Math.round((N*N-land.size)*.2);while(spots.size<n)spots.add(free().k)}
 function log(t){msgs.unshift(t);msgs.length=Math.min(msgs.length,7);$('log').innerHTML=msgs.join('<br>')}
 function dlgWrap(c){const w=document.createElement('div');w.className='dlgbox';while(c.firstChild)w.appendChild(c.firstChild);c.appendChild(w);return w}
-function show(html){const c=$('cover');c.classList.remove('rnd','sky','s-ami','s-cls','s-onl','ph','shopc');c.innerHTML=html;c.style.display='flex';return c}
+function show(html){const c=$('cover');c.style.backgroundImage='';c.style.backgroundSize='';c.style.backgroundPosition='';c.classList.remove('rnd','sky','s-ami','s-cls','s-onl','ph','shopc');c.innerHTML=html;c.style.display='flex';return c}
 const hide=()=>{$('cover').style.display='none';$('cover').classList.remove('keys')};
 /* conto alla rovescia legato a un elemento: se la finestra sparisce o si esce dalla partita, si ferma */
 function deadline(el,sec,show_,onOut){const g0=gen,end=Date.now()+sec*1000,iv=setInterval(f,250);function f(){if(g0!=gen||!el.isConnected)return clearInterval(iv);const s=Math.ceil((end-Date.now())/1000);if(s>0)show_(s);else{clearInterval(iv);onOut()}}f();return()=>clearInterval(iv)}
