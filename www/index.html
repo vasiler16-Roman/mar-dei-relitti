@@ -1874,30 +1874,34 @@ const adDay=()=>new Date().toDateString();
 const adSt=()=>{const s={sec:0,games:0,day:'',n:0,r:0,...load('mdr-pubb',{})};if(s.day!=adDay())Object.assign(s,{day:adDay(),n:0,r:0});return s};
 const adSave=o=>keep('mdr-pubb',{...adSt(),...o});
 const AD={ready:false,starting:null,inter:0,busy:false,options:false};
-const adOpt=id=>id?{adId:id}:{adId:'prova',isTesting:true,npa:true}; /* senza codice AdMob: annunci di prova di Google */
+/* senza codice AdMob: annunci di prova pubblici di Google */
+const adTest=()=>!PUBB.idA&&!PUBB.idR,adOpt=(id,test)=>id?{adId:id}:{adId:'ca-app-pub-3940256099942544/'+test,npa:true};
 /* consenso (obbligatorio in Europa), poi avvio del servizio */
 async function adStart(){if(!APP||!plug('AdMob'))return false;if(AD.ready)return true;return AD.starting=AD.starting||(async()=>{const M=plug('AdMob');
- try{let c=await M.requestConsentInfo({}).catch(e=>{if(PUBB.idA||PUBB.idR)throw e;return{canRequestAds:true}});
-  if(c.status=='REQUIRED'&&c.isConsentFormAvailable)c=await M.showConsentForm();AD.options=c.privacyOptionsRequirementStatus=='REQUIRED';
-  if(!c.canRequestAds&&(PUBB.idA||PUBB.idR))return false;
+ try{let c={};
+  try{c=await M.requestConsentInfo(adTest()?{debugGeography:1}:{});if(c.status=='REQUIRED'&&c.isConsentFormAvailable)c=await M.showConsentForm()}
+  catch(e){if(!adTest())throw e;console.warn('consenso:',e.message)} /* in prova si va avanti comunque: gli annunci di prova non usano dati personali */
+  AD.options=c.privacyOptionsRequirementStatus=='REQUIRED';
+  if(!c.canRequestAds&&!adTest())throw Error('consenso mancante');
   await M.initialize({maxAdContentRating:'Teen'});
   M.addListener('interstitialAdDismissed',()=>AD.done&&AD.done());M.addListener('interstitialAdFailedToShow',()=>AD.done&&AD.done());
   M.addListener('onRewardedVideoAdReward',()=>{AD.won=true});M.addListener('onRewardedVideoAdDismissed',()=>AD.done&&AD.done());M.addListener('onRewardedVideoAdFailedToShow',()=>AD.done&&AD.done());
-  return AD.ready=true}catch(e){console.warn('pubblicità:',e.message);return false}finally{AD.starting=null}})()}
+  return AD.ready=true}catch(e){AD.why=e.message;console.warn('pubblicità:',e.message);return false}finally{AD.starting=null}})()}
 async function adShow(fn){AD.won=false;AD.busy=true;const end=new Promise(r=>AD.done=r);AC&&AC.suspend();try{await fn();await end}finally{AD.busy=false;AD.done=null;AC&&!document.hidden&&AC.resume()}return AD.won}
 const adDue=()=>{const s=adSt();return APP&&PUBB.on&&s.games>PUBB.skip&&s.n<PUBB.max&&s.sec>=PUBB.min*60};
 const playing_=()=>!$('game').hidden&&!over&&!document.hidden&&!WATCH;
 if(APP)setInterval(async()=>{if(!playing_()||AD.busy)return;const s=adSt();adSave({sec:s.sec+5});
  /* si prepara un minuto prima, così a fine partita non si aspetta */
- if(PUBB.on&&s.games>=PUBB.skip&&s.n<PUBB.max&&s.sec+60>=PUBB.min*60&&Date.now()-AD.inter>50*60000&&await adStart()){AD.inter=Date.now();AD.loaded=false;plug('AdMob').prepareInterstitial(adOpt(PUBB.idA)).then(()=>AD.loaded=true).catch(()=>{AD.inter=Date.now()-49*60000})}},5000);
+ if(PUBB.on&&s.games>=PUBB.skip&&s.n<PUBB.max&&s.sec+60>=PUBB.min*60&&Date.now()-AD.inter>50*60000&&await adStart()){AD.inter=Date.now();AD.loaded=false;plug('AdMob').prepareInterstitial(adOpt(PUBB.idA,'1033173712')).then(()=>AD.loaded=true).catch(()=>{AD.inter=Date.now()-49*60000})}},5000);
 /* chiamata da index.html quando si chiude la schermata del vincitore */
 async function matchEnd(){if(!APP)return;adSave({games:adSt().games+1});if(!adDue()||!AD.ready||!AD.loaded)return;AD.loaded=false;AD.inter=0;
  try{await adShow(()=>plug('AdMob').showInterstitial());adSave({sec:0,n:adSt().n+1})}catch(e){console.warn('pubblicità:',e.message)}}
 const adLeft=()=>APP&&PUBB.rew&&(PUBB.ro||PUBB.rd)?Math.max(0,PUBB.rmax-adSt().r):0;
 async function adReward(b){if(AD.busy)return;b.disabled=true;b.textContent='Un attimo…';let ok=false;
- try{if(!await adStart())throw Error('non disponibile');await plug('AdMob').prepareRewardVideoAd(adOpt(PUBB.idR));ok=await adShow(()=>plug('AdMob').showRewardVideoAd());
+ try{if(!await adStart())throw Error(AD.why||'servizio non avviato');await plug('AdMob').prepareRewardVideoAd(adOpt(PUBB.idR,'5224354917'));
+  ok=await adShow(()=>plug('AdMob').showRewardVideoAd().catch(e=>{if(e.code!='REWARDED_AD_CANCELLED')throw e})); /* chiuso prima della fine: non è un errore */
   if(ok){wallet.o+=PUBB.ro;wallet.d+=PUBB.rd;save();adSave({r:adSt().r+1});toast('🎁 '+adPrize())}else toast('Il premio arriva guardando il video fino alla fine')}
- catch(e){toast('Nessun video disponibile adesso. Riprova più tardi.')}
+ catch(e){console.warn('video:',e.code||'',e.message);toast('Nessun video disponibile adesso. Riprova più tardi.'+(PUBB.idR?'':' (Prova: '+(e.message||e.code||'errore')+')'))}
  if(b.isConnected)shop()}
 const adPrize=()=>[PUBB.ro?'+'+PUBB.ro+' ori':'',PUBB.rd?'+'+PUBB.rd+(PUBB.rd==1?' diamante':' diamanti'):''].filter(Boolean).join(' e ');
 if(APP){const s=shop;shop=()=>{s();const n=adLeft(),c=document.querySelector('.shopc');if(!n||!c)return;const e=el('div','item'),t=el('div'),b=button('Guarda',()=>adReward(b));t.append(el('b','','🎬 Guarda un video: '+adPrize()),el('br'),el('small','',n==1?'Ultimo per oggi':'Ancora '+n+' per oggi'));e.append(t,b);c.insertBefore(e,c.querySelector('.item'))};$('shop').onclick=()=>shop();
