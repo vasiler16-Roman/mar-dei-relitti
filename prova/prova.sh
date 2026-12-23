@@ -5,7 +5,7 @@ dice(){ echo "::notice title=$1::$2"; }
 schermo(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/u.xml 2>/dev/null | grep -oE '(text|content-desc)="[^"]+"' | sed -E 's/^[^"]+"|"$//g' | sort -u | tr '\n' '|' | cut -c1-400; }
 fine(){ adb logcat -d > $E/registro.txt || true; dice chiusura "$(grep -E "FATAL EXCEPTION|Fatal signal|Process: $P|Killing.*$P|$P.*(has died|depends on|crash)|Render process|ANR in" $E/registro.txt | sed -E 's/^[0-9-]+ [0-9:.]+ +[0-9]+ +[0-9]+ //' | cut -c1-220 | head -14 | sed 's/%/%25/g' | tr '\n' '|')"; }
 trap fine EXIT
-adb install -r out/mar-dei-relitti-prova.apk
+adb shell settings put global hide_error_dialogs 1; adb install -r out/mar-dei-relitti-prova.apk
 # appena acceso, il telefono simulato aggiorna e riavvia i servizi Google: si aspetta che lo stesso processo resti vivo per un minuto
 V=0; for t in $(seq 30); do N=$(adb shell pidof com.google.android.gms.persistent || true); [ -n "$N" ] && [ "$N" = "$O" ] && V=$((V+1)) || V=0; O=$N; [ $V -ge 6 ] && break; sleep 10; done; adb logcat -c
 adb shell am start -W -n $P/.MainActivity; sleep 30; adb exec-out screencap -p > $E/1_avvio.png
