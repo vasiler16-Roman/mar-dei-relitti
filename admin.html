@@ -52,8 +52,8 @@ async function start(){if(!S)return loginView();
   await load();draw()}catch(e){loginView('Errore: '+e.message)}}
 async function purge(uid,d){if(d.by=='admin')await db('flags/'+uid+'/blocked','PUT',true);
  for(const x of['accounts/','players/','gifts/'])await db(x+uid,'DELETE');if(d.nk)await db('nicks/'+d.nk,'DELETE');await db('deleted/'+uid,'DELETE')}
-async function load(){const[players,accounts,bans,flags,mods,config,log,live,deleted,stats]=await Promise.all(['players','accounts','bans','flags',ADMIN?'mods':null,'config','adminlog','live',ADMIN?'deleted':null,'stats'].map(p=>p?db(p).catch(e=>p=='stats'?null:Promise.reject(e)):null));
- CFG=config||{};DATA={stats:stats||{},live:live||{},mods:mods||{},log:log||{},bans:bans||{},flags:flags||{},del:deleted||{}};
+async function load(){const[players,accounts,bans,flags,mods,config,log,live,deleted,stats,reports]=await Promise.all(['players','accounts','bans','flags',ADMIN?'mods':null,'config','adminlog','live',ADMIN?'deleted':null,'stats','reports'].map(p=>p?db(p).catch(e=>p=='stats'||p=='reports'?null:Promise.reject(e)):null));
+ CFG=config||{};DATA={reports:reports||{},stats:stats||{},live:live||{},mods:mods||{},log:log||{},bans:bans||{},flags:flags||{},del:deleted||{}};
  if(ADMIN)for(const[uid,d]of Object.entries(DATA.del)){ /* scaduti: cancellazione definitiva */
   if(+d.until>0&&+d.until<Date.now()){try{await purge(uid,d);delete DATA.del[uid];if(accounts)delete accounts[uid];if(players)delete players[uid];note('Cancellato per sempre (periodo scaduto): '+(d.nick||uid),uid,'','purge')}catch(e){console.warn('purge',e.message)}}}
  const all={};Object.entries(players||{}).forEach(([uid,r])=>all[uid]={uid,name:r.name,id:r.id,seen:+r.seen||0,cups:+r.cups||0,acc:false});
@@ -64,11 +64,11 @@ async function load(){const[players,accounts,bans,flags,mods,config,log,live,del
 const online=p=>Date.now()-p.seen<70000,banned=p=>(DATA.bans[p.uid]||{}).until>Date.now(),blocked=p=>(DATA.flags[p.uid]||{}).blocked;
 const ago=t=>{if(!t)return'mai';const m=(Date.now()-t)/60000;return m<2?'adesso':m<60?Math.round(m)+' min fa':m<1440?Math.round(m/60)+' ore fa':Math.round(m/1440)+' giorni fa'};
 
-function draw(){const P=DATA.players,tabs=[['stats','📊 Dashboard'],['players','Giocatori'],['games','🛡️ Partite'],['log','📜 Log'],...(ADMIN?[['gifts','🎁 Regali'],['game','Economia e partite'],['rank','🏆 Classifica'],['rand','🎲 Casuali'],['manage','Gestione']]:[])];
+function draw(){const P=DATA.players,tabs=[['stats','📊 Dashboard'],['players','Giocatori'],['games','🛡️ Partite'],['reports','🚩 Segnalazioni'+(Object.keys(DATA.reports).length?' ('+Object.keys(DATA.reports).length+')':'')],['log','📜 Log'],...(ADMIN?[['gifts','🎁 Regali'],['game','Economia e partite'],['rank','🏆 Classifica'],['rand','🎲 Casuali'],['manage','Gestione']]:[])];
  $('app').replaceChildren(
   el('nav',{},...tabs.map(([k,t])=>btn(t,()=>{tab=k;draw()},tab!=k)),btn('↻',act(async()=>{}),true),btn('Esci',logout,true)),
   dim('Account: '+P.filter(p=>p.acc).length+' · online: '+P.filter(online).length+' · bannati: '+P.filter(banned).length+' · bloccati: '+P.filter(blocked).length+(ADMIN?'':' · sei moderatore')),
-  ({stats:statsView,rank:rankView,rand:randView,games:gamesView,log:logView,players:playersView,gifts:giftsView,game:gameView,manage:manageView})[tab]())}
+  ({stats:statsView,rank:rankView,rand:randView,games:gamesView,reports:reportsView,log:logView,players:playersView,gifts:giftsView,game:gameView,manage:manageView})[tab]())}
 
 /* ---- classifica: coppe e ranghi ---- */
 const RANK_NAMES=['Mozzo','Marinaio','Corsaro','Bucaniere','Capitano','Comandante','Ammiraglio','Leggenda'];
@@ -120,7 +120,11 @@ function statsView(){const P=DATA.players,now=Date.now(),acc=P.filter(p=>p.acc),
   dim('I numeri delle partite li contano i telefoni dei giocatori: sono indicativi. «Online adesso» è chi ha aperto il gioco negli ultimi 70 secondi.'))}
 
 let logQ='',logK='';
-function logView(){const kinds=[['','Tutto'],['block','Blocchi'],['unblock','Sblocchi'],['ban','Ban chat'],['unban','Ban tolti'],['delete','Eliminazioni'],['restore','Ripristini'],['purge','Cancellazioni definitive'],['wipe','Dati cancellati'],['rename','Cambi nickname'],['mods','Moderatori'],['mod','Ingressi nelle partite'],['gift','Regali']];
+function reportsView(){const l=Object.entries(DATA.reports).sort((a,b)=>(+b[1].at||0)-(+a[1].at||0));
+ return el('div',{},dim('Dai «Azioni» del giocatore puoi bannarlo dalla chat o bloccarlo. «Risolta» cancella la segnalazione.'),...l.map(([k,r])=>{const p=DATA.players.find(p=>r.uid&&p.uid==r.uid)||DATA.players.find(p=>p.id==r.id),same=l.filter(([,x])=>x.id==r.id).length;
+  return card(el('b',{textContent:String(r.name)+' · '+String(r.why)}),dim('ID '+r.id+' · segnalato da '+(r.byname||'?')+' il '+new Date(+r.at||0).toLocaleString('it')+(same>1?' · '+same+' segnalazioni su questo giocatore':'')),r.text&&el('p',{textContent:'«'+r.text+'»'}),r.chat&&el('details',{},el('summary',{textContent:'I suoi ultimi messaggi'}),...String(r.chat).split('\n').map(t=>dim(t))),
+   row(p&&btn('Vai al giocatore',()=>{filter=p.id||p.name;tab='players';draw()}),btn('Risolta',act(async()=>{await db('reports/'+k,'DELETE');delete DATA.reports[k];await note('Segnalazione chiusa su '+r.name+': '+r.why,r.uid||'','','report')},'Chiusa'),true)))}),...(l.length?[]:[dim('Nessuna segnalazione.')]))}
+function logView(){const kinds=[['','Tutto'],['block','Blocchi'],['unblock','Sblocchi'],['ban','Ban chat'],['unban','Ban tolti'],['delete','Eliminazioni'],['restore','Ripristini'],['purge','Cancellazioni definitive'],['wipe','Dati cancellati'],['rename','Cambi nickname'],['mods','Moderatori'],['mod','Ingressi nelle partite'],['gift','Regali'],['report','Segnalazioni chiuse']];
  const q=el('input',{placeholder:'Cerca nome, motivo o chi ha agito',value:logQ}),k=el('select',{},...kinds.map(([v,t])=>Object.assign(new Option(t,v),{selected:v==logK}))),box=el('div');
  const fill=()=>{const s=logQ.toLowerCase(),l=Object.values(DATA.log).filter(x=>(!logK||x.kind==logK)&&(!s||(x.text+' '+(x.why||'')+' '+(x.by||'')).toLowerCase().includes(s))).sort((a,b)=>b.at-a.at);
   box.replaceChildren(...l.slice(0,200).map(x=>card(el('b',{textContent:x.text}),dim(new Date(x.at).toLocaleString('it')+' · da '+(x.by||'?')),x.why?el('p',{textContent:'Motivo: '+x.why}):dim('Nessun motivo registrato.'))));
@@ -167,7 +171,7 @@ function giftsView(){const o=numIn(0),d=numIn(0),msg=el('input',{placeholder:'Me
 function gameView(){const w=CFG.win||{},fields={};
  const ships=SHIPS.map(([id,n,o,d])=>{const v=(CFG.ships||{})[id]||{},a=numIn(v.o??o),b=numIn(v.d??d),nm=el('input',{value:v.n||n,maxLength:24,placeholder:'Nome'}),on=el('input',{type:'checkbox',checked:id=='base'||(v.on===undefined?id!='sangue':!!v.on),disabled:id=='base'});fields['s'+id]=[a,b,nm,on];return id=='base'?row(label('Nome',nm),el('span',{textContent:'(gratis, sempre disponibile)'})):row(label('Nome',nm),label('ori',a),label('💎',b),el('label',{},on,' In vendita'))});
  const upg=UPG.map(([id,n,c])=>card(el('b',{textContent:n}),...c.map(([o,d],i)=>{const v=((CFG.upg||{})[id]||{})['l'+i]||{},a=numIn(v.o??o),b=numIn(v.d??d);fields['u'+id+i]=[a,b];return row('Livello '+(i+1),label('ori',a),label('💎',b))})));
- const base=numIn(w.base??40),per=numIn(w.per??10),wd=numIn(w.d??1),name=numIn(CFG.nameCost??20);
+ const base=numIn(w.base??40),per=numIn(w.per??10),wd=numIn(w.d??1),ro=numIn(w.ro??60),rd=numIn(w.rd??1),fo=numIn(w.fo??20),fd=numIn(w.fd??0),wmax=numIn(w.max??10),name=numIn(CFG.nameCost??20);
  const times=[['roll','Tiro del dado',45],['move','Scelta della casella',45],['prison','Prigione',45],['wreck','Naufragio',45],['battle','Battaglia',45],['market','Mercato',45],['mini','Minigiochi (tempo massimo)',60],['alert','Durata avvisi e premi',4]].map(([k,n,d])=>{const min=k=='alert'?2:15,max=k=='alert'?15:300,i=numIn((CFG.times||{})[k]??(k=='roll'?CFG.rollSec:undefined)??d);return{k,i,min,max,row:row(label(n+' ('+min+'–'+max+' s)',i))}});
  const dA=numIn((CFG.dice||{}).anim??6.4),dS=numIn((CFG.dice||{}).show??1.9),dB=numIn((CFG.dice||{}).bot??3);dA.step=dS.step=dB.step=.1;
  const range=Object.entries(RANGE).map(([k,[a,b]])=>{const v=(CFG.range||{})['s'+k]||{},min=numIn(v.min??a),max=numIn(v.max??b),on=el('input',{type:'checkbox',checked:!(CFG.mapsOff||{})['s'+k]});return{k,min,max,on,row:row(el('label',{},on,' '+k+'×'+k),label('min',min),label('max',max))}});
@@ -177,10 +181,10 @@ function gameView(){const w=CFG.win||{},fields={};
   if(range.some(r=>+r.min.value<2||+r.max.value>8||+r.min.value>+r.max.value))throw Error('i giocatori vanno da 2 a 8 e il minimo non può superare il massimo');
   const dv=(i,a,b)=>Math.max(a,Math.min(b,Math.round((+i.value||a)*10)/10));
   await db('config','PATCH',{dice:{anim:dv(dA,1,15),show:dv(dS,.5,10),bot:dv(dB,1,20)},ships:Object.fromEntries(SHIPS.map(([id])=>{const f=fields['s'+id],n=f[2].value.trim().slice(0,24);if(!n)throw Error('ogni nave ha bisogno di un nome');return [id,id=='base'?{n}:{...pr(f),n,on:f[3].checked}]})),upg:Object.fromEntries(UPG.map(([id,n,c])=>[id,Object.fromEntries(c.map((x,i)=>['l'+i,pr(fields['u'+id+i])]))])),
-   win:{base:clamp(base,0,1e6),per:clamp(per,0,1e6),d:clamp(wd,0,1e5)},nameCost:clamp(name,0,1e6),rollSec:null,times:Object.fromEntries(times.map(t=>[t.k,clamp(t.i,t.min,t.max)])),
+   win:{base:clamp(base,0,1e6),per:clamp(per,0,1e6),d:clamp(wd,0,1e5),ro:clamp(ro,0,1e6),rd:clamp(rd,0,1e5),fo:clamp(fo,0,1e6),fd:clamp(fd,0,1e5),max:clamp(wmax,0,1000)},nameCost:clamp(name,0,1e6),rollSec:null,times:Object.fromEntries(times.map(t=>[t.k,clamp(t.i,t.min,t.max)])),
    range:Object.fromEntries(range.map(r=>['s'+r.k,{min:+r.min.value,max:+r.max.value}])),mapsOff:Object.fromEntries(range.filter(r=>!r.on.checked).map(r=>['s'+r.k,true])),off:Object.fromEntries(games.filter(g=>!g.c.checked).map(g=>[g.k,true]))});
   await note('Modificate economia e partite')},'Salvato: vale entro un minuto');
- return el('div',{},el('h2',{textContent:'Premi e costi'}),card(row(label('Premio base (ori)',base),label('in più per avversario oltre il primo',per),label('diamanti',wd)),row(label('Cambio nickname (💎)',name))),
+ return el('div',{},el('h2',{textContent:'Premi e costi'}),card(el('b',{textContent:'Contro il computer'}),row(label('Premio base (ori)',base),label('in più per avversario oltre il primo',per),label('diamanti',wd)),el('b',{textContent:'Online, partite casuali'}),row(label('ori',ro),label('diamanti',rd)),el('b',{textContent:'Online, amici e stanze'}),row(label('ori',fo),label('diamanti',fd)),row(label('Vittorie online premiate al giorno',wmax)),row(label('Cambio nickname (💎)',name))),
   el('h2',{textContent:'Prezzi navi'}),card(...ships),el('h2',{textContent:'Prezzi potenziamenti'}),...upg,
   el('h2',{textContent:'Partite'}),card(el('b',{textContent:'Tempi (secondi)'}),...times.map(t=>t.row),el('b',{textContent:'Dado (secondi)'}),row(label('Durata del lancio (1–15)',dA),label('Il risultato resta visibile (0,5–10)',dS),label('Lancio del bot, in tutto (1–20)',dB)),el('b',{textContent:'Mappe e giocatori'}),...range.map(r=>r.row),el('b',{textContent:'Minigiochi accesi'}),...games.map(g=>g.row)),
   row(btn('💾 Salva tutto',save),btn('Torna ai valori iniziali',()=>confirm('Ripristinare prezzi, premi e regole di partita?')&&act(async()=>{await db('config','PATCH',{dice:null,ships:null,upg:null,win:null,nameCost:null,rollSec:null,times:null,range:null,mapsOff:null,off:null})},'Ripristinati')(),true)))}

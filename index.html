@@ -171,6 +171,7 @@ main{max-width:none;padding:8px}main>h1{display:none}
 .ps .fb{color:#f4e6c0;justify-content:flex-start;padding-left:2px}.ps .fb small{font-size:26px;font-weight:400;margin-left:8px;opacity:.8}
 .ps .fs{color:#3a1a08;justify-content:flex-start;padding-left:2px}.ps .fs.dk{color:#f4e6c0}
 .ps .dot{border-radius:50%;background:#3ddc84;box-shadow:0 0 10px #3ddc84}.ps .dot.off{background:#e9dcc4;box-shadow:0 0 0 4px #4a4a55}
+#tut{position:fixed;inset:0;z-index:9}#tut .hole{position:fixed;border-radius:12px;box-shadow:0 0 0 200vmax #02090fcc,0 0 0 3px #f0c04c,0 0 22px 6px #f0c04c88;pointer-events:none;transition:all .2s}#tut .bub{position:fixed;width:min(330px,calc(100vw - 24px));box-sizing:border-box;background:linear-gradient(#173a52,#0f2636);border:18px solid transparent;border-image:url(img/fr_panel.webp) 46/18px stretch;background-clip:border-box;color:#f4ead2;text-align:center;padding:2px 4px}#tut b{color:#f6dc8d;font:700 20px Georgia,serif}#tut p{margin:6px 0 10px;font-size:16px;line-height:1.35}#tut .row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}#tut small{color:#b9c7cf;margin:0 auto}#tut button{border:10px solid transparent;border-image:url(img/fr_gold.webp) 30/10px stretch;border-radius:12px;background:linear-gradient(#f7d77c,#d6a033);color:#2f1c0a;font:700 15px Georgia,serif;min-height:46px;padding:0 10px;box-shadow:none}#tut button.alt,#settings .setx button{border:10px solid transparent;border-image:url(img/fr_btn.webp) 26/10px stretch;border-radius:12px;background:linear-gradient(#1b3f78,#0e2250);color:#f4dca0;text-shadow:0 1px 2px #000}#settings .setx{display:flex;gap:6px;justify-content:center;margin:8px 0 2px}#settings .setx button{font:700 14px Georgia,serif;min-height:46px;padding:0 4px;box-shadow:none;flex:1}
 #settings .namebox2 button{border:10px solid transparent;border-image:url(img/fr_btn.webp) 26/10px stretch;border-radius:12px;background:linear-gradient(#1b3f78,#0e2250);color:#f4dca0;font:700 16px Georgia,serif;min-height:46px;padding:2px 12px;box-shadow:none;text-shadow:0 1px 2px #000}
 @media (orientation:landscape) and (max-height:600px){#cover:has(canvas.mg)>button{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:14px;z-index:2}}
 .ps .inb input{all:unset;box-sizing:border-box;width:100%;height:100%;padding:0 14px;font:700 36px Georgia,serif;color:#3a2708}.ps .inb input::placeholder{color:#8a7a5a;font-weight:400}
@@ -191,11 +192,11 @@ main{max-width:none;padding:8px}main>h1{display:none}
 }
 #wait{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;background:#0b2233ee;border:2px solid #c9922f;border-radius:20px;padding:8px 16px;display:none;white-space:nowrap;pointer-events:none}
 #nick,#fq{font-size:18px;padding:8px;border-radius:8px;border:2px solid #c9922f;width:12em;max-width:80vw;text-align:center}#max{font-size:20px;padding:4px 10px;border-radius:8px}.dim{color:#9fb6c2;font-size:13px}.chk{display:block;margin:6px}.chk input{width:18px;height:18px;vertical-align:middle}#rsize{font-size:20px;padding:4px 10px;border-radius:8px}.prow{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:5px 0;flex-wrap:wrap}.prow span{padding-left:6px;text-align:left;flex:1;min-width:9em}.prow button{padding:7px 9px;font-size:13px}#flist,#found{width:min(420px,92vw)}
-#side{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;max-height:70vh;max-height:70dvh;overflow:auto;z-index:8;background:#12293af7;border:2px solid #c9922f;border-radius:16px 16px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box}#side>.row:first-child{justify-content:space-between;margin-top:0}#msgs{max-height:34vh;overflow:auto;word-break:break-word}#side input{flex:1;min-width:0;font-size:16px;padding:9px;border-radius:8px;border:2px solid #c9922f}#side{border:20px solid transparent;border-image:url(img/fr_panel.webp) 46/20px stretch;border-radius:0;background:linear-gradient(#173a52,#0f2636) padding-box;color:#f4ead2;padding:0 4px calc(4px + env(safe-area-inset-bottom))}#side b{color:#f6dc8d;font-family:Georgia,serif;font-size:18px}#side button{border:10px solid transparent;border-image:url(img/fr_gold.webp) 30/10px stretch;border-radius:10px;background:linear-gradient(#f7d77c,#d6a033);color:#2f1c0a;font:700 15px Georgia,serif;min-height:40px;padding:0 10px;box-shadow:none}#side button.alt{border-image:url(img/fr_btn.webp) 26/10px stretch;background:linear-gradient(#1b3f78,#0e2250);color:#f4dca0}#side input{border:2px solid #b8862a;background:#0e1a33;color:#f3e3b8}
+#side{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;max-height:70vh;max-height:70dvh;overflow:auto;z-index:8;background:#12293af7;border:2px solid #c9922f;border-radius:16px 16px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box}#side>.row:first-child{justify-content:space-between;margin-top:0}#msgs{max-height:34vh;overflow:auto;word-break:break-word}#side input{flex:1;min-width:0;font-size:16px;padding:9px;border-radius:8px;border:2px solid #c9922f}#side{border:20px solid transparent;border-image:url(img/fr_panel.webp) 46/20px stretch;border-radius:0;background:linear-gradient(#173a52,#0f2636) border-box;color:#f4ead2;padding:0 4px calc(4px + env(safe-area-inset-bottom))}#side b{color:#f6dc8d;font-family:Georgia,serif;font-size:18px}#side button{border:10px solid transparent;border-image:url(img/fr_gold.webp) 30/10px stretch;border-radius:10px;background:linear-gradient(#f7d77c,#d6a033);color:#2f1c0a;font:700 15px Georgia,serif;min-height:40px;padding:0 10px;box-shadow:none}#side button.alt{border-image:url(img/fr_btn.webp) 26/10px stretch;background:linear-gradient(#1b3f78,#0e2250);color:#f4dca0}#side input{border:2px solid #b8862a;background:#0e1a33;color:#f3e3b8}
 #toast{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:10;background:#0b2233f5;border:2px solid #c9922f;border-radius:14px;padding:9px 14px;max-width:88vw;display:none;text-align:center}
 #code{font-size:30px;width:7em;text-align:center;letter-spacing:6px;text-transform:uppercase;border-radius:10px;border:3px solid #c9922f;padding:8px}.code{font-size:44px;letter-spacing:10px;font-weight:700;margin:4px;user-select:all}
 </style><script>addEventListener("DOMContentLoaded",()=>{const a=document.getElementById("amici");if(a)new MutationObserver(()=>{const m=a.textContent.match(/\((\d+)\)/);m?a.dataset.n=m[1]:delete a.dataset.n}).observe(a,{childList:true})})</script><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d2230"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
-<style>#topbar{position:fixed;top:calc(6px + env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:center;gap:8px;z-index:4;pointer-events:none}#topbar button{pointer-events:auto;padding:8px 14px;font-size:15px}#invite{position:fixed;left:50%;top:calc(56px + env(safe-area-inset-top));transform:translateX(-50%);z-index:11;background:#0b2233;border:3px solid #c9922f;border-radius:16px;padding:6px 16px;width:min(340px,88vw);text-align:center;box-shadow:0 8px 24px #000c}#invite .row{justify-content:center}audio{display:none}#inv,#asks{width:min(420px,92vw)}#topbar{flex-wrap:wrap}#account.in{outline:3px solid #55c23f}#modal{position:fixed;inset:0;z-index:13;background:#000b;display:flex;overflow:auto;padding:12px}#modal .box{margin:auto;background:#12293a;color:#f4ead2;border:3px solid #c9922f;border-radius:16px;padding:12px 16px;width:min(340px,92vw);box-sizing:border-box;display:flex;flex-direction:column;gap:9px;text-align:center}#modal h1{margin:2px}#modal p{margin:2px}input.acc{font-size:17px;padding:10px;border-radius:8px;border:2px solid #c9922f}.priv{font-size:12px;text-align:left;display:flex;gap:8px;align-items:flex-start}.st3{color:#ffd34d;font-size:14px;min-height:1em;word-break:break-word}#modbar{position:fixed;bottom:calc(8px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:9;background:#4b2480;color:#fff;border:2px solid #fff;border-radius:14px;padding:5px 10px;display:flex;gap:8px;align-items:center;font-size:13px;max-width:94vw}#modbar button{padding:5px 8px}#mchat{max-height:40vh;overflow:auto;text-align:left;word-break:break-word}#modal form{display:flex;gap:6px}#modal .box{flex:none;align-self:flex-start;max-height:none;overflow:visible;position:relative;margin:96px auto 84px;width:min(356px,94vw);border-style:solid;border-width:120px 31px 93px 31px;border-image:url(img/set_frame2.webp) 241 62 186 62 stretch;border-radius:0;padding:0 8px 6px;box-shadow:none;color:#f3d98f;background:radial-gradient(circle at 20% 15%,#d9a54a40 0 2px,transparent 3px) 0 0/90px 70px,radial-gradient(circle at 70% 60%,#d9a54a40 0 1.5px,transparent 3px) 0 0/70px 90px,linear-gradient(#142346,#0a1330);background-clip:padding-box}#modal .box>h1{position:absolute;left:33px;top:-80px;width:225px;height:44px;margin:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;font:700 27px Georgia,serif;color:#f6dc8d;text-shadow:0 2px 3px #000}#modal .box p{color:#f3e3b8}#modal input.acc{background:#0e1a33;color:#f3e3b8;border:2px solid #b8862a;border-radius:8px;font-family:Georgia,serif}#modal input.acc::placeholder{color:#a8946a}#modal .box button{border:12px solid transparent;border-image:url(img/fr_gold.webp) 30/12px stretch;border-radius:12px;background:linear-gradient(#f7d77c,#d6a033);color:#2f1c0a;font:700 16px Georgia,serif;min-height:50px;padding:2px 10px;box-shadow:none}#modal .box button.alt{border-width:10px;border-image:url(img/fr_btn.webp) 26/10px stretch;background:linear-gradient(#1b3f78,#0e2250);color:#f4dca0;text-shadow:0 1px 2px #000}#modal .box button.xclose{position:absolute;left:15%;width:70%;height:66px;bottom:-62px;opacity:0;background:#fff;border:0;border-radius:14px;padding:0}#modal .box button.xclose:active{opacity:.18}@media (orientation:landscape) and (max-height:600px){#modal .box{zoom:.62;margin:80px auto 70px}}#modal form input{flex:1;min-width:0}#maint{position:fixed;inset:0;z-index:20;background:#0d2230;color:#f4ead2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}</style></head><body><div id="app"><main>
+<style>#topbar{position:fixed;top:calc(6px + env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:center;gap:8px;z-index:4;pointer-events:none}#topbar button{pointer-events:auto;padding:8px 14px;font-size:15px}#invite{position:fixed;left:50%;top:calc(56px + env(safe-area-inset-top));transform:translateX(-50%);z-index:11;background:#0b2233;border:3px solid #c9922f;border-radius:16px;padding:6px 16px;width:min(340px,88vw);text-align:center;box-shadow:0 8px 24px #000c}#invite .row{justify-content:center}audio{display:none}#inv,#asks{width:min(420px,92vw)}#topbar{flex-wrap:wrap}#account.in{outline:3px solid #55c23f}#modal{position:fixed;inset:0;z-index:13;background:#000b;display:flex;overflow:auto;padding:12px}#modal .box{margin:auto;background:#12293a;color:#f4ead2;border:3px solid #c9922f;border-radius:16px;padding:12px 16px;width:min(340px,92vw);box-sizing:border-box;display:flex;flex-direction:column;gap:9px;text-align:center}#modal h1{margin:2px}#modal p{margin:2px}input.acc{font-size:17px;padding:10px;border-radius:8px;border:2px solid #c9922f}.priv{font-size:12px;text-align:left;display:flex;gap:8px;align-items:flex-start}.st3{color:#ffd34d;font-size:14px;min-height:1em;word-break:break-word}#modbar{position:fixed;bottom:calc(8px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:9;background:#4b2480;color:#fff;border:2px solid #fff;border-radius:14px;padding:5px 10px;display:flex;gap:8px;align-items:center;font-size:13px;max-width:94vw}#modbar button{padding:5px 8px}#mchat{max-height:40vh;overflow:auto;text-align:left;word-break:break-word}#modal form{display:flex;gap:6px}#modal .box{flex:none;align-self:flex-start;max-height:none;overflow:visible;position:relative;margin:96px auto 84px;width:min(356px,94vw);border-style:solid;border-width:120px 31px 93px 31px;border-image:url(img/set_frame2.webp) 241 62 186 62 stretch;border-radius:0;padding:0 8px 6px;box-shadow:none;color:#f3d98f;background:radial-gradient(circle at 20% 15%,#d9a54a40 0 2px,transparent 3px) 0 0/90px 70px,radial-gradient(circle at 70% 60%,#d9a54a40 0 1.5px,transparent 3px) 0 0/70px 90px,linear-gradient(#142346,#0a1330);background-clip:padding-box}#modal .box>h1{position:absolute;left:33px;top:-80px;width:225px;height:44px;margin:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;font:700 27px Georgia,serif;color:#f6dc8d;text-shadow:0 2px 3px #000}#modal .box p{color:#f3e3b8}#modal input.acc{background:#0e1a33;color:#f3e3b8;border:2px solid #b8862a;border-radius:8px;font-family:Georgia,serif}#modal input.acc::placeholder{color:#a8946a}#modal .box button{border:12px solid transparent;border-image:url(img/fr_gold.webp) 30/12px stretch;border-radius:12px;background:linear-gradient(#f7d77c,#d6a033);color:#2f1c0a;font:700 16px Georgia,serif;min-height:50px;padding:2px 10px;box-shadow:none}#modal .box button.alt{border-width:10px;border-image:url(img/fr_btn.webp) 26/10px stretch;background:linear-gradient(#1b3f78,#0e2250);color:#f4dca0;text-shadow:0 1px 2px #000}#modal .box button.xclose{position:absolute;left:15%;width:70%;height:66px;bottom:-62px;opacity:0;background:#fff;border:0;border-radius:14px;padding:0}#modal .box button.xclose:active{opacity:.18}@media (orientation:landscape) and (max-height:600px){#modal .box{zoom:.62;margin:80px auto 70px}}#modal .prow{flex-wrap:nowrap;gap:4px;margin:4px 0;color:#f3e3b8}#modal .prow span{min-width:0!important;padding-left:0!important;overflow:hidden;text-overflow:ellipsis;font-size:15px}#modal .prow button{white-space:nowrap}#modal .prow button{font-size:13px!important;min-height:44px!important;padding:0 6px!important}#modal .box>b{display:block;color:#f6dc8d;font-family:Georgia,serif;margin:8px 0 2px}#modal select.acc{width:100%;background:#0e1a33;color:#f3e3b8;border:2px solid #b8862a;border-radius:8px;padding:10px;font-size:16px;box-sizing:border-box}#modal form input{flex:1;min-width:0}#maint{position:fixed;inset:0;z-index:20;background:#0d2230;color:#f4ead2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}</style></head><body><div id="app"><main>
 <h1>Mar dei Relitti</h1>
 <div id="setup"><div id="topbar"><button id="cls">🏆 Classifiche</button><button id="amici">👥 Amici</button><button id="online">🌍 Online</button><button id="account" aria-label="Account">👤</button><button id="cog" aria-label="Impostazioni">⚙️</button><button id="install" hidden>📲 Installa</button></div><div id="stage"><img alt="Mar dei Relitti. Raccogli il tesoro della tua missione segreta, poi un pirata ti svela dove seppellirlo."><div id="lay"><div class="fix" style="left:405px;top:247px;width:476px;height:22px">Solo allora un pirata ti svelerà l'isola dove seppellirlo.</div><label class="pick" style="left:438px;top:282px;width:193px">Pirati<select id="n"><option value="2" selected>2</option></select></label><label class="pick" style="left:653px;top:282px;width:192px">di cui persone<select id="hu"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select></label><label class="pick" style="left:438px;top:338px;width:193px">Mappa<select id="size"><option value="20" selected>20×20</option><option value="40">40×40</option><option value="60">60×60</option><option value="80">80×80</option><option value="100">100×100</option></select></label><label class="pick" style="left:653px;top:338px;width:192px">Movimento<select id="nd"><option value="1">1 dado</option><option value="2">2 dadi</option></select></label><p id="wallet"></p><div class="fix left" style="left:436px;top:512px;width:440px;height:38px">Si esce da prigione e naufragio con numero dispari,<br>carta Libertà o se arriva un'altra nave.</div></div><button id="go" aria-label="Salpa" style="left:385px;top:565px;width:265px;height:135px"></button><button id="shop" aria-label="Cantiere navale" style="left:662px;top:565px;width:258px;height:135px"></button></div></div>
 <div id="game" hidden>
@@ -454,7 +455,7 @@ const UPG=[
  {id:'cannoni',title:'Cannoni',names:['Colubrina','Cannone di bronzo','Cannone di ferro','Lungo da caccia','Bocca del Drago'],cost:[[400,0],[800,3],[1400,6],[2000,10],[3000,18]],bonus:[1,1,2,2,3],info:l=>'+'+[1,1,2,2,3][l]+' in battaglia, mira più larga nella sfida del cannone'},
  {id:'vele',title:'Vele',names:['Vela di tela','Vela rinforzata','Vela di seta','Vela del Maestrale','Vela degli Alisei'],cost:[[300,0],[600,2],[1100,5],[1700,9],[2500,14]],bonus:[1,2,3,4,5],info:l=>'+'+(l+1)+' caselle a ogni tiro'},
  {id:'stiva',title:'Stiva segreta',names:['Stiva segreta'],cost:[[800,5]],bonus:[1],info:()=>'Parti con una carta Fortuna in più'}];
-let WIN={base:40,per:10,d:1},GAMES_OFF={},MATCH_OFF=null;
+let WIN={base:40,per:10,d:1,ro:60,rd:1,fo:20,fd:0,max:10},GAMES_OFF={},MATCH_OFF=null;
 let wallet={o:0,d:0,ships:['base'],ship:'base',upg:{},wins:0,cups:0};
 try{Object.assign(wallet,JSON.parse(localStorage.getItem('mdr-wallet'))||{})}catch(e){}
 /* acquisti fatti con il vecchio negozio: stesso bonus nei nuovi livelli */
@@ -465,7 +466,7 @@ function showWallet(){$('wallet').innerHTML=mini('oro')+' <b>'+wallet.o+'</b> or
 const bonus=(p,k)=>p.upg&&p.upg[k]||0;
 const price=(o,d)=>mini('oro')+o+(d?' 💎'+d:'');
 function premio(p){
- if(NET)return'';
+ if(NET)return netPrize(p);
  if(p.ai||p.i!=0||humans!=1)return humans>1?'<p><small>Ori e diamanti si vincono giocando da soli contro il computer.</small></p>':'';
  const o=WIN.base+WIN.per*(P.length-2),d=WIN.d;wallet.o+=o;wallet.d+=d;wallet.wins++;save();return'<p style="font-size:22px">+'+o+' '+mini('oro')+' ori · +'+d+' 💎 diamanti</p>'}
 function shop(){
@@ -963,7 +964,7 @@ function handle(n,m){if(NET!=n)return;const who=n.roster[m.from];
  if(m.t=='d'||m.t=='a')take(n,m);else if(m.t=='h')n.check(m.k,m.h);
  else if(m.t=='gone')markGone(n,m.who);
  else if(m.t=='chat'){if(!who||n.muted[m.from]||n.gone[m.from])return;const text=String(m.text).slice(0,200);if(rude(text))return;n.chat.push([m.from,text]);if(n.chat.length>60)n.chat.shift();if(drawerKind=='chat')drawer('chat');else{n.unread++;badge();toast('💬 '+who.name+': '+text.slice(0,60),()=>drawer('chat'))}}
- else if(m.t=='freq'){if(who&&!n.muted[m.from])request(who.id,who.name,()=>{if(NET==n){n.send({t:'fok',to:m.from});maybeCall(m.from)}})}
+ else if(m.t=='freq'){if(who&&!n.muted[m.from]&&!isBlocked(who.id))request(who.id,who.name,()=>{if(NET==n){n.send({t:'fok',to:m.from});maybeCall(m.from)}})}
  else if(m.t=='fok'){if(who&&n.asked[m.from]){addFriend(who.id,who.name);toast('🤝 Tu e '+who.name+' ora siete amici');if(drawerKind=='players')drawer('players');maybeCall(m.from)}}
  else if(m.t=='voice'){n.voice[m.from]=!!m.on;if(m.on)maybeCall(m.from);else hang(m.from);if(drawerKind=='players')drawer('players')}}
 
@@ -1080,7 +1081,7 @@ function tools(){if(!$('bchat')){const row=$('quit').parentNode;[['bchat','💬 
 function pending(){const n=requests.length;$('amici').textContent='👥 Amici'+(n?' ('+n+')':'');const b=$('bpl');if(b)b.textContent='👥 Giocatori'+(n?' ('+n+')':'');const f=$('friendsbtn');if(f)f.textContent='👥 Amici'+(n?' ('+n+')':'');if($('flist'))asks($('asks'))}
 function answer(r,yes){requests.splice(requests.indexOf(r),1);if(yes)addFriend(r.id,r.name);if($('toast'))$('toast').style.display='none';const f=yes?r.reply:r.reject;f&&f();pending()}
 function asks(box,after){box.textContent='';requests.forEach(r=>{const row=el('div','prow');row.append(el('span','',r.name+' vuole essere tuo amico'),button('Accetta',()=>{answer(r,true);after&&after()}),button('No',()=>{answer(r,false);after&&after()},1));box.appendChild(row)})}
-function request(id,name,reply,reject){if(isFriend(id)){reply();return}if(requests.some(r=>r.id==id))return;const who=clean(name)||id;requests.push({id,name:who,reply,reject});pending();toast('🤝 '+who+' vuole aggiungerti agli amici · tocca',()=>{NET?drawer('requests'):friendsMenu()},true)}
+function request(id,name,reply,reject){if(isBlocked(id)){reject&&reject();return}if(isFriend(id)){reply();return}if(requests.some(r=>r.id==id))return;const who=clean(name)||id;requests.push({id,name:who,reply,reject});pending();toast('🤝 '+who+' vuole aggiungerti agli amici · tocca',()=>{NET?drawer('requests'):friendsMenu()},true)}
 function drawer(kind){const old=$('side'),draft=old&&$('msg')?$('msg').value:'';if(old)old.remove();drawerKind=kind||null;if(!kind)return;
  const s=el('div');s.id='side';const head=el('div','row');head.append(el('b','',kind=='chat'?'💬 Chat':kind=='players'?'👥 Giocatori':'🤝 Richieste di amicizia'),button('✕',()=>drawer(),1));s.appendChild(head);document.body.appendChild(s);
  const ab=el('div');s.appendChild(ab);asks(ab,()=>drawer(kind=='requests'&&!requests.length?null:kind));
@@ -1091,9 +1092,10 @@ function drawer(kind){const old=$('side'),draft=old&&$('msg')?$('msg').value:'';
   f.onsubmit=e=>{e.preventDefault();const text=i.value.trim();if(!text||banLeft())return;if(rude(text)){const why=strike();i.value='';drawer('chat');return toast(why)}n.send({t:'chat',text});n.chat.push([n.me,text]);i.value='';drawer('chat');$('msg').focus()};
   s.append(box,f);box.scrollTop=1e6;if(draft)i.focus();return}
  n.roster.forEach((r,j)=>{const row=el('div','prow'),name=el('span','',(n.voice[j]&&j!=n.me?'🎤 ':'')+r.name+(j==n.me?' (tu)':'')+' · ID '+r.id);name.style.borderLeft='6px solid '+COL[j];row.appendChild(name);
-  if(n.gone[j]){name.textContent=NAMES[j];s.appendChild(row);return}
+  const safe=()=>{if(j!=n.me&&!/^BOT/.test(r.id))row.append(button('🚩 Segnala',()=>report(r.id,r.name),1),isBlocked(r.id)?button('Sblocca',()=>unblock(r.id),1):button('⛔ Blocca',()=>askBlock(r.id,r.name),1))};
+  if(n.gone[j]){name.textContent=NAMES[j];safe();s.appendChild(row);return}
   if(j!=n.me){if(isFriend(r.id))row.appendChild(el('small','','✔ amico'));else row.appendChild(button(n.asked[j]?'Richiesta inviata':'➕ Amico',()=>{n.asked[j]=true;n.send({t:'freq',to:j});drawer('players')},1));
-   row.appendChild(button(n.muted[j]?'🔈 Riattiva':'🔇 Silenzia',()=>{n.muted[j]=!n.muted[j];if(players[j])players[j].muted=n.muted[j];drawer('players')},1))}
+   row.appendChild(button(n.muted[j]?'🔈 Riattiva':'🔇 Silenzia',()=>{n.muted[j]=!n.muted[j];if(players[j])players[j].muted=n.muted[j];drawer('players')},1));safe()}
   if(j!=n.me&&isFriend(r.id)&&MIC){const v=el('small','dim vstate',voiceState(n,j));row.appendChild(v)}
   s.appendChild(row)});
  s.appendChild(button(MIC?'🎤 Voce accesa · tocca per spegnere':'🎤 Accendi la voce (solo amici)',toggleMic,!!MIC));
@@ -1132,6 +1134,7 @@ let polling=false;
 async function poll(){if(polling||!ME.saved||document.hidden)return;polling=true;
  try{if(await publish()){const a=await fbToken(),j=await box_(a.uid);
   for(const[from,m]of Object.entries(j||{})){const id=cleanId(m.id),name=clean(m.name)||id;
+   if(isBlocked(id)){await drop(from);continue}
    if(m.t=='ok'){if(sent[from]){delete sent[from];keep('mdr-sent',sent);addFriend(id,name);toast('🤝 '+name+' ha accettato la tua richiesta')}await drop(from)}
    else if(m.t=='inv'){await drop(from);if(isFriend(id)&&now()-m.at<300000)invited(name,String(m.code).replace(/[^A-Z0-9]/g,'').slice(0,5))}
    else if(isFriend(id)){await post(from,'ok');await drop(from)}
@@ -1196,7 +1199,7 @@ function hostRoom(friend,rnd){leave();const code=rand(5),link=location.origin+lo
  p.on('open',async()=>{sizes();if(rnd){u.c.classList.add('rnd');rnd.onCode&&rnd.onCode(code);const t0=Date.now();let full=0;const iv=setInterval(()=>{if(started||PEER!=p)return clearInterval(iv);const k=guests.length+1;if(k>=rnd.min){full=full||Date.now();if(Date.now()-full>3500||k>=max)go()}else{full=0;if(Date.now()-t0>25000){clearInterval(iv);leave();randomMatch(rnd.size)}}},700);return}watch('inv',inviteList);if(friend){await invite(friend,code,u.st);friend=null}});
  p.on('error',e=>{if(PEER==p&&!NET)u.st('Errore di collegamento ('+e.type+'). Riprova.')});
  p.on('connection',conn=>{let g=null;
-  conn.on('data',m=>{if(m.t=='hello'&&!g){if(started||guests.length+1>=max){conn.send({t:'full'});setTimeout(()=>conn.close(),500);return}
+  conn.on('data',m=>{if(m.t=='hello'&&!g){if(started||guests.length+1>=max||isBlocked(cleanId(m.id))){conn.send({t:'full'});setTimeout(()=>conn.close(),500);return}
      g={conn,info:{id:cleanId(m.id),name:clean(m.name)||'Pirata',peer:conn.peer,cups:Math.max(0,Math.min(1e6,+m.cups||0)),ship:shipId(m.ship),upg:cleanUpg(m.upg)}};guests.push(g);draw();if(guests.length+1>=max)go()}
    else if(g&&g.net&&NET==g.net)fromPeer(g.net,conn,m)});
   conn.on('close',()=>{if(!g)return;if(!started){guests.splice(guests.indexOf(g),1);draw()}else if(NET==g.net&&NET)drop_(g.net,g.index)})})}
@@ -1208,7 +1211,7 @@ function joinRoom(pre,auto,rnd){leave();if(typeof FLAGS!='undefined'&&FLAGS.bloc
   p.on('open',()=>{const conn=p.connect(PRE+code,{reliable:true});
    conn.on('open',()=>conn.send({t:'hello',id:ME.id,name:myName(),cups:Math.max(0,wallet.cups|0),ship:shipId(wallet.ship),upg:perks()}));
    conn.on('data',m=>{heard=true;if(PEER!=p)return;
-    if(m.t=='full'){if(rnd){leave();return void setTimeout(()=>randomMatch(rnd.size),1200)}u.st('La stanza è già piena o la partita è iniziata.')}
+    if(m.t=='full'){if(rnd){REFUSED.add(code);leave();return void setTimeout(()=>randomMatch(rnd.size),1200)}u.st('La stanza è già piena o la partita è iniziata.')}
     else if(m.t=='lobby'){const w=$('who');if(!w)return;w.textContent='';m.names.forEach((x,i)=>{const d=el('div','',(i+1)+'. '+clean(x));d.style.color=COL[i];w.appendChild(d)});u.st('⏳ Sei dentro: '+m.names.length+' di '+m.max+'. Aspetta che si parta.')}
     else if(m.t=='start'){m.bots=(m.bots||[]).map(Number);m.roster=m.roster.map(r=>({id:cleanId(r.id),name:clean(r.name)||'Pirata',peer:String(r.peer),cups:Math.max(0,Math.min(1e6,+r.cups||0)),ship:shipId(r.ship),upg:cleanUpg(r.upg)}));n=NET=channel(m.me,[conn]);n.seen[0]=Date.now();hide();begin(m)}
     else if(n)fromPeer(n,conn,m)});
@@ -1262,7 +1265,7 @@ async function classifiche(tab){
 $('cls').onclick=()=>classifiche();
 
 /* partita casuale: coda su Firebase; chi aspetta da più tempo crea la stanza, gli altri entrano con il codice */
-let RQ=null;
+let RQ=null;const REFUSED=new Set();
 function endQ(){if(!RQ)return;const q=RQ;RQ=null;q.stop=true;clearTimeout(q.tm);fbToken().then(a=>db('queue/'+a.uid,'DELETE',undefined,a.token)).catch(()=>{})}
 function randomMatch(size0){
  leave();endQ();
@@ -1286,7 +1289,7 @@ function randomMatch(size0){
    const mine_=await fbJson(FB.db+'/queue/'+a.uid+'.json?auth='+a.token,{method:'PUT',body:JSON.stringify(rec)});if(mine_&&mine_.t>0)skew=mine_.t-Date.now();
    const all=await fbJson(FB.db+'/queue.json?auth='+a.token)||{};if(RQ!=q||q.stop)return;
    const nowS=Date.now()+skew,myR=rankIdx(wallet.cups|0),gap=RAND.gap+Math.floor(el_/10);
-   const fresh=Object.entries(all).map(([uid,x])=>({uid,...x})).filter(x=>x.id&&nowS-(+x.t||0)<9000&&(x.uid==a.uid||Math.abs(rankIdx(+x.cups||0)-myR)<=gap));
+   const fresh=Object.entries(all).map(([uid,x])=>({uid,...x})).filter(x=>x.id&&!isBlocked(cleanId(x.id))&&!REFUSED.has(x.room)&&nowS-(+x.t||0)<9000&&(x.uid==a.uid||Math.abs(rankIdx(+x.cups||0)-myR)<=gap));
    const grp=fresh.filter(x=>+x.size==size).sort((x,y)=>(+x.since-+y.since)||(x.uid<y.uid?-1:1)),host=grp.find(x=>x.room&&x.uid!=a.uid);
    if(host&&!q.hosting){const code=String(host.room).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);endQ();return void joinRoom(code,true,{size})}
    const min=RAND.min[size]||2;
@@ -1424,7 +1427,7 @@ function applyConfig(c){CFG=c&&typeof c=='object'?c:{};applyRank(CFG);
  SHIPS.forEach(h=>{const w=CFG.ships&&CFG.ships[h.id]||{},v=h.id!='base'?w:{};if(h.n0===undefined){h.n0=h.name;h.on0=h.id!='sangue'}h.o=num(v.o,DEF.ships[h.id][0]);h.d=num(v.d,DEF.ships[h.id][1]);h.name=String(w.n||h.n0).slice(0,24);h.on=h.id=='base'||(w.on===undefined?h.on0:!!w.on)});
  UPG.forEach(u=>u.cost=DEF.upg[u.id].map((x,i)=>{const v=((CFG.upg||{})[u.id]||{})['l'+i]||{};return[num(v.o,x[0]),num(v.d,x[1])]}));
  {const d=CFG.dice||{},f=(v,a,b,x)=>{v=+v;return isFinite(v)&&v>=a&&v<=b?v:x};DICE={anim:f(d.anim,1,15,6.4),show:f(d.show,.5,10,1.9),bot:f(d.bot,1,20,3)}}NAME_COST=num(CFG.nameCost,20);TIMES=cleanTimes({roll:CFG.rollSec,...(CFG.times||{})});
- const w=CFG.win||{};WIN={base:num(w.base,40),per:num(w.per,10),d:num(w.d,1)};
+ const w=CFG.win||{};WIN={base:num(w.base,40),per:num(w.per,10),d:num(w.d,1),ro:num(w.ro,60),rd:num(w.rd,1),fo:num(w.fo,20),fd:num(w.fd,0),max:num(w.max,10,0,1000)};
  Object.keys(DEF.range).forEach(k=>{const v=(CFG.range||{})['s'+k]||{},d=DEF.range[k],a=num(v.min,d[0],2,8),b=num(v.max,d[1],2,8);RANGE[k]=a<=b?[a,b]:[...d]});
  GAMES_OFF=CFG.off||{};EXTRA=String(CFG.words||'').split(/[,\n]+/).map(x=>squash(x).replace(/[^a-z]/g,'')).filter(x=>x.length>2);
  const sel=$('size'),was=sel.value,off=CFG.mapsOff||{};let list=SIZES.filter(([v])=>!off['s'+v]);if(!list.length)list=SIZES;
@@ -1673,6 +1676,83 @@ async function watchGame(id){
  await beat();poll_();setInterval(poll_,2500);setInterval(beat,5000);
  toast('Sto entrando nella partita…')}
 {const id=new URLSearchParams(location.search).get('modera');if(id)setTimeout(()=>watchGame(id.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12)),700)}
+
+/* ---- termini per tutti, blocca e segnala, premi online, prima partita guidata ---- */
+const link_=(t,h)=>{const a=el('a','',t);a.href=h;a.target='_blank';a.rel='noopener';a.style.color='#ffd34d';return a};
+const MAIL='mardeirelitti@gmail.com';
+
+/* termini: chi ha un account li ha già accettati creandolo; gli ospiti li accettano una volta prima di andare online */
+function terms(fn){if(ACC||load('mdr-terms',0))return fn();
+ modal('Prima di salpare',box=>{const p=el('p');p.append('Online giochi e scrivi ad altre persone. Niente insulti, molestie o trucchi: chi non rispetta le regole viene bloccato.');
+  const q=el('p');q.append('Toccando «Accetto» accetti i ',link_('Termini e condizioni','termini.html'),' e dichiari di aver letto l\'',link_('Informativa privacy','privacy.html'),'. Se hai meno di 14 anni serve il consenso di un genitore.');
+  box.append(p,q,button('Accetto',()=>{keep('mdr-terms',Date.now());closeModal();fn()}),button('Non ora',closeModal,1))})}
+{const o=onlineMenu,f=friendsMenu,h=hostRoom,j=joinRoom,r=randomMatch;
+ onlineMenu=(...a)=>terms(()=>o(...a));friendsMenu=(...a)=>terms(()=>f(...a));hostRoom=(...a)=>terms(()=>h(...a));joinRoom=(...a)=>terms(()=>j(...a));randomMatch=(...a)=>terms(()=>r(...a));
+ $('online').onclick=()=>onlineMenu();$('amici').onclick=()=>friendsMenu()}
+
+/* bloccati: stanno nel portafoglio, quindi seguono l'account */
+const blocks=()=>(Array.isArray(wallet.blk)?wallet.blk:[]).filter(b=>b&&cleanId(b.id).length==6);
+function isBlocked(id){return !!id&&blocks().some(b=>b.id==id)}
+function syncMutes(){const n=NET;if(n)n.roster.forEach((r,j)=>{if(j!=n.me&&isBlocked(r.id)){n.muted[j]=true;if(players[j])players[j].muted=true;hang(j)}})}
+function block(id,name){if(!id||id==ME.id)return;wallet.blk=blocks().filter(b=>b.id!=id).concat({id,name:clean(name)||id}).slice(-30);save();
+ if(isFriend(id)){FRIENDS=FRIENDS.filter(f=>f.id!=id);keep('mdr-friends',FRIENDS)}
+ for(let i=requests.length;i--;)if(requests[i].id==id)requests.splice(i,1);pending();syncMutes();if(drawerKind)drawer(drawerKind);
+ toast('⛔ '+(clean(name)||id)+' è bloccato: non può più scriverti, invitarti o capitarti nelle partite casuali')}
+function unblock(id){wallet.blk=blocks().filter(b=>b.id!=id);save();const n=NET;if(n)n.roster.forEach((r,j)=>{if(r.id==id)n.muted[j]=false});if(drawerKind)drawer(drawerKind)}
+const askBlock=(id,name)=>{if(confirm('Bloccare '+name+'? Non potrà più scriverti, invitarti o capitarti nelle partite casuali. Puoi sbloccarlo da Impostazioni → Sicurezza.'))block(id,name)};
+
+/* ultime persone incontrate online: si possono segnalare anche a partita finita */
+const met=()=>load('mdr-met',[]).filter(m=>m&&cleanId(m.id).length==6);
+function meet(n){const l=n.roster.filter((r,j)=>j!=n.me&&!/^BOT/.test(r.id)).map(r=>({id:r.id,name:r.name}));keep('mdr-met',l.concat(met().filter(m=>!l.some(x=>x.id==m.id))).slice(0,12))}
+
+const REASONS=['Insulti o offese','Molestie o minacce','Contenuti sessuali o rivolti a minori','Nome offensivo','Trucchi','Altro'];
+function report(id,name){const n=NET,j=n?n.roster.findIndex(r=>r.id==id):-1,said=j<0?[]:n.chat.filter(([f])=>f==j).slice(-10).map(([,t])=>t);
+ modal('Segnala',box=>{const s=el('select','acc');s.append(new Option('Scegli il motivo',''),...REASONS.map(r=>new Option(r,r)));const t=field('Cosa è successo? (facoltativo)','text',200),m=el('p','st3',said.length?'Alleghiamo i suoi ultimi '+said.length+' messaggi in chat.':'');
+  const b=button('Invia segnalazione',async()=>{if(!s.value){m.textContent='Scegli il motivo.';return}b.disabled=true;m.textContent='Invio…';
+   try{const a=await fbToken(),who=(await findById(id).catch(()=>[])).sort((x,y)=>y.seen-x.seen)[0];
+    await db('reports/'+a.uid+'_'+Date.now().toString(36),'PUT',{by:a.uid,byname:myName(),id,name:clean(name)||id,uid:who?who.uid:'',why:s.value,text:t.value.trim().slice(0,200),chat:said.join('\n').slice(0,2200),at:stamp},a.token);
+    box.querySelectorAll('select,input,p,button:not(.xclose)').forEach(e=>e.remove());box.append(el('p','','Grazie: la segnalazione è arrivata ai moderatori.'));
+    if(!isBlocked(id))box.append(button('Blocca anche '+name,()=>{closeModal();block(id,name)}));box.append(button('Fatto',closeModal,1))}
+   catch(e){b.disabled=false;m.textContent='';m.append('Non riesco a inviarla adesso. Riprova, oppure scrivi a ',link_(MAIL,'mailto:'+MAIL+'?subject='+encodeURIComponent('Segnalazione giocatore '+name+' ('+id+')')),'.')}});
+  box.append(el('p','',name+' · ID '+id),s,t,m,b,button('Annulla',closeModal,1))})}
+const safeRow=(id,name)=>{const row=el('div','prow');row.append(el('span','',name),button('🚩 Segnala',()=>report(id,name),1),isBlocked(id)?button('Sblocca',()=>{unblock(id);safety()},1):button('⛔ Blocca',()=>{if(confirm('Bloccare '+name+'?')){block(id,name);safety()}},1));return row};
+function safety(){const b=blocks(),m=met().filter(x=>!isBlocked(x.id));modal('Sicurezza',box=>{
+ box.append(el('b','','Incontrati di recente'));if(m.length)m.slice(0,6).forEach(x=>box.append(safeRow(x.id,x.name)));else box.append(el('p','','Qui trovi i giocatori delle tue ultime partite online, per segnalarli o bloccarli.'));
+ box.append(el('b','','Bloccati'));if(b.length)b.forEach(x=>box.append(safeRow(x.id,x.name)));else box.append(el('p','','Nessuno.'));
+ const l=el('p');l.append(link_('Termini','termini.html'),' · ',link_('Privacy','privacy.html'),' · ',link_('Elimina account','elimina-account.html'),' · ',link_('Scrivici','mailto:'+MAIL));box.append(l)})}
+
+/* premi delle partite online: solo contro persone vere e con un massimo al giorno */
+function netPrize(p){const n=NET;if(!n||p.i!=n.me||!n.roster.some((r,j)=>j!=n.me&&!/^BOT/.test(r.id)))return'';
+ const rnd_=matchMode()=='random',o=rnd_?WIN.ro:WIN.fo,d=rnd_?WIN.rd:WIN.fd,day=new Date(now()).toISOString().slice(0,10);let c=load('mdr-prz',{});if(c.day!=day)c={day,n:0};
+ wallet.wins++;if(!o&&!d){save();return''}
+ if(c.n>=WIN.max){save();return'<p><small>Hai già ricevuto i premi di '+WIN.max+' vittorie online oggi: domani si ricomincia.</small></p>'}
+ c.n++;keep('mdr-prz',c);wallet.o+=o;wallet.d+=d;save();return'<p style="font-size:22px">+'+o+' '+mini('oro')+' ori'+(d?' · +'+d+' 💎 diamanti':'')+'</p>'}
+
+/* prima partita guidata: fumetti sopra il gioco vero; finché sono aperti il tempo del turno non scorre */
+const TUT=[['hand','La tua missione','Raccogli le carte scritte qui: è segreta. Sotto vedi quelle che hai già in mano.'],
+ ['mapf','Tesori e nebbia','I tesori sono nascosti in mare. Se entri nella nebbia ti fermi e trovi sempre qualcosa: un tesoro, il rum… o una Maledizione.'],
+ ['mapf','Isole numerate','Al molo con il numero ti aspetta una sfida: se la superi ricevi una carta.'],
+ ['mapf','Altri pirati','Se ti fermi accanto a una nave puoi attaccarla: chi vince ruba delle carte.'],
+ ['mapf','Come si vince','Finita la missione, un pirata ti svela un\'isola. Arrivaci prima degli altri e seppellisci il tesoro.'],
+ ['actions','Tocca a te','Tira il dado, poi tocca una casella chiara per muovere la nave.']];
+let tutOn=null;
+function tutEnd(){if(!tutOn)return;clearInterval(tutOn.iv);tutOn.box.remove();tutOn=null;scrollTo(0,0)}
+function tutShow(steps,done){tutEnd();const box=el('div');box.id='tut';const hole=el('div','hole'),bub=el('div','bub');box.append(hole,bub);document.body.append(box);let i=0;const g0=gen;
+ const place=()=>{const t=$(steps[i][0]);if(!t)return;const r=t.getBoundingClientRect(),pad=4,H=innerHeight,W=innerWidth;hole.style.cssText='left:'+(r.left-pad)+'px;top:'+(r.top-pad)+'px;width:'+(r.width+2*pad)+'px;height:'+(r.height+2*pad)+'px';
+  const b=bub.offsetHeight,w=bub.offsetWidth;let x=(W-w)/2,y;if(H-r.bottom>=b+14)y=r.bottom+12;else if(r.top>=b+14)y=r.top-b-12;else if(W-r.right>=w+14){x=r.right+12;y=(H-b)/2}else if(r.left>=w+14){x=r.left-w-12;y=(H-b)/2}else y=H-b-12;
+  bub.style.left=Math.max(6,Math.min(W-w-6,x))+'px';bub.style.top=Math.max(6,Math.min(H-b-6,y))+'px'};
+ const go=()=>{const[t,h,x]=steps[i];bub.textContent='';bub.append(el('b','',h),el('p','',x));const row=el('div','row'),last=i==steps.length-1;
+  if(!last)row.append(button('Salta',()=>{tutEnd();done&&done(false)},1));row.append(el('small','',steps.length>1?(i+1)+' di '+steps.length:''),button(last?'Ho capito':'Avanti',()=>{if(last){tutEnd();done&&done(true)}else{i++;go()}}));bub.append(row);
+  const e=$(t);if(e)e.scrollIntoView({block:t=='mapf'?'start':'center'});place()};
+ tutOn={box,iv:setInterval(()=>{if(g0!=gen||$('game').hidden)return tutEnd();if(limit.end)limit.end+=200;place()},200)};go()}
+function tutStart(){if(NET||humans!=1||load('mdr-tut',wallet.wins||wallet.cups?'fatta':'nuova')=='fatta')return;keep('mdr-tut','fatta');const g0=gen;
+ setTimeout(()=>{if(g0!=gen||over||$('game').hidden)return;tutShow(TUT,all=>{if(!all)return;const iv=setInterval(()=>{if(g0!=gen||over||moved&&cur==0)return clearInterval(iv);
+   if(cur==0&&reach&&!busy&&!moved&&$('cover').style.display!='flex'){clearInterval(iv);tutShow([['mapf','Muovi la nave','Le caselle chiare sono quelle che puoi raggiungere: toccane una.']])}},250)})},700)}
+{const gs=gameStarted;gameStarted=()=>{gs();if(NET){meet(NET);setTimeout(syncMutes)}else tutStart()}}
+function howto(){modal('Come si gioca',box=>{TUT.slice(0,5).forEach(([,h,x],i)=>{if(!i)x='Raccogli le carte indicate sotto la mappa: è segreta. Lì vedi anche quelle che hai già in mano.';const p=el('p');p.append(el('b','',h+'. '),x);box.append(p)});
+ box.append(el('p','','Con gli Alisei il dado vale da 15 a 40 caselle. Da prigione e naufragio esci con un numero dispari, con la carta Libertà o se arriva un\'altra nave.'),button('Rivedi la guida alla prossima partita',()=>{keep('mdr-tut','rivedi');closeModal();const s=$('settings');if(s)s.remove();toast('La guida partirà alla prossima partita contro il computer')}))})}
+
+{const st=settings;settings=()=>{if($('settings'))return;st();const box=$('settings').firstChild,r=el('div','setx');r.append(button('📖 Come si gioca',howto,1),button('🛡️ Sicurezza',safety,1));box.insertBefore(r,box.lastChild)};$('cog').onclick=()=>settings();if($('gear'))$('gear').onclick=()=>settings()}
 
 /* ---- installazione come app ---- */
 $('cog').onclick=settings;
