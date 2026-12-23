@@ -1879,7 +1879,7 @@ const adTest=()=>!PUBB.idA&&!PUBB.idR,adOpt=(id,test)=>id?{adId:id}:{adId:'ca-ap
 /* consenso (obbligatorio in Europa), poi avvio del servizio */
 async function adStart(){if(!APP||!plug('AdMob'))return false;if(AD.ready)return true;return AD.starting=AD.starting||(async()=>{const M=plug('AdMob');
  try{let c={};
-  try{c=await M.requestConsentInfo(adTest()?{debugGeography:1}:{});if(c.status=='REQUIRED'&&c.isConsentFormAvailable)c=await M.showConsentForm()}
+  try{c=await M.requestConsentInfo({});if(c.status=='REQUIRED'&&c.isConsentFormAvailable)c=await M.showConsentForm()}
   catch(e){if(!adTest())throw e;console.warn('consenso:',e.message)} /* in prova si va avanti comunque: gli annunci di prova non usano dati personali */
   AD.options=c.privacyOptionsRequirementStatus=='REQUIRED';
   if(!c.canRequestAds&&!adTest())throw Error('consenso mancante');
