@@ -1,0 +1,12 @@
+{
+ "appId": "com.mardeirelitti.gioco",
+ "appName": "Mar dei Relitti",
+ "webDir": "www",
+ "appendUserAgent": "MdrApp/1",
+ "backgroundColor": "#0d2230",
+ "plugins": {
+  "SystemBars": {
+   "style": "DARK"
+  }
+ }
+}
