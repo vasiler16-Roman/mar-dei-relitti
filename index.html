@@ -387,7 +387,7 @@ async function moveTo(x,y){
  else if(mine(p))log('Qui non c\'è nessun tesoro.');
  if(count(p,'maled')){if(inHome(p)){p.hand=p.hand.filter(c=>c!='maled');log('⚓ '+NAMES[cur]+' si libera dalla maledizione')}
   else if(count(p,'antidoto')){use(p,'maled');use(p,'antidoto');log('🧪 '+NAMES[cur]+' usa l\'Antidoto contro la maledizione')}}
- if(p.goal&&x==p.goal.x&&y==p.goal.y&&ready(p)){over=true;log('🏆 <b>'+NAMES[cur]+' seppellisce il tesoro e vince!</b>');music('festa');busy=true;ui();if(mine(p))await scene('gold','Tesoro sepolto!',3500,'oro');const won=premio(p)+(typeof coppe=='function'?coppe(p):'');await ask('<h1>🏆 Vince '+NAMES[cur]+'!</h1><img class="pic" src="img/win.webp" alt=""><p>Tesoro sepolto: '+p.goal.name+'</p>'+won,[['Chiudi',1]]);busy=false;return ui()}
+ if(p.goal&&x==p.goal.x&&y==p.goal.y&&ready(p)){over=true;log('🏆 <b>'+NAMES[cur]+' seppellisce il tesoro e vince!</b>');music('festa');busy=true;ui();if(mine(p))await scene('gold','Tesoro sepolto!',3500,'oro');const won=premio(p)+(typeof coppe=='function'?coppe(p):'');await ask('<h1>🏆 Vince '+NAMES[cur]+'!</h1><img class="pic" src="img/win.webp" alt=""><p>Tesoro sepolto: '+p.goal.name+'</p>'+won,[['Chiudi',1]]);typeof matchEnd=='function'&&await matchEnd();busy=false;return ui()}
  await pirate(p);
  if(isMarket(x,y)&&!p.ai)await trade(p);
  const port=ports.find(q=>q.x==x&&q.y==y);
@@ -857,7 +857,10 @@ function btn(t,fn,alt){const b=document.createElement('button');b.textContent=t;
 const T_DEF={roll:45,move:45,prison:45,wreck:45,battle:45,market:45,mini:60,alert:4};
 const cleanTimes=c=>Object.fromEntries(Object.entries(T_DEF).map(([k,d])=>{const v=Math.round(+(c&&c[k]))||d,a=k=='alert'?2:15,b=k=='alert'?15:300;return[k,Math.max(a,Math.min(b,v))]}));
 /* TIMES: dal pannello; MT: quelli della partita in corso (non cambiano a metà) */
-let DICE={anim:6.4,show:1.9,bot:3},MINI={swaps:10,speed:.24,keys:7},INV_MIN=10;let TIMES={...T_DEF},MT={...T_DEF},MATCH_TIMES=null,POSTER=null;let tick=0,limit={};
+let DICE={anim:6.4,show:1.9,bot:3},MINI={swaps:10,speed:.24,keys:7},INV_MIN=10,NETT={home:10,game:20,sync:60,friends:15},PUBB={on:0,min:15,max:6,skip:3,rew:0,ro:30,rd:0,rmax:5,idA:'',idR:''};
+/* dentro l'app Android il browser si presenta come MdrApp */
+const APP=/\bMdrApp\//.test(navigator.userAgent),APPPUSH=/\bMdrApp\/\S* push/.test(navigator.userAgent),plug=n=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins[n];
+let TIMES={...T_DEF},MT={...T_DEF},MATCH_TIMES=null,POSTER=null;let tick=0,limit={};
 function countdown(b,phase,sec,onOut){const k=round+'-'+cur+'-'+phase,g=gen,label=b.textContent;if(limit.k!=k)limit={k,end:Date.now()+sec*1000};
  const f=()=>{if(g!=gen||over||!b.isConnected)return clearInterval(tick);const s=Math.ceil((limit.end-Date.now())/1000);if(s>0)b.textContent=label+' · '+s+' s';else{clearInterval(tick);onOut()}};tick=setInterval(f,250);f()}
 function skipTurn(why){moved=true;reach=null;log('⏱️ '+NAMES[cur]+(why=='move'?' non ha scelto in tempo: la nave resta ferma':' non ha tirato in tempo: turno saltato'));next()}
@@ -1118,11 +1121,12 @@ async function fbLogin(){
  if(!j)j=await fbJson('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'}).then(x=>({token:x.idToken,refresh:x.refreshToken,uid:x.localId}));
  keep('mdr-fb',j.refresh);return fbAuth={...j,until:Date.now()+50*60000}}
 let skew=0;const now=()=>Date.now()+skew;
+/* presenza: basta ogni 40 s, chi non si fa sentire da 90 s risulta offline */
+let beatAt=0;const beatOnce=()=>ACC&&published==ME.name&&Date.now()-beatAt<40000?Promise.resolve(true):publish();
 async function publish(){const name=ME.name;if(!ME.saved||!name||!ACC)return false; /* gli ospiti giocano solo offline: niente scheda, ricerca e classifica */try{const a=await fbToken(),rec={id:ME.id,name,n:name.toLowerCase()},url=FB.db+'/players/'+a.uid+'.json?auth='+a.token,put=o=>fbJson(url,{method:'PUT',body:JSON.stringify(o)}),cups=Math.max(0,wallet.cups|0);
  try{const j=await put({...rec,cups,seen:{'.sv':'timestamp'}});if(j&&j.seen>0)skew=j.seen-Date.now()}
  catch(e){try{const j=await put({...rec,seen:{'.sv':'timestamp'}});if(j&&j.seen>0)skew=j.seen-Date.now()}catch(e2){if(published!=name)await put(rec)}} /* regole non ancora aggiornate: almeno il nome */
- published=name;return true}catch(e){console.warn('elenco giocatori:',e.message);return false}}
-setInterval(()=>{if(!document.hidden)publish()},25000);
+ published=name;beatAt=Date.now();return true}catch(e){console.warn('elenco giocatori:',e.message);return false}}
 async function query(by,opts){const a=await fbToken(),j=await fbJson(FB.db+'/players.json?'+new URLSearchParams({auth:a.token,orderBy:'"'+by+'"',...opts}));
  return Object.entries(j||{}).map(([uid,r])=>({uid,id:cleanId(r.id),name:clean(r.name),seen:+r.seen||0,cups:+r.cups||0})).filter(r=>r.id.length==6&&r.id!=ME.id&&r.name)}
 const findByName=q=>{const k=q.toLowerCase();return query('n',{startAt:JSON.stringify(k),endAt:JSON.stringify(k+''),limitToFirst:'20'})};
@@ -1135,9 +1139,9 @@ const post=(to,t,more)=>fbToken().then(a=>box_(to+'/'+a.uid,{method:'PUT',body:J
 const drop=from=>fbToken().then(a=>box_(a.uid+'/'+from,{method:'DELETE'}));
 async function sendRequest(r,say){if(!ME.saved)return say('Prima salva il tuo nome nelle Impostazioni.');
  try{if(!await publish())throw Error('nome non registrato');await post(r.uid,'req');sent[r.uid]=1;keep('mdr-sent',sent);say('Richiesta inviata a '+r.name+'. La vedrà quando apre il gioco.')}catch(e){say('Richiesta non inviata ('+e.message+').')}}
-let polling=false;
-async function poll(){if(polling||!ME.saved||document.hidden)return;polling=true;
- try{if(await publish()){const a=await fbToken(),j=await box_(a.uid);
+let polling=false,polled=0;
+async function poll(){if(polling||!ME.saved||document.hidden)return;polling=true;polled=Date.now();
+ try{if(await beatOnce()){const a=await fbToken(),j=await box_(a.uid);
   for(const[from,m]of Object.entries(j||{})){const id=cleanId(m.id),name=clean(m.name)||id;
    if(isBlocked(id)){await drop(from);continue}
    if(m.t=='ok'){if(sent[from]){delete sent[from];keep('mdr-sent',sent);addFriend(id,name);toast('🤝 '+name+' ha accettato la tua richiesta')}await drop(from)}
@@ -1145,19 +1149,21 @@ async function poll(){if(polling||!ME.saved||document.hidden)return;polling=true
    else if(isFriend(id)){await post(from,'ok');await drop(from)}
    else request(id,name,()=>post(from,'ok').then(()=>drop(from)),()=>drop(from))}}}
  catch(e){console.warn('richieste:',e.message)}polling=false}
-setInterval(poll,5000);
+setInterval(()=>{if(Date.now()-polled>=($('game').hidden?NETT.home:NETT.game)*1000)poll()},1000);
 
 /* ---- amici online e inviti ---- */
 let status={};
-async function refreshFriends(list=FRIENDS){for(const f of list){try{const l=(await findById(f.id)).sort((a,b)=>b.seen-a.seen)[0];status[f.id]=l?{uid:l.uid,on:now()-l.seen<60000,age:now()-l.seen,name:l.name}:{on:false}}catch(e){}}}
+async function refreshFriends(list=FRIENDS){for(const f of list){try{const l=(await findById(f.id)).sort((a,b)=>b.seen-a.seen)[0];status[f.id]=l?{uid:l.uid,on:now()-l.seen<90000,age:now()-l.seen,name:l.name}:{on:false}}catch(e){}}}
 function friendList(box,say,action){const list=[...FRIENDS].sort((a,b)=>!!(status[b.id]||{}).on-!!(status[a.id]||{}).on);box.textContent='';
  if(!list.length)box.appendChild(el('p','dim','Ancora nessun amico.'));
  list.forEach(f=>{const on=!!(status[f.id]||{}).on,row=el('div','prow'),name=el('span','',(on?'🟢 ':'⚪ ')+f.name);name.appendChild(el('small','dim',on?' online':' offline'));row.appendChild(name);action(row,f,on);box.appendChild(row)})}
 /* aggiorna l'elenco finché resta sullo schermo */
-function watch(id,draw){draw();let busy_=false;const tick=async()=>{if(!$(id))return clearInterval(iv);if(busy_)return;busy_=true;await refreshFriends();busy_=false;if($(id))draw()},iv=setInterval(tick,8000);tick()}
+function watch(id,draw){draw();let busy_=false;const tick=async()=>{if(!$(id))return clearInterval(iv);if(busy_)return;busy_=true;await refreshFriends();busy_=false;if($(id))draw()},iv=setInterval(tick,NETT.friends*1000);tick()}
 function invited(name,code,left){let b=$('invite');if(b)b.remove();if(code.length!=5)return;b=el('div');b.id='invite';b.appendChild(el('p','','🏴‍☠️ '+name+' ti invita a giocare'+(NET?' (lascerai questa partita)':'')));
  const row=el('div','row');row.append(button('Entra',()=>{b.remove();if(NET)NET.send({t:'bye'});leave();toMenu();INVCODE=code;joinRoom(code,true)}),button('No',()=>b.remove(),1));b.appendChild(row);document.body.appendChild(b);navigator.vibrate&&navigator.vibrate(200);setTimeout(()=>b.remove(),left||300000)}
 setTimeout(poll,800);document.addEventListener('visibilitychange',poll);
+/* gioco messo da parte: risulto subito offline, così gli inviti arrivano come notifica */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden||!ACC||!beatAt||!fbAuth||fbAuth.until<Date.now())return;beatAt=0;fetch(FB.db+'/players/'+fbAuth.uid+'/seen.json?auth='+fbAuth.token,{method:'PUT',body:String(Math.round(now()-90000)),keepalive:true}).catch(()=>{})});
 
 async function search(q,say){q=q.trim();const box=$('found');box.textContent='';if(q.length<2)return say('Scrivi almeno 2 lettere del nome, oppure l\'ID.');say('Cerco…');
  let list=[];try{list=await findByName(q);if(!list.length&&cleanId(q).length==6)list=await findById(cleanId(q))}catch(e){return say('Ricerca non disponibile ('+e.message+').')}
@@ -1184,7 +1190,7 @@ function friendsMenu(){leave();endQ();const u=panel('<div class="rib">👥 Amici
  u.c.querySelector('.myid').textContent=ME.id;nameBox($('namebox'),u.st);asks($('asks'));
  const draw=()=>$('flist')&&friendList($('flist'),u.st,(row,f,on)=>{if(on)row.appendChild(button('🎲 Invita',()=>{if(!ME.saved)return u.st('Prima salva il tuo nome.');hostRoom(f)}));row.appendChild(button('✕',()=>{if(!confirm('Rimuovere '+f.name+' dagli amici?'))return;FRIENDS=FRIENDS.filter(x=>x.id!=f.id);keep('mdr-friends',FRIENDS);draw()},1))});
  watch('flist',draw);poll()}
-function hostRoom(friend,rnd){leave();const code=rand(5),link=location.origin+location.pathname+'?stanza='+code,guests=[];let size=rnd?rnd.size:+$('size').value,max=rnd?RANGE[size][1]:RANGE[size][0],bots=false,started=false;
+function hostRoom(friend,rnd){leave();const code=rand(5),link=(APP?(newHome()||{url:'https://vasiler16-roman.github.io/mar-dei-relitti/'}).url:location.origin+location.pathname)+'?stanza='+code,guests=[];let size=rnd?rnd.size:+$('size').value,max=rnd?RANGE[size][1]:RANGE[size][0],bots=false,started=false;
  const u=panel('<h1>'+(rnd?'Partita casuale':'Stanza')+'</h1><p class="code">'+code+'</p><label>Mappa <select id="rsize">'+Object.keys(RANGE).filter(k=>[...$('size').options].some(o=>o.value==k)).map(k=>'<option value="'+k+'">'+k+'×'+k+'</option>').join('')+'</select></label> <label>Giocatori <select id="max"></select></label><label class="chk"><input type="checkbox" id="bots"> Riempi i posti vuoti con bot 🤖</label><div id="who"></div><p class="dim">Invita un amico</p><div id="inv"></div>',[['Invia il link',async()=>{try{if(navigator.share)await navigator.share({title:'Mar dei Relitti',url:link});else{await navigator.clipboard.writeText(link);u.st('Link copiato')}}catch(e){u.st(link)}}],['Inizia',()=>go()],['Annulla',cancel,1]]);
  const startBtn=()=>[...u.c.querySelector('.brow').children][1];
  const roster=()=>{const names=[];return[{id:ME.id,name:myName(),peer:PEER.id,cups:Math.max(0,wallet.cups|0),ship:shipId(wallet.ship),upg:perks()},...guests.map(g=>g.info)].map(r=>{let name=r.name,k=2;while(names.includes(name))name=r.name.slice(0,12)+' '+k++;names.push(name);return{...r,name}})};
@@ -1425,7 +1431,8 @@ function applyRank(c){const q=c&&c.cups||{},r=c&&c.rand||{},m=(a,b,k)=>Object.fr
 function applyConfig(c){CFG=c&&typeof c=='object'?c:{};applyRank(CFG);
  SHIPS.forEach(h=>{const w=CFG.ships&&CFG.ships[h.id]||{},v=h.id!='base'?w:{};if(h.n0===undefined){h.n0=h.name;h.on0=h.id!='sangue'}h.o=num(v.o,DEF.ships[h.id][0]);h.d=num(v.d,DEF.ships[h.id][1]);h.name=String(w.n||h.n0).slice(0,24);h.on=h.id=='base'||(w.on===undefined?h.on0:!!w.on)});
  UPG.forEach(u=>u.cost=DEF.upg[u.id].map((x,i)=>{const v=((CFG.upg||{})[u.id]||{})['l'+i]||{};return[num(v.o,x[0]),num(v.d,x[1])]}));
- {const d=CFG.dice||{},f=(v,a,b,x)=>{v=+v;return isFinite(v)&&v>=a&&v<=b?v:x};DICE={anim:f(d.anim,1,15,6.4),show:f(d.show,.5,10,1.9),bot:f(d.bot,1,20,3)};const g=CFG.mini||{};MINI={swaps:Math.round(f(g.swaps,3,25,10)),speed:f(g.speed,.1,1,.24),keys:Math.round(f(g.keys,3,60,7))}}NAME_COST=num(CFG.nameCost,20);INV_MIN=num(CFG.invMin,10,2,30);TIMES=cleanTimes({roll:CFG.rollSec,...(CFG.times||{})});
+ {const d=CFG.dice||{},f=(v,a,b,x)=>{v=+v;return isFinite(v)&&v>=a&&v<=b?v:x};DICE={anim:f(d.anim,1,15,6.4),show:f(d.show,.5,10,1.9),bot:f(d.bot,1,20,3)};const g=CFG.mini||{};MINI={swaps:Math.round(f(g.swaps,3,25,10)),speed:f(g.speed,.1,1,.24),keys:Math.round(f(g.keys,3,60,7))}}NAME_COST=num(CFG.nameCost,20);INV_MIN=num(CFG.invMin,10,2,30);{const n=CFG.net||{};NETT={home:num(n.home,10,5,60),game:num(n.game,20,5,120),sync:num(n.sync,60,20,600),friends:num(n.friends,15,8,60)}}TIMES=cleanTimes({roll:CFG.rollSec,...(CFG.times||{})});
+ {const p=CFG.pubb||{},id=v=>/^ca-app-pub-\d+\/\d+$/.test(v||'')?v:'';PUBB={on:num(p.on,0,0,1),min:num(p.min,15,5,120),max:num(p.max,6,0,50),skip:num(p.skip,3,0,50),rew:num(p.rew,0,0,1),ro:num(p.ro,30,0,1000),rd:num(p.rd,0,0,100),rmax:num(p.rmax,5,1,50),idA:id(p.idA),idR:id(p.idR)}}
  const w=CFG.win||{};WIN={base:num(w.base,40),per:num(w.per,10),d:num(w.d,1),ro:num(w.ro,60),rd:num(w.rd,1),fo:num(w.fo,20),fd:num(w.fd,0),max:num(w.max,10,0,1000)};
  Object.keys(DEF.range).forEach(k=>{const v=(CFG.range||{})['s'+k]||{},d=DEF.range[k],a=num(v.min,d[0],2,8),b=num(v.max,d[1],2,8);RANGE[k]=a<=b?[a,b]:[...d]});
  GAMES_OFF=CFG.off||{};EXTRA=String(CFG.words||'').split(/[,\n]+/).map(x=>squash(x).replace(/[^a-z]/g,'')).filter(x=>x.length>2);
@@ -1475,8 +1482,8 @@ async function pushAccount(){if(!ACC)return false;const rev=Date.now(),w=JSON.st
  try{await db('accounts/'+ACC.uid,'PATCH',{w,f,rev,seen:stamp});Object.assign(ACC,{synced:rev,fsent:f,dirty:JSON.stringify(wallet)!=w});keep('mdr-acc',ACC);return true}catch(e){console.warn('salvataggio:',e.message);return false}}
 
 /* ---- allineamento con il server ---- */
-let syncing=false;
-async function sync(){if(syncing||document.hidden)return;const known=ACC||ME.saved;if(!known)return;syncing=true;
+let syncing=false,synced_=0;
+async function sync(){if(syncing||document.hidden)return;const known=ACC||ME.saved;if(!known)return;syncing=true;const first=!synced_;synced_=Date.now();
  try{const a=await fbToken();
   const flags=await db('flags/'+a.uid)||{};FLAGS=flags;keep('mdr-flags',flags);
   STAFF=!!(await db('admins/'+a.uid).catch(()=>null)||await db('mods/'+a.uid).catch(()=>null));
@@ -1489,7 +1496,7 @@ async function sync(){if(syncing||document.hidden)return;const known=ACC||ME.sav
    if(!r)return logout('Il tuo account non esiste più.');
    const changed=r.rev!=ACC.synced;
    if(changed&&$('game').hidden){setWallet(parse(r.w,EMPTY()));FRIENDS=parse(r.f,[]);keep('mdr-friends',FRIENDS);Object.assign(ACC,{synced:r.rev,fsent:JSON.stringify(FRIENDS),dirty:false,nick:r.nick,nk:r.nk});keep('mdr-acc',ACC)}
-   if(!changed&&(ACC.dirty||JSON.stringify(FRIENDS)!=ACC.fsent))await pushAccount();else await db('accounts/'+ACC.uid+'/seen','PUT',stamp);
+   if(!changed&&(ACC.dirty||JSON.stringify(FRIENDS)!=ACC.fsent))await pushAccount();else if(first)await db('accounts/'+ACC.uid+'/seen','PUT',stamp);
    await takeGifts();
    if(flags.rename&&$('game').hidden&&!$('modal'))renameBox(true)}
  }catch(e){console.warn('sincronizzazione:',e.message)}finally{syncing=false}}
@@ -1603,7 +1610,7 @@ if(ACC)$('account').classList.add('in');
 applyConfig(load('mdr-cfg',{}));
 setTimeout(()=>{pullConfig();sync()},600);
 setInterval(()=>{if(!document.hidden)pullConfig()},60000);
-setInterval(sync,20000);
+setInterval(()=>{if(Date.now()-synced_>=NETT.sync*1000)sync()},2000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pullConfig();sync()}});
 
 /* ---- moderatore in partita: ogni partita ha un ID; chi modera entra, vede tutto, si muove libero e usa la chat ---- */
@@ -1617,11 +1624,12 @@ const liveOn=()=>GID&&!WATCH&&!$('game').hidden&&!over;
 function snapshot(){const chat=NET?NET.chat.slice(-30).map(([f,t])=>[f<0?'🛡️ Moderatore':NAMES[f],t]):MODCHAT.slice(-30);
  return JSON.stringify({N,land:[...land],harbor:[...harbor],harbors,isles,ports:ports.map(({x,y,cx,cy,name})=>({x,y,cx,cy,name})),goals,market,fog:[...fog],
   P:P.map((p,i)=>({i,x:p.x,y:p.y,hx:p.hx,hy:p.hy,name:NAMES[i],stuck:p.stuck,hand:p.hand,need:p.need,ai:p.ai,skin:p.skin})),cur,round,chat})}
-let lastInfo=0,liveId=null,ticking=false;
-async function liveTick(){if(ticking||document.hidden||WATCH)return;ticking=true;
+let lastInfo=0,liveId=null,ticking=false,ticked=0;
+/* senza moderatori si guarda ogni 10 s; appena ne entra uno, ogni 3 */
+async function liveTick(){if(ticking||document.hidden||WATCH||liveOn()&&!Object.keys(MODS).length&&Date.now()-ticked<9500)return;ticking=true;ticked=Date.now();
  try{const lead=!NET||NET.me==NET.host;
   if(!liveOn()){if(liveId){const id=liveId;liveId=null;await db('live/'+id+'/info','DELETE');await db('live/'+id+'/state','DELETE')}if($('modbar'))modBar();return}
-  if(lead&&Date.now()-lastInfo>12000){lastInfo=Date.now();liveId=GID;await db('live/'+GID+'/info','PUT',{t:stamp,kind:NET?'online':'bot',size:N,round,names:P.map((_,i)=>NAMES[i]).join(', ').slice(0,200)})}
+  if(lead&&Date.now()-lastInfo>25000){lastInfo=Date.now();liveId=GID;await db('live/'+GID+'/info','PUT',{t:stamp,kind:NET?'online':'bot',size:N,round,names:P.map((_,i)=>NAMES[i]).join(', ').slice(0,200)})}
   const id=GID,m=await db('live/'+id+'/mod')||{};if(id!=GID)return;const now_=Date.now();MODS={};
   Object.entries(m).forEach(([u,v])=>{if(!fresh[u]||fresh[u].t!=v.t)fresh[u]={t:v.t,at:now_};if(now_-fresh[u].at<15000)MODS[u]=v});
   const here=Object.keys(MODS).length;
@@ -1772,33 +1780,42 @@ if(!ACC){if(load('mdr-mode','')!='guest')welcome();
 
 /* ---- inviti anche agli amici offline: notifica sul telefono tramite il server su Cloudflare ---- */
 const PUSH_URL='https://notifiche.mardeirelitti.workers.dev';
-const pushCan=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+/* nell'app si usano le notifiche native di Android, nel browser quelle del browser */
+let APERM='default';
+const pushCan=()=>APP?APPPUSH&&!!plug('PushNotifications'):'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;
 const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const pushState=()=>!pushCan()?(isIOS&&!isApp()?'ios':'no'):Notification.permission=='denied'?'denied':load('mdr-push',0)&&Notification.permission=='granted'?'on':'off';
+const pushPerm=()=>APP?APERM:Notification.permission;
+const pushState=()=>!pushCan()?(isIOS&&!isApp()&&!APP?'ios':'no'):pushPerm()=='denied'?'denied':load('mdr-push',0)&&pushPerm()=='granted'?'on':'off';
+let appTok=null;
+const appToken=()=>appTok=appTok||new Promise((ok,no)=>{const N=plug('PushNotifications');N.addListener('registration',t=>ok(t.value));N.addListener('registrationError',e=>no(Error(e.error||'registrazione non riuscita')));N.register();setTimeout(()=>no(Error('nessuna risposta')),15000)}).catch(e=>{appTok=null;throw e});
+if(APP&&pushCan()){const N=plug('PushNotifications');N.checkPermissions().then(p=>APERM=p.receive).catch(()=>{});N.createChannel({id:'inviti',name:'Inviti degli amici',importance:4,vibration:true}).catch(()=>{});
+ N.addListener('pushNotificationActionPerformed',a=>{const d=a.notification&&a.notification.data||{};setTimeout(()=>openInvite(d.code,d.until,d.name),600)})}
 async function pushCall(path,body){const a=await fbToken(),r=await fetch(PUSH_URL+path,{method:'POST',headers:{authorization:'Bearer '+a.token,'content-type':'application/json'},body:JSON.stringify(body)}),j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.msg||'server non raggiungibile'),{status:r.status});return j}
 const pushKey=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 /* chi può mandarmi notifiche: i miei amici, tolti i bloccati. Si rimanda al server solo quando cambia qualcosa */
 let pushing=false;
 async function pushSync(){if(pushing||!ACC||pushState()!='on')return;pushing=true;
- try{const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();
+ try{if(APP){const fcm=await appToken(),friends=FRIENDS.filter(f=>!isBlocked(f.id)).map(f=>f.id).sort(),sig=JSON.stringify([ACC.uid,fcm,friends]);if(load('mdr-pushsig','')!=sig){await pushCall('/sub',{fcm,friends});keep('mdr-pushsig',sig)}return true}
+  const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();
   if(!s){const k=(await(await fetch(PUSH_URL+'/key')).json()).key;s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKey(k)})}
   const friends=FRIENDS.filter(f=>!isBlocked(f.id)).map(f=>f.id).sort(),sig=JSON.stringify([ACC.uid,s.endpoint,friends]);
   if(load('mdr-pushsig','')!=sig){await pushCall('/sub',{sub:s.toJSON(),friends});keep('mdr-pushsig',sig)}return true}
  catch(e){console.warn('notifiche:',e.message);return false}finally{pushing=false}}
-async function pushOn(){const p=await Notification.requestPermission();if(p!='granted')return false;keep('mdr-push',1);keep('mdr-pushsig','');const ok=await pushSync();if(!ok)localStorage.removeItem('mdr-push');return ok}
+async function pushOn(){const p=APP?APERM=(await plug('PushNotifications').requestPermissions()).receive:await Notification.requestPermission();if(p!='granted')return false;keep('mdr-push',1);keep('mdr-pushsig','');const ok=await pushSync();if(!ok)localStorage.removeItem('mdr-push');return ok}
 async function pushOff(){if(!load('mdr-push',0))return;['mdr-push','mdr-pushsig'].forEach(k=>localStorage.removeItem(k));
- try{const reg=await navigator.serviceWorker.ready,s=await reg.pushManager.getSubscription();if(s){await pushCall('/unsub',{endpoint:s.endpoint}).catch(()=>{});await s.unsubscribe()}}catch(e){console.warn('notifiche:',e.message)}}
+ try{if(APP){await pushCall('/unsub',{fcm:await appToken()}).catch(()=>{});appTok=null;return void await plug('PushNotifications').unregister()}
+  const reg=await navigator.serviceWorker.ready,s=await reg.pushManager.getSubscription();if(s){await pushCall('/unsub',{endpoint:s.endpoint}).catch(()=>{});await s.unsubscribe()}}catch(e){console.warn('notifiche:',e.message)}}
 setInterval(pushSync,15000);setTimeout(pushSync,4000);
 
 const iosGuide=box=>box.append(el('p','','Su iPhone e iPad le notifiche funzionano solo se il gioco è nella schermata Home (serve iOS 16.4 o successivo):'),el('p','','1. Tocca Condividi, il quadrato con la freccia in su.'),el('p','','2. Scegli «Aggiungi alla schermata Home».'),el('p','','3. Apri il gioco dalla nuova icona ed entra con il tuo account: lì potrai attivarle.'));
 function pushBox(first){keep('mdr-pushask',1);const s=pushState();modal('Inviti',box=>{const m=el('p','st3');
- const on=button('🔔 Attiva le notifiche',async()=>{on.disabled=true;m.textContent='Un attimo…';let ok=false;try{ok=await pushOn()}catch(e){}if(ok){closeModal();toast('🔔 Notifiche attive')}else{on.disabled=false;m.textContent=Notification.permission=='denied'?'Hai bloccato le notifiche: puoi riattivarle dalle impostazioni del browser per questo sito.':'Non riesco ad attivarle adesso. Riprova più tardi.'}});
+ const on=button('🔔 Attiva le notifiche',async()=>{on.disabled=true;m.textContent='Un attimo…';let ok=false;try{ok=await pushOn()}catch(e){}if(ok){closeModal();toast('🔔 Notifiche attive')}else{on.disabled=false;m.textContent=pushPerm()=='denied'?'Hai bloccato le notifiche: puoi riattivarle dalle impostazioni '+(APP?'del telefono, alla voce App.':'del browser per questo sito.'):'Non riesco ad attivarle adesso. Riprova più tardi.'}});
  if(s=='on')box.append(el('p','','🔔 Le notifiche sono attive su questo telefono: ti avvisiamo quando un amico ti invita, anche a gioco chiuso.'),button('Spegni le notifiche',async()=>{await pushOff();closeModal();toast('🔕 Notifiche spente')},1));
  else if(s=='off')box.append(el('p','','Vuoi una notifica quando un amico ti invita a giocare, anche se il gioco è chiuso?'),el('p','','La ricevi solo dai tuoi amici. Puoi spegnerla quando vuoi da Impostazioni.'),on,m);
  else if(s=='ios')iosGuide(box);
- else if(s=='denied')box.append(el('p','','Hai bloccato le notifiche per questo sito. Per riceverle, consentile dalle impostazioni del browser e poi torna qui.'));
- else box.append(el('p','','Questo browser non permette le notifiche. Gli inviti li vedi quando apri il gioco.'));
+ else if(s=='denied')box.append(el('p','',APP?'Hai bloccato le notifiche. Per riceverle, consentile dalle impostazioni del telefono, alla voce App, e poi torna qui.':'Hai bloccato le notifiche per questo sito. Per riceverle, consentile dalle impostazioni del browser e poi torna qui.'));
+ else box.append(el('p','',(APP?'In questa versione dell\'app le notifiche non sono ancora attive.':'Questo browser non permette le notifiche.')+' Gli inviti li vedi quando apri il gioco.'));
  if(first)box.append(button('Non ora',closeModal,1));else box.append(button('Chiudi',closeModal))})}
 /* la domanda arriva una volta sola, a chi ha un account, quando è fermo sulla home */
 setInterval(()=>{if(!ACC||load('mdr-pushask',0)||!$('game').hidden||$('modal')||$('settings')||$('invite')||$('cover').style.display=='flex')return;const s=pushState();if(s=='off'||s=='ios')pushBox(true)},3000);
@@ -1812,7 +1829,7 @@ setInterval(()=>document.querySelectorAll('.ivt').forEach(e=>{const l=invLeft(e.
 async function invite(f,code,say){
  try{await refreshFriends([f]);const st=status[f.id];if(!st||!st.uid)return say('Non trovo '+f.name+' nell\'elenco.');
   if(!await publish())throw Error('nome non registrato');const at=now();await post(st.uid,'inv',{code,at:{'.sv':'timestamp'}});
-  INV[f.id]={uid:st.uid,code,at,until:Date.now()+INV_MIN*60000,off:!(st.age<20000)};let extra='';
+  INV[f.id]={uid:st.uid,code,at,until:Date.now()+INV_MIN*60000,off:!(st.age<45000)};let extra='';
   if(INV[f.id].off){try{const r=await pushCall('/inv',{to:st.uid,code,min:INV_MIN});extra=r.sent?' Gli è arrivata una notifica.':' Non ha le notifiche attive: lo vedrà se apre il gioco entro '+INV_MIN+' minuti.'}catch(e){extra=e.status==429?' Per mandargli un\'altra notifica aspetta un minuto.':' La notifica non è partita: lo vedrà se apre il gioco entro '+INV_MIN+' minuti.'}}
   say('Invito inviato a '+f.name+'.'+extra);return true}
  catch(e){say('Invito non inviato ('+e.message+').')}}
@@ -1830,9 +1847,67 @@ function openInvite(code,until,name){code=String(code||'').replace(/[^A-Z0-9]/g,
  if(!$('game').hidden&&!over)return invited(clean(name)||'Un amico',code);INVCODE=code;closeModal();toMenu();joinRoom(code,true)}
 if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{const m=e.data||{};if(m.t=='inv')openInvite(m.code,m.until,m.name)});
 
+/* ---- trasloco: l'indirizzo nuovo si scrive nel pannello. Qui avviso (o passaggio diretto) solo sull'indirizzo vecchio ---- */
+const newHome=()=>{const h=CFG.home||{},m=String(h.url||'').match(/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}/);return m&&m[0]!=location.origin?{url:m[0]+'/',direct:!!h.direct}:null};
+let movedAsk=false;
+async function goHome_(url){await Promise.race([pushOff(),sleepRaw(3000)]).catch(()=>{});location.href=url+location.search}
+const sleepRaw=ms=>new Promise(r=>setTimeout(r,ms));
+function movedBox(h){movedAsk=true;const had=!ACC&&guestProgress();modal('Il gioco ha cambiato casa',box=>{
+ if(ACC)box.append(el('p','','Mar dei Relitti ha un nuovo indirizzo. Il tuo account è già lì: entra con la stessa email e la stessa password e ritrovi tutto.'),el('p','','Dovrai solo riattivare le notifiche e rimettere l\'icona nella schermata Home.'),button('Vai al nuovo indirizzo',()=>goHome_(h.url)));
+ else if(had)box.append(el('p','','Mar dei Relitti ha un nuovo indirizzo. Stai giocando come ospite: i tuoi progressi ('+had+') sono solo su questo telefono e non passano da soli.'),el('p','','Registrati qui, è gratis: poi al nuovo indirizzo entri con il tuo account e ritrovi tutto.'),button('Registrati e tieni tutto',()=>accountMenu('new')),button('Ho già un account',()=>accountMenu('in'),1),button('Vai senza progressi',()=>{if(confirm('Al nuovo indirizzo ripartirai da zero. Vuoi andare lo stesso?'))goHome_(h.url)},1));
+ else box.append(el('p','','Mar dei Relitti ha un nuovo indirizzo.'),button('Vai al nuovo indirizzo',()=>goHome_(h.url)));})}
+if(!APP)setInterval(()=>{const h=newHome();if(!h||!$('game').hidden||$('modal')||$('settings')||$('invite')||WATCH)return;
+ if(h.direct&&(ACC||!guestProgress())){if(!movedAsk){movedAsk=true;goHome_(h.url)}return}
+ if(movedAsk&&!h.direct||$('cover').style.display=='flex'&&!welcomeOn)return;movedBox(h)},1500);
+
+/* ---- app Android (Capacitor): tasto indietro, schermo acceso, pubblicità. Nel browser qui non parte nulla ---- */
+if(APP){
+ plug('App')&&plug('App').addListener('backButton',()=>{const s=$('settings'),q=$('quitbox'),cov=$('cover').style.display=='flex';
+  if($('modal'))return closeModal();if(s)return s.remove();if(q)return q.remove();
+  if(!$('game').hidden){if(!cov)$('quit').click();return}
+  if(cov&&!welcomeOn)return cancel();plug('App').minimizeApp()});
+ const h=hostRoom,b=begin,l=leave,awake=on=>{const k=plug('KeepAwake');k&&k[on?'keepAwake':'allowSleep']().catch(()=>{})};
+ hostRoom=(...a)=>{h(...a);awake(1)};begin=(...a)=>{b(...a);awake(1)};leave=()=>{l();awake(0)}}
+
+/* pubblicità: i minuti contano solo mentre si gioca; quella automatica esce a fine partita, il video col premio lo sceglie chi gioca */
+const adDay=()=>new Date().toDateString();
+const adSt=()=>{const s={sec:0,games:0,day:'',n:0,r:0,...load('mdr-pubb',{})};if(s.day!=adDay())Object.assign(s,{day:adDay(),n:0,r:0});return s};
+const adSave=o=>keep('mdr-pubb',{...adSt(),...o});
+const AD={ready:false,starting:null,inter:0,busy:false,options:false};
+const adOpt=id=>id?{adId:id}:{adId:'prova',isTesting:true,npa:true}; /* senza codice AdMob: annunci di prova di Google */
+/* consenso (obbligatorio in Europa), poi avvio del servizio */
+async function adStart(){if(!APP||!plug('AdMob'))return false;if(AD.ready)return true;return AD.starting=AD.starting||(async()=>{const M=plug('AdMob');
+ try{let c=await M.requestConsentInfo({}).catch(e=>{if(PUBB.idA||PUBB.idR)throw e;return{canRequestAds:true}});
+  if(c.status=='REQUIRED'&&c.isConsentFormAvailable)c=await M.showConsentForm();AD.options=c.privacyOptionsRequirementStatus=='REQUIRED';
+  if(!c.canRequestAds&&(PUBB.idA||PUBB.idR))return false;
+  await M.initialize({maxAdContentRating:'Teen'});
+  M.addListener('interstitialAdDismissed',()=>AD.done&&AD.done());M.addListener('interstitialAdFailedToShow',()=>AD.done&&AD.done());
+  M.addListener('onRewardedVideoAdReward',()=>{AD.won=true});M.addListener('onRewardedVideoAdDismissed',()=>AD.done&&AD.done());M.addListener('onRewardedVideoAdFailedToShow',()=>AD.done&&AD.done());
+  return AD.ready=true}catch(e){console.warn('pubblicità:',e.message);return false}finally{AD.starting=null}})()}
+async function adShow(fn){AD.won=false;AD.busy=true;const end=new Promise(r=>AD.done=r);AC&&AC.suspend();try{await fn();await end}finally{AD.busy=false;AD.done=null;AC&&!document.hidden&&AC.resume()}return AD.won}
+const adDue=()=>{const s=adSt();return APP&&PUBB.on&&s.games>PUBB.skip&&s.n<PUBB.max&&s.sec>=PUBB.min*60};
+const playing_=()=>!$('game').hidden&&!over&&!document.hidden&&!WATCH;
+if(APP)setInterval(async()=>{if(!playing_()||AD.busy)return;const s=adSt();adSave({sec:s.sec+5});
+ /* si prepara un minuto prima, così a fine partita non si aspetta */
+ if(PUBB.on&&s.games>=PUBB.skip&&s.n<PUBB.max&&s.sec+60>=PUBB.min*60&&Date.now()-AD.inter>50*60000&&await adStart()){AD.inter=Date.now();AD.loaded=false;plug('AdMob').prepareInterstitial(adOpt(PUBB.idA)).then(()=>AD.loaded=true).catch(()=>{AD.inter=Date.now()-49*60000})}},5000);
+/* chiamata da index.html quando si chiude la schermata del vincitore */
+async function matchEnd(){if(!APP)return;adSave({games:adSt().games+1});if(!adDue()||!AD.ready||!AD.loaded)return;AD.loaded=false;AD.inter=0;
+ try{await adShow(()=>plug('AdMob').showInterstitial());adSave({sec:0,n:adSt().n+1})}catch(e){console.warn('pubblicità:',e.message)}}
+const adLeft=()=>APP&&PUBB.rew&&(PUBB.ro||PUBB.rd)?Math.max(0,PUBB.rmax-adSt().r):0;
+async function adReward(b){if(AD.busy)return;b.disabled=true;b.textContent='Un attimo…';let ok=false;
+ try{if(!await adStart())throw Error('non disponibile');await plug('AdMob').prepareRewardVideoAd(adOpt(PUBB.idR));ok=await adShow(()=>plug('AdMob').showRewardVideoAd());
+  if(ok){wallet.o+=PUBB.ro;wallet.d+=PUBB.rd;save();adSave({r:adSt().r+1});toast('🎁 '+adPrize())}else toast('Il premio arriva guardando il video fino alla fine')}
+ catch(e){toast('Nessun video disponibile adesso. Riprova più tardi.')}
+ if(b.isConnected)shop()}
+const adPrize=()=>[PUBB.ro?'+'+PUBB.ro+' ori':'',PUBB.rd?'+'+PUBB.rd+(PUBB.rd==1?' diamante':' diamanti'):''].filter(Boolean).join(' e ');
+if(APP){const s=shop;shop=()=>{s();const n=adLeft(),c=document.querySelector('.shopc');if(!n||!c)return;const e=el('div','item'),t=el('div'),b=button('Guarda',()=>adReward(b));t.append(el('b','','🎬 Guarda un video: '+adPrize()),el('br'),el('small','',n==1?'Ultimo per oggi':'Ancora '+n+' per oggi'));e.append(t,b);c.insertBefore(e,c.querySelector('.item'))};$('shop').onclick=()=>shop();
+ const st=settings;settings=()=>{const was=$('settings');st();if(was||!AD.options)return;const x=$('settings').firstChild,r=el('div','setx');r.append(button('Scelte sulla pubblicità',()=>plug('AdMob').showPrivacyOptionsForm().catch(()=>{}),1));x.insertBefore(r,x.lastChild)};
+ /* il consenso si chiede sulla home, solo se la pubblicità è accesa */
+ const iv=setInterval(()=>{if(!(PUBB.on||PUBB.rew)||!$('game').hidden||$('modal')||$('cover').style.display=='flex')return;clearInterval(iv);adStart()},2000)}
+
 /* ---- installazione come app ---- */
 $('cog').onclick=settings;
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&!APP)navigator.serviceWorker.register('sw.js').catch(()=>{});
 let installEvent=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;$('install').hidden=false});
 addEventListener('appinstalled',()=>{$('install').hidden=true});
