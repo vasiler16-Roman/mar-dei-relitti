@@ -171,7 +171,7 @@ main{max-width:none;padding:8px}main>h1{display:none}
 .ps .fb{color:#f4e6c0;justify-content:flex-start;padding-left:2px}.ps .fb small{font-size:26px;font-weight:400;margin-left:8px;opacity:.8}
 .ps .fs{color:#3a1a08;justify-content:flex-start;padding-left:2px}.ps .fs.dk{color:#f4e6c0}
 .ps .dot{border-radius:50%;background:#3ddc84;box-shadow:0 0 10px #3ddc84}.ps .dot.off{background:#e9dcc4;box-shadow:0 0 0 4px #4a4a55}
-#tut{position:fixed;inset:0;z-index:9}#tut .hole{position:fixed;border-radius:12px;box-shadow:0 0 0 200vmax #02090fcc,0 0 0 3px #f0c04c,0 0 22px 6px #f0c04c88;pointer-events:none;transition:all .2s}#tut .bub{position:fixed;width:min(330px,calc(100vw - 24px));box-sizing:border-box;background:linear-gradient(#173a52,#0f2636);border:18px solid transparent;border-image:url(img/fr_panel.webp) 46/18px stretch;background-clip:border-box;color:#f4ead2;text-align:center;padding:2px 4px}#tut b{color:#f6dc8d;font:700 20px Georgia,serif}#tut p{margin:6px 0 10px;font-size:16px;line-height:1.35}#tut .row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}#tut small{color:#b9c7cf;margin:0 auto}#tut button{border:10px solid transparent;border-image:url(img/fr_gold.webp) 30/10px stretch;border-radius:12px;background:linear-gradient(#f7d77c,#d6a033);color:#2f1c0a;font:700 15px Georgia,serif;min-height:46px;padding:0 10px;box-shadow:none}#tut button.alt,#settings .setx button{border:10px solid transparent;border-image:url(img/fr_btn.webp) 26/10px stretch;border-radius:12px;background:linear-gradient(#1b3f78,#0e2250);color:#f4dca0;text-shadow:0 1px 2px #000}#settings .setx{display:flex;gap:6px;justify-content:center;margin:8px 0 2px}#settings .setx button{font:700 14px Georgia,serif;min-height:46px;padding:0 4px;box-shadow:none;flex:1}
+#tut{position:fixed;inset:0;z-index:9}#tut .hole{position:fixed;border-radius:12px;box-shadow:0 0 0 200vmax #02090fcc,0 0 0 3px #f0c04c,0 0 22px 6px #f0c04c88;pointer-events:none;transition:all .2s}#tut .bub{position:fixed;width:min(330px,calc(100vw - 24px));box-sizing:border-box;background:linear-gradient(#173a52,#0f2636);border:18px solid transparent;border-image:url(img/fr_panel.webp) 46/18px stretch;background-clip:border-box;color:#f4ead2;text-align:center;padding:2px 4px}#tut b{color:#f6dc8d;font:700 20px Georgia,serif}#tut p{margin:6px 0 10px;font-size:16px;line-height:1.35}#tut .row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}#tut small{color:#b9c7cf;margin:0 auto}#tut button{border:10px solid transparent;border-image:url(img/fr_gold.webp) 30/10px stretch;border-radius:12px;background:linear-gradient(#f7d77c,#d6a033);color:#2f1c0a;font:700 15px Georgia,serif;min-height:46px;padding:0 10px;box-shadow:none}#tut button.alt,#settings .setx button{border:10px solid transparent;border-image:url(img/fr_btn.webp) 26/10px stretch;border-radius:12px;background:linear-gradient(#1b3f78,#0e2250);color:#f4dca0;text-shadow:0 1px 2px #000}.dlgbox #inv{width:100%!important;max-width:none!important;box-sizing:border-box;padding:0 4px}.dlgbox #inv .prow{width:100%;max-width:none;box-sizing:border-box;flex-wrap:nowrap;margin:4px 0;min-height:48px}.dlgbox #inv .prow span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dlgbox #inv .prow button{min-width:92px;min-height:44px;margin:0;padding:0 8px;white-space:nowrap}.ivt{flex:none!important;min-width:70px!important;text-align:right!important}#settings .setx{display:flex;gap:6px;justify-content:center;margin:8px 0 2px}#settings .setx button{font:700 14px Georgia,serif;min-height:46px;padding:0 4px;box-shadow:none;flex:1}
 #settings .namebox2 button{border:10px solid transparent;border-image:url(img/fr_btn.webp) 26/10px stretch;border-radius:12px;background:linear-gradient(#1b3f78,#0e2250);color:#f4dca0;font:700 16px Georgia,serif;min-height:46px;padding:2px 12px;box-shadow:none;text-shadow:0 1px 2px #000}
 @media (orientation:landscape) and (max-height:600px){#cover:has(canvas.mg)>button{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:14px;z-index:2}}
 .ps .inb input{all:unset;box-sizing:border-box;width:100%;height:100%;padding:0 14px;font:700 36px Georgia,serif;color:#3a2708}.ps .inb input::placeholder{color:#8a7a5a;font-weight:400}
@@ -857,7 +857,7 @@ function btn(t,fn,alt){const b=document.createElement('button');b.textContent=t;
 const T_DEF={roll:45,move:45,prison:45,wreck:45,battle:45,market:45,mini:60,alert:4};
 const cleanTimes=c=>Object.fromEntries(Object.entries(T_DEF).map(([k,d])=>{const v=Math.round(+(c&&c[k]))||d,a=k=='alert'?2:15,b=k=='alert'?15:300;return[k,Math.max(a,Math.min(b,v))]}));
 /* TIMES: dal pannello; MT: quelli della partita in corso (non cambiano a metà) */
-let DICE={anim:6.4,show:1.9,bot:3},MINI={swaps:10,speed:.24,keys:7};let TIMES={...T_DEF},MT={...T_DEF},MATCH_TIMES=null,POSTER=null;let tick=0,limit={};
+let DICE={anim:6.4,show:1.9,bot:3},MINI={swaps:10,speed:.24,keys:7},INV_MIN=10;let TIMES={...T_DEF},MT={...T_DEF},MATCH_TIMES=null,POSTER=null;let tick=0,limit={};
 function countdown(b,phase,sec,onOut){const k=round+'-'+cur+'-'+phase,g=gen,label=b.textContent;if(limit.k!=k)limit={k,end:Date.now()+sec*1000};
  const f=()=>{if(g!=gen||over||!b.isConnected)return clearInterval(tick);const s=Math.ceil((limit.end-Date.now())/1000);if(s>0)b.textContent=label+' · '+s+' s';else{clearInterval(tick);onOut()}};tick=setInterval(f,250);f()}
 function skipTurn(why){moved=true;reach=null;log('⏱️ '+NAMES[cur]+(why=='move'?' non ha scelto in tempo: la nave resta ferma':' non ha tirato in tempo: turno saltato'));next()}
@@ -1141,7 +1141,7 @@ async function poll(){if(polling||!ME.saved||document.hidden)return;polling=true
   for(const[from,m]of Object.entries(j||{})){const id=cleanId(m.id),name=clean(m.name)||id;
    if(isBlocked(id)){await drop(from);continue}
    if(m.t=='ok'){if(sent[from]){delete sent[from];keep('mdr-sent',sent);addFriend(id,name);toast('🤝 '+name+' ha accettato la tua richiesta')}await drop(from)}
-   else if(m.t=='inv'){await drop(from);if(isFriend(id)&&now()-m.at<300000)invited(name,String(m.code).replace(/[^A-Z0-9]/g,'').slice(0,5))}
+   else if(m.t=='inv'){await drop(from);const code=String(m.code).replace(/[^A-Z0-9]/g,'').slice(0,5),age=now()-m.at;if(isFriend(id)&&!(code&&code==INVCODE)){if(code&&age<INV_MIN*60000)invited(name,code,INV_MIN*60000-age);else if(age<864e5)missed(name,id,+m.at)}}
    else if(isFriend(id)){await post(from,'ok');await drop(from)}
    else request(id,name,()=>post(from,'ok').then(()=>drop(from)),()=>drop(from))}}}
  catch(e){console.warn('richieste:',e.message)}polling=false}
@@ -1149,16 +1149,14 @@ setInterval(poll,5000);
 
 /* ---- amici online e inviti ---- */
 let status={};
-async function refreshFriends(){for(const f of FRIENDS){try{const l=(await findById(f.id)).sort((a,b)=>b.seen-a.seen)[0];status[f.id]=l?{uid:l.uid,on:now()-l.seen<60000,name:l.name}:{on:false}}catch(e){}}}
-async function invite(f,code,say){const st=status[f.id];if(!st||!st.uid)return say('Non trovo '+f.name+' nell\'elenco.');
- try{if(!await publish())throw Error('nome non registrato');await post(st.uid,'inv',{code,at:{'.sv':'timestamp'}});say('Invito inviato a '+f.name+'.')}catch(e){say('Invito non inviato ('+e.message+').')}}
+async function refreshFriends(list=FRIENDS){for(const f of list){try{const l=(await findById(f.id)).sort((a,b)=>b.seen-a.seen)[0];status[f.id]=l?{uid:l.uid,on:now()-l.seen<60000,age:now()-l.seen,name:l.name}:{on:false}}catch(e){}}}
 function friendList(box,say,action){const list=[...FRIENDS].sort((a,b)=>!!(status[b.id]||{}).on-!!(status[a.id]||{}).on);box.textContent='';
  if(!list.length)box.appendChild(el('p','dim','Ancora nessun amico.'));
  list.forEach(f=>{const on=!!(status[f.id]||{}).on,row=el('div','prow'),name=el('span','',(on?'🟢 ':'⚪ ')+f.name);name.appendChild(el('small','dim',on?' online':' offline'));row.appendChild(name);action(row,f,on);box.appendChild(row)})}
 /* aggiorna l'elenco finché resta sullo schermo */
 function watch(id,draw){draw();let busy_=false;const tick=async()=>{if(!$(id))return clearInterval(iv);if(busy_)return;busy_=true;await refreshFriends();busy_=false;if($(id))draw()},iv=setInterval(tick,8000);tick()}
-function invited(name,code){let b=$('invite');if(b)b.remove();if(code.length!=5)return;b=el('div');b.id='invite';b.appendChild(el('p','','🏴‍☠️ '+name+' ti invita a giocare'+(NET?' (lascerai questa partita)':'')));
- const row=el('div','row');row.append(button('Entra',()=>{b.remove();if(NET)NET.send({t:'bye'});leave();toMenu();joinRoom(code,true)}),button('No',()=>b.remove(),1));b.appendChild(row);document.body.appendChild(b);navigator.vibrate&&navigator.vibrate(200);setTimeout(()=>b.remove(),300000)}
+function invited(name,code,left){let b=$('invite');if(b)b.remove();if(code.length!=5)return;b=el('div');b.id='invite';b.appendChild(el('p','','🏴‍☠️ '+name+' ti invita a giocare'+(NET?' (lascerai questa partita)':'')));
+ const row=el('div','row');row.append(button('Entra',()=>{b.remove();if(NET)NET.send({t:'bye'});leave();toMenu();INVCODE=code;joinRoom(code,true)}),button('No',()=>b.remove(),1));b.appendChild(row);document.body.appendChild(b);navigator.vibrate&&navigator.vibrate(200);setTimeout(()=>b.remove(),left||300000)}
 setTimeout(poll,800);document.addEventListener('visibilitychange',poll);
 
 async function search(q,say){q=q.trim();const box=$('found');box.textContent='';if(q.length<2)return say('Scrivi almeno 2 lettere del nome, oppure l\'ID.');say('Cerco…');
@@ -1187,7 +1185,7 @@ function friendsMenu(){leave();endQ();const u=panel('<div class="rib">👥 Amici
  const draw=()=>$('flist')&&friendList($('flist'),u.st,(row,f,on)=>{if(on)row.appendChild(button('🎲 Invita',()=>{if(!ME.saved)return u.st('Prima salva il tuo nome.');hostRoom(f)}));row.appendChild(button('✕',()=>{if(!confirm('Rimuovere '+f.name+' dagli amici?'))return;FRIENDS=FRIENDS.filter(x=>x.id!=f.id);keep('mdr-friends',FRIENDS);draw()},1))});
  watch('flist',draw);poll()}
 function hostRoom(friend,rnd){leave();const code=rand(5),link=location.origin+location.pathname+'?stanza='+code,guests=[];let size=rnd?rnd.size:+$('size').value,max=rnd?RANGE[size][1]:RANGE[size][0],bots=false,started=false;
- const u=panel('<h1>'+(rnd?'Partita casuale':'Stanza')+'</h1><p class="code">'+code+'</p><label>Mappa <select id="rsize">'+Object.keys(RANGE).filter(k=>[...$('size').options].some(o=>o.value==k)).map(k=>'<option value="'+k+'">'+k+'×'+k+'</option>').join('')+'</select></label> <label>Giocatori <select id="max"></select></label><label class="chk"><input type="checkbox" id="bots"> Riempi i posti vuoti con bot 🤖</label><div id="who"></div><p class="dim">Invita un amico online</p><div id="inv"></div>',[['Invia il link',async()=>{try{if(navigator.share)await navigator.share({title:'Mar dei Relitti',url:link});else{await navigator.clipboard.writeText(link);u.st('Link copiato')}}catch(e){u.st(link)}}],['Inizia',()=>go()],['Annulla',cancel,1]]);
+ const u=panel('<h1>'+(rnd?'Partita casuale':'Stanza')+'</h1><p class="code">'+code+'</p><label>Mappa <select id="rsize">'+Object.keys(RANGE).filter(k=>[...$('size').options].some(o=>o.value==k)).map(k=>'<option value="'+k+'">'+k+'×'+k+'</option>').join('')+'</select></label> <label>Giocatori <select id="max"></select></label><label class="chk"><input type="checkbox" id="bots"> Riempi i posti vuoti con bot 🤖</label><div id="who"></div><p class="dim">Invita un amico</p><div id="inv"></div>',[['Invia il link',async()=>{try{if(navigator.share)await navigator.share({title:'Mar dei Relitti',url:link});else{await navigator.clipboard.writeText(link);u.st('Link copiato')}}catch(e){u.st(link)}}],['Inizia',()=>go()],['Annulla',cancel,1]]);
  const startBtn=()=>[...u.c.querySelector('.brow').children][1];
  const roster=()=>{const names=[];return[{id:ME.id,name:myName(),peer:PEER.id,cups:Math.max(0,wallet.cups|0),ship:shipId(wallet.ship),upg:perks()},...guests.map(g=>g.info)].map(r=>{let name=r.name,k=2;while(names.includes(name))name=r.name.slice(0,12)+' '+k++;names.push(name);return{...r,name}})};
  const draw=()=>{if(started||!$('who'))return;const r=roster();$('who').textContent='';r.forEach((x,i)=>{const d=el('div','',(i+1)+'. '+x.name);d.style.color=COL[i];$('who').appendChild(d)});startBtn().disabled=!ready_();u.st(r.length<max?'⏳ Persone nella stanza: '+r.length+' di '+max:'');guests.forEach(g=>g.conn.open&&g.conn.send({t:'lobby',names:r.map(x=>x.name),max}))};
@@ -1199,9 +1197,9 @@ function hostRoom(friend,rnd){leave();const code=rand(5),link=location.origin+lo
  const sizes=()=>{const[a,b]=RANGE[size];fill($('max'),Math.max(a,guests.length+1),Math.max(b,guests.length+1),max);max=+$('max').value;draw()};
  $('rsize').value=size;$('rsize').onchange=e=>{const v=+e.target.value;if(guests.length+1>RANGE[v][1]){e.target.value=size;return u.st('Su quella mappa non ci stanno tutti.')}size=v;sizes()};
  $('max').onchange=e=>{max=+e.target.value;draw();if(guests.length+1>=max)go()};$('bots').onchange=e=>{bots=e.target.checked;draw()};
- publish();u.st('Preparo la stanza…');startBtn().disabled=true;const p=PEER=newPeer(PRE+code);answering(p);adopt(p);
- const inviteList=()=>$('inv')&&friendList($('inv'),u.st,(row,f,on)=>{if(on)row.appendChild(button('Invita',()=>invite(f,code,u.st)))});
- p.on('open',async()=>{sizes();if(rnd){u.c.classList.add('rnd');rnd.onCode&&rnd.onCode(code);const t0=Date.now();let full=0;const iv=setInterval(()=>{if(started||PEER!=p)return clearInterval(iv);const k=guests.length+1;if(k>=rnd.min){full=full||Date.now();if(Date.now()-full>3500||k>=max)go()}else{full=0;if(Date.now()-t0>25000){clearInterval(iv);leave();randomMatch(rnd.size)}}},700);return}watch('inv',inviteList);if(friend){await invite(friend,code,u.st);friend=null}});
+ publish();u.st('Preparo la stanza…');startBtn().disabled=true;const p=PEER=newPeer(PRE+code);navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{if(PEER==p&&!wakeLock)wakeLock=w;else w.release()}).catch(()=>{});answering(p);adopt(p);
+ const inviteList=()=>$('inv')&&friendList($('inv'),u.st,(row,f)=>{if(guests.some(g=>g.info.id==f.id))return row.appendChild(el('small','','✅ è qui'));if(invLeft(f.id)){const t=el('span','ivt','⏳ '+clock_(invLeft(f.id)));t.dataset.id=f.id;return row.appendChild(t)}const b=button('Invita',async()=>{b.disabled=true;await invite(f,code,u.st);inviteList()});row.appendChild(b)});
+ p.on('open',async()=>{sizes();if(rnd){u.c.classList.add('rnd');rnd.onCode&&rnd.onCode(code);const t0=Date.now();let full=0;const iv=setInterval(()=>{if(started||PEER!=p)return clearInterval(iv);const k=guests.length+1;if(k>=rnd.min){full=full||Date.now();if(Date.now()-full>3500||k>=max)go()}else{full=0;if(Date.now()-t0>25000){clearInterval(iv);leave();randomMatch(rnd.size)}}},700);return}watch('inv',inviteList);if(friend){await invite(friend,code,u.st);friend=null;inviteList()}});
  p.on('error',e=>{if(PEER==p&&!NET)u.st('Errore di collegamento ('+e.type+'). Riprova.')});
  p.on('connection',conn=>{let g=null;
   conn.on('data',m=>{if(m.t=='hello'&&!g){if(started||guests.length+1>=max||isBlocked(cleanId(m.id))){conn.send({t:'full'});setTimeout(()=>conn.close(),500);return}
@@ -1212,7 +1210,7 @@ function joinRoom(pre,auto,rnd){leave();if(typeof FLAGS!='undefined'&&FLAGS.bloc
  const nick=u.c.querySelector('#nick'),inp=$('code');nick.value=ME.name;nick.oninput=()=>{if(!ME.saved&&!rude(nick.value)){ME.name=clean(nick.value);keep('mdr-me',ME)}};if(ME.saved){nick.readOnly=true;nick.style.opacity=.6}inp.value=pre;let tm;
  function go_(){const code=inp.value.trim().toUpperCase();if(code.length!=5)return u.st('Il codice ha 5 caratteri.');leave();publish();u.st('Mi collego…');const p=PEER=newPeer();answering(p);adopt(p);let n=null,heard=false;
   clearTimeout(tm);tm=setTimeout(()=>{if(PEER==p&&!heard)u.st('Nessuna risposta. Controlla il codice; se è giusto, la rete potrebbe bloccare il collegamento: prova con i dati mobili.')},15000);
-  p.on('error',e=>{if(PEER==p&&!NET&&rnd&&e.type=='peer-unavailable'){leave();return void setTimeout(()=>randomMatch(rnd.size),800)}if(PEER==p&&!NET)u.st(e.type=='peer-unavailable'?'Stanza non trovata. Controlla il codice.':'Errore di collegamento ('+e.type+'). Riprova.')});
+  p.on('error',e=>{if(PEER==p&&!NET&&rnd&&e.type=='peer-unavailable'){leave();return void setTimeout(()=>randomMatch(rnd.size),800)}if(PEER==p&&!NET)u.st(e.type=='peer-unavailable'?code==INVCODE?'La stanza non c\'è più: chi ti ha invitato potrebbe aver chiuso il gioco.':'Stanza non trovata. Controlla il codice.':'Errore di collegamento ('+e.type+'). Riprova.')});
   p.on('open',()=>{const conn=p.connect(PRE+code,{reliable:true});
    conn.on('open',()=>conn.send({t:'hello',id:ME.id,name:myName(),cups:Math.max(0,wallet.cups|0),ship:shipId(wallet.ship),upg:perks()}));
    conn.on('data',m=>{heard=true;if(PEER!=p)return;
@@ -1222,7 +1220,7 @@ function joinRoom(pre,auto,rnd){leave();if(typeof FLAGS!='undefined'&&FLAGS.bloc
     else if(n)fromPeer(n,conn,m)});
    conn.on('close',()=>{if(n&&NET==n&&n.live&&n.host==0)migrate(n)})})};if(rnd)u.c.classList.add('rnd');if(auto)go_()}
 $('online').onclick=onlineMenu;$('amici').onclick=friendsMenu;
-setTimeout(()=>{const c=new URLSearchParams(location.search).get('stanza');if(c)joinRoom(c.toUpperCase().slice(0,5))});
+setTimeout(()=>{const q=new URLSearchParams(location.search),c=q.get('stanza');if(!c)return;if(q.get('fino')&&ACC){history.replaceState(null,'',location.pathname);return openInvite(c,q.get('fino'))}joinRoom(c.toUpperCase().slice(0,5))});
 
 /* ---- coppe, ranghi, classifiche, partita casuale, statistiche ---- */
 const RANK_NAMES=['Mozzo','Marinaio','Corsaro','Bucaniere','Capitano','Comandante','Ammiraglio','Leggenda'];
@@ -1399,7 +1397,7 @@ function friendsMenu(){leave();endQ();
  const actions=f=>{const old=P.ps.querySelector('.pop');if(old)old.remove();const on=!!(status[f.id]||{}).on;
   const pop=at(L.sheet,'pop');pop.append(el('b','',f.name+(on?' · online':' · offline')));
   const r=el('div','row');
-  if(on)r.append(button('🎲 Invita',()=>{if(!ME.saved)return say('Prima salva il tuo nome nelle Impostazioni.');hostRoom(f)}));
+  r.append(button('🎲 Invita',()=>{if(!ME.saved)return say('Prima salva il tuo nome nelle Impostazioni.');hostRoom(f)}));
   r.append(button('✕ Rimuovi',()=>{FRIENDS=FRIENDS.filter(x=>x.id!=f.id);keep('mdr-friends',FRIENDS);pop.remove();draw()},1),button('Annulla',()=>pop.remove(),1));pop.append(r)};
  const draw=()=>{if(!fl.isConnected)return;const top=fl.scrollTop;fl.textContent='';
   const isOn=f=>!!(status[f.id]||{}).on,list=[...FRIENDS].sort((a,b)=>isOn(b)-isOn(a)),n=list.length,on=list.filter(isOn).length;
@@ -1427,7 +1425,7 @@ function applyRank(c){const q=c&&c.cups||{},r=c&&c.rand||{},m=(a,b,k)=>Object.fr
 function applyConfig(c){CFG=c&&typeof c=='object'?c:{};applyRank(CFG);
  SHIPS.forEach(h=>{const w=CFG.ships&&CFG.ships[h.id]||{},v=h.id!='base'?w:{};if(h.n0===undefined){h.n0=h.name;h.on0=h.id!='sangue'}h.o=num(v.o,DEF.ships[h.id][0]);h.d=num(v.d,DEF.ships[h.id][1]);h.name=String(w.n||h.n0).slice(0,24);h.on=h.id=='base'||(w.on===undefined?h.on0:!!w.on)});
  UPG.forEach(u=>u.cost=DEF.upg[u.id].map((x,i)=>{const v=((CFG.upg||{})[u.id]||{})['l'+i]||{};return[num(v.o,x[0]),num(v.d,x[1])]}));
- {const d=CFG.dice||{},f=(v,a,b,x)=>{v=+v;return isFinite(v)&&v>=a&&v<=b?v:x};DICE={anim:f(d.anim,1,15,6.4),show:f(d.show,.5,10,1.9),bot:f(d.bot,1,20,3)};const g=CFG.mini||{};MINI={swaps:Math.round(f(g.swaps,3,25,10)),speed:f(g.speed,.1,1,.24),keys:Math.round(f(g.keys,3,60,7))}}NAME_COST=num(CFG.nameCost,20);TIMES=cleanTimes({roll:CFG.rollSec,...(CFG.times||{})});
+ {const d=CFG.dice||{},f=(v,a,b,x)=>{v=+v;return isFinite(v)&&v>=a&&v<=b?v:x};DICE={anim:f(d.anim,1,15,6.4),show:f(d.show,.5,10,1.9),bot:f(d.bot,1,20,3)};const g=CFG.mini||{};MINI={swaps:Math.round(f(g.swaps,3,25,10)),speed:f(g.speed,.1,1,.24),keys:Math.round(f(g.keys,3,60,7))}}NAME_COST=num(CFG.nameCost,20);INV_MIN=num(CFG.invMin,10,2,30);TIMES=cleanTimes({roll:CFG.rollSec,...(CFG.times||{})});
  const w=CFG.win||{};WIN={base:num(w.base,40),per:num(w.per,10),d:num(w.d,1),ro:num(w.ro,60),rd:num(w.rd,1),fo:num(w.fo,20),fd:num(w.fd,0),max:num(w.max,10,0,1000)};
  Object.keys(DEF.range).forEach(k=>{const v=(CFG.range||{})['s'+k]||{},d=DEF.range[k],a=num(v.min,d[0],2,8),b=num(v.max,d[1],2,8);RANGE[k]=a<=b?[a,b]:[...d]});
  GAMES_OFF=CFG.off||{};EXTRA=String(CFG.words||'').split(/[,\n]+/).map(x=>squash(x).replace(/[^a-z]/g,'')).filter(x=>x.length>2);
@@ -1560,7 +1558,8 @@ function guestProgress(){const w=tidy({...wallet}),l=[];if(w.o)l.push(w.o+' ori'
 function finishBox(r,email,pw){modal('Scegli il nickname',box=>{const n=field('Nickname','text',14),p=el('p','st3'),say=t=>p.textContent=t;
  box.append(n,p,button('Conferma',async()=>{const v=n.value.trim(),bad=nickError(v);if(bad)return say(bad);try{if(await nickOwner(v.toLowerCase()))return say('Nickname già usato.');signedIn(r,email,await createAccount(r,email,v,pw))}catch(e){say(errore(e))}}),button('Annulla',closeModal,1))})}
 async function logout(msg){if(ACC&&!msg){if(ACC.dirty&&!await pushAccount()&&!confirm('Gli ultimi progressi non sono ancora salvati online. Uscire lo stesso?'))return}
- ['mdr-acc','mdr-fb','mdr-me','mdr-wallet','mdr-friends','mdr-sent','mdr-flags','mdr-mode'].forEach(k=>localStorage.removeItem(k));ACC=null;if(msg)alert(msg);location.reload()}
+ if(ACC)await Promise.race([pushOff(),new Promise(r=>setTimeout(r,3000))]);
+ ['mdr-acc','mdr-fb','mdr-me','mdr-wallet','mdr-friends','mdr-sent','mdr-flags','mdr-mode','mdr-pushask'].forEach(k=>localStorage.removeItem(k));ACC=null;if(msg)alert(msg);location.reload()}
 /* eliminazione: il giocatore ha 30 giorni per ripensarci (i dati restano, l'account è solo segnato) */
 const DEL_DAYS=30,dayStr=t=>new Date(t).toLocaleDateString('it',{day:'numeric',month:'long',year:'numeric'});
 async function deleteAccount(pw,say){try{const r=await idp('signInWithPassword',{email:ACC.email,password:pw,returnSecureToken:true}),uid=r.localId,now=Date.now(),until=now+DEL_DAYS*864e5;
@@ -1770,6 +1769,66 @@ function howto(){modal('Come si gioca',box=>{TUT.slice(0,5).forEach(([,h,x],i)=>
 
 if(!ACC){if(load('mdr-mode','')!='guest')welcome();
  if(ME.saved&&!load('mdr-off',0))setTimeout(async()=>{try{const a=await fbToken();await db('players/'+a.uid,'DELETE',undefined,a.token);keep('mdr-off',1)}catch(e){}},3000)} /* chi era già online come ospite esce da ricerca e classifica */
+
+/* ---- inviti anche agli amici offline: notifica sul telefono tramite il server su Cloudflare ---- */
+const PUSH_URL='https://notifiche.mardeirelitti.workers.dev';
+const pushCan=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;
+const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const pushState=()=>!pushCan()?(isIOS&&!isApp()?'ios':'no'):Notification.permission=='denied'?'denied':load('mdr-push',0)&&Notification.permission=='granted'?'on':'off';
+async function pushCall(path,body){const a=await fbToken(),r=await fetch(PUSH_URL+path,{method:'POST',headers:{authorization:'Bearer '+a.token,'content-type':'application/json'},body:JSON.stringify(body)}),j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.msg||'server non raggiungibile'),{status:r.status});return j}
+const pushKey=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+/* chi può mandarmi notifiche: i miei amici, tolti i bloccati. Si rimanda al server solo quando cambia qualcosa */
+let pushing=false;
+async function pushSync(){if(pushing||!ACC||pushState()!='on')return;pushing=true;
+ try{const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();
+  if(!s){const k=(await(await fetch(PUSH_URL+'/key')).json()).key;s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKey(k)})}
+  const friends=FRIENDS.filter(f=>!isBlocked(f.id)).map(f=>f.id).sort(),sig=JSON.stringify([ACC.uid,s.endpoint,friends]);
+  if(load('mdr-pushsig','')!=sig){await pushCall('/sub',{sub:s.toJSON(),friends});keep('mdr-pushsig',sig)}return true}
+ catch(e){console.warn('notifiche:',e.message);return false}finally{pushing=false}}
+async function pushOn(){const p=await Notification.requestPermission();if(p!='granted')return false;keep('mdr-push',1);keep('mdr-pushsig','');const ok=await pushSync();if(!ok)localStorage.removeItem('mdr-push');return ok}
+async function pushOff(){if(!load('mdr-push',0))return;['mdr-push','mdr-pushsig'].forEach(k=>localStorage.removeItem(k));
+ try{const reg=await navigator.serviceWorker.ready,s=await reg.pushManager.getSubscription();if(s){await pushCall('/unsub',{endpoint:s.endpoint}).catch(()=>{});await s.unsubscribe()}}catch(e){console.warn('notifiche:',e.message)}}
+setInterval(pushSync,15000);setTimeout(pushSync,4000);
+
+const iosGuide=box=>box.append(el('p','','Su iPhone e iPad le notifiche funzionano solo se il gioco è nella schermata Home (serve iOS 16.4 o successivo):'),el('p','','1. Tocca Condividi, il quadrato con la freccia in su.'),el('p','','2. Scegli «Aggiungi alla schermata Home».'),el('p','','3. Apri il gioco dalla nuova icona ed entra con il tuo account: lì potrai attivarle.'));
+function pushBox(first){keep('mdr-pushask',1);const s=pushState();modal('Inviti',box=>{const m=el('p','st3');
+ const on=button('🔔 Attiva le notifiche',async()=>{on.disabled=true;m.textContent='Un attimo…';let ok=false;try{ok=await pushOn()}catch(e){}if(ok){closeModal();toast('🔔 Notifiche attive')}else{on.disabled=false;m.textContent=Notification.permission=='denied'?'Hai bloccato le notifiche: puoi riattivarle dalle impostazioni del browser per questo sito.':'Non riesco ad attivarle adesso. Riprova più tardi.'}});
+ if(s=='on')box.append(el('p','','🔔 Le notifiche sono attive su questo telefono: ti avvisiamo quando un amico ti invita, anche a gioco chiuso.'),button('Spegni le notifiche',async()=>{await pushOff();closeModal();toast('🔕 Notifiche spente')},1));
+ else if(s=='off')box.append(el('p','','Vuoi una notifica quando un amico ti invita a giocare, anche se il gioco è chiuso?'),el('p','','La ricevi solo dai tuoi amici. Puoi spegnerla quando vuoi da Impostazioni.'),on,m);
+ else if(s=='ios')iosGuide(box);
+ else if(s=='denied')box.append(el('p','','Hai bloccato le notifiche per questo sito. Per riceverle, consentile dalle impostazioni del browser e poi torna qui.'));
+ else box.append(el('p','','Questo browser non permette le notifiche. Gli inviti li vedi quando apri il gioco.'));
+ if(first)box.append(button('Non ora',closeModal,1));else box.append(button('Chiudi',closeModal))})}
+/* la domanda arriva una volta sola, a chi ha un account, quando è fermo sulla home */
+setInterval(()=>{if(!ACC||load('mdr-pushask',0)||!$('game').hidden||$('modal')||$('settings')||$('invite')||$('cover').style.display=='flex')return;const s=pushState();if(s=='off'||s=='ios')pushBox(true)},3000);
+{const st=settings;settings=()=>{const was=$('settings');st();if(was||!ACC)return;const b=$('settings').firstChild,r=el('div','setx');r.append(button('🔔 Notifiche degli inviti',()=>pushBox(),1));b.insertBefore(r,b.lastChild)}}
+
+/* inviti mandati dalla mia stanza: il tempo che resta e la chiusura */
+const INV={};
+const invLeft=id=>INV[id]?Math.max(0,INV[id].until-Date.now()):0;
+const clock_=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+setInterval(()=>document.querySelectorAll('.ivt').forEach(e=>{const l=invLeft(e.dataset.id);e.textContent=l?'⏳ '+clock_(l):'scaduto'}),1000);
+async function invite(f,code,say){
+ try{await refreshFriends([f]);const st=status[f.id];if(!st||!st.uid)return say('Non trovo '+f.name+' nell\'elenco.');
+  if(!await publish())throw Error('nome non registrato');const at=now();await post(st.uid,'inv',{code,at:{'.sv':'timestamp'}});
+  INV[f.id]={uid:st.uid,code,at,until:Date.now()+INV_MIN*60000,off:!(st.age<20000)};let extra='';
+  if(INV[f.id].off){try{const r=await pushCall('/inv',{to:st.uid,code,min:INV_MIN});extra=r.sent?' Gli è arrivata una notifica.':' Non ha le notifiche attive: lo vedrà se apre il gioco entro '+INV_MIN+' minuti.'}catch(e){extra=e.status==429?' Per mandargli un\'altra notifica aspetta un minuto.':' La notifica non è partita: lo vedrà se apre il gioco entro '+INV_MIN+' minuti.'}}
+  say('Invito inviato a '+f.name+'.'+extra);return true}
+ catch(e){say('Invito non inviato ('+e.message+').')}}
+/* stanza chiusa o partita iniziata: chi non ha ancora visto l'invito lo trova come «perso» invece di una stanza vuota */
+function closeInvites(joined){Object.entries(INV).forEach(([id,v])=>{delete INV[id];if(v.off&&!(joined||[]).includes(id))post(v.uid,'inv',{code:'-----',at:v.at}).catch(()=>{})})}
+{const l=leave;leave=()=>{l();closeInvites()};const gs=gameStarted;gameStarted=()=>{gs();closeInvites(NET?NET.roster.map(r=>r.id):[])}}
+function missed(name,id,at){if(!isFriend(id)||$('invite'))return;const b=el('div');b.id='invite';const d=new Date(at),h=d.toLocaleTimeString('it',{hour:'2-digit',minute:'2-digit'});
+ b.append(el('p','','🏴‍☠️ '+name+' ti ha invitato '+(d.toDateString()==new Date().toDateString()?'alle '+h:'il '+d.toLocaleDateString('it',{day:'numeric',month:'long'})+' alle '+h)+', ma l\'invito è scaduto.'));
+ const row=el('div','row');row.append(button('Invitalo tu',()=>{b.remove();if(NET)NET.send({t:'bye'});leave();toMenu();hostRoom({id,name})}),button('Chiudi',()=>b.remove(),1));b.append(row);document.body.append(b)}
+
+/* apertura dalla notifica */
+let INVCODE='';
+function openInvite(code,until,name){code=String(code||'').replace(/[^A-Z0-9]/g,'').slice(0,5);if(code.length!=5||!ACC)return;const b=$('invite');if(b)b.remove();
+ if(+until<Date.now())return toast('⌛ Questo invito è scaduto');
+ if(!$('game').hidden&&!over)return invited(clean(name)||'Un amico',code);INVCODE=code;closeModal();toMenu();joinRoom(code,true)}
+if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{const m=e.data||{};if(m.t=='inv')openInvite(m.code,m.until,m.name)});
 
 /* ---- installazione come app ---- */
 $('cog').onclick=settings;
