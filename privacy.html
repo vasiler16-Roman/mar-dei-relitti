@@ -12,9 +12,11 @@
 <li><b>Ospiti:</b> nome e progressi sono salvati solo sul tuo dispositivo e non compaiono nella ricerca giocatori né in classifica. Usiamo un identificativo tecnico anonimo; mentre giochi, i moderatori possono vedere la partita in corso e il nome usato, come indicato sotto.</li>
 <li><b>Classifica e statistiche:</b> le coppe e il rango del giocatore (visibili nelle classifiche), la partita casuale in attesa (nickname, coppe, mappa scelta, cancellata a fine ricerca) e contatori anonimi giornalieri (quante partite per modalità e mappa, navi acquistate) usati per migliorare il gioco. I contatori non sono collegati a nessun giocatore.</li>
 <li><b>Sicurezza:</b> ban e blocchi.</li>
-<li><b>Segnalazioni:</b> se segnali un giocatore salviamo chi segnala, chi è segnalato, il motivo, il tuo commento e fino a 10 messaggi che l'altro ha scritto in chat in quella partita. Li leggono solo amministratori e moderatori.</li>
+<li><b>Segnalazioni:</b> se segnali un giocatore salviamo chi segnala, chi è segnalato, il motivo, il tuo commento e fino a 10 messaggi che l'altro ha scritto in quella chat. Li leggono solo amministratori e moderatori.</li>
+<li><b>Chat con gli amici (con l'account):</b> i messaggi restano nel database fino a 30 giorni (al massimo 100 per conversazione), poi si cancellano al primo controllo automatico. Li leggete solo tu e il tuo amico; i moderatori ricevono gli ultimi 10 messaggi della persona segnalata solo se uno dei due fa una segnalazione. Per farli arrivare e bloccare le offese passano dal nostro server.</li>
+<li><b>Chat globale:</b> nickname, codice giocatore e messaggi sono visibili a chiunque apra il gioco, ospiti compresi, e si cancellano dopo circa 24 ore. I moderatori possono leggerli e cancellarli. Non scrivere dati personali.</li>
 <li><b>Partite:</b> stato della partita e messaggi in chat. Amministratori e moderatori possono vederli per assistenza e controllo.</li>
-<li><b>Notifiche degli inviti (facoltative):</b> se le attivi, salviamo l'indirizzo tecnico che il tuo browser usa per riceverle e i codici degli amici che possono invitarti. Si cancellano quando le spegni o esci dall'account.</li>
+<li><b>Notifiche di inviti e messaggi (facoltative):</b> se le attivi, salviamo l'indirizzo tecnico che il tuo browser usa per riceverle e i codici degli amici che possono invitarti. Si cancellano quando le spegni o esci dall'account.</li>
 <li><b>Voce:</b> il microfono si attiva solo con il tuo permesso; non registriamo l'audio.</li>
 <li><b>Sul tuo dispositivo:</b> il gioco salva impostazioni e progressi nella memoria del browser. Non usiamo cookie pubblicitari né strumenti di profilazione.</li>
 </ul>
@@ -24,7 +26,7 @@
 <ul>
 <li>Google Firebase (accesso e database, con sede del database in Europa; alcuni dati di accesso possono essere trattati fuori dall'UE).</li>
 <li>GitHub Pages, che ospita il gioco e registra dati tecnici come l'indirizzo IP.</li>
-<li>Cloudflare, che gestisce il server del gioco: controlla ori, diamanti, acquisti e coppe legati al tuo account e manda le notifiche degli inviti; il messaggio arriva al telefono tramite il servizio del tuo browser (Google, Apple, Mozilla o Microsoft) e contiene il nickname di chi ti invita e il codice della stanza.</li>
+<li>Cloudflare, che gestisce il server del gioco: controlla ori, diamanti, acquisti e coppe legati al tuo account e manda le notifiche di inviti e messaggi; la notifica arriva al telefono tramite il servizio del tuo browser (Google, Apple, Mozilla o Microsoft) e contiene il nickname di chi ti invita o ti scrive e, per gli inviti, il codice della stanza, mai il testo dei messaggi.</li>
 <li>PeerJS, che mette in collegamento i giocatori: nelle partite online e in voce i dispositivi possono scambiarsi l'indirizzo IP.</li>
 </ul>
 <p>Gli altri giocatori possono vedere il tuo nickname, il codice giocatore e se sei online.</p>
