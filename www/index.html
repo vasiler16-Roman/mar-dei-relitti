@@ -180,6 +180,16 @@ main{max-width:none;padding:8px}main>h1{display:none}
 .ps .pop{background:#0a1635f2;border:5px solid #c9922f;border-radius:22px;padding:20px;color:#f4dca0;font-size:34px;display:flex;flex-direction:column;gap:22px;align-items:center;justify-content:center;z-index:3}
 #cover.ph:has(.ami){background:#0a0b1c}.ps .idp{flex-direction:column;gap:0;line-height:1.1;color:#f6dc8d;font-family:Georgia,serif}.ps .idp small{color:#e9cf94;font-weight:400}.ps .idp b{letter-spacing:1px}.ps .apl{color:#f6dc8d;font-family:Georgia,serif;font-weight:700;text-shadow:0 3px 4px #000}.ps .ahd{color:#f6e8c4;font-family:Georgia,serif;font-weight:700}
 .ps .plv{-webkit-mask-image:radial-gradient(ellipse 62% 75%,#000 78%,transparent);mask-image:radial-gradient(ellipse 62% 75%,#000 78%,transparent)}.ps .poff{opacity:.5}.ps .ami .mm,.ps .mm{white-space:normal}.ps .fslot.c{justify-content:center;padding:0;border-width:10px 4px}.ps .fslot.c span{overflow:visible}.ps .ahd.st1,.ps .apl.cd{justify-content:center;text-align:center;font-size:inherit}.ps .fslot.c span{text-align:center;white-space:normal;line-height:1.1}.ps .fslot.sel{background:linear-gradient(#f7d77c,#d6a033);border-image:url(img/fr_gold.webp) 30/12px stretch;color:#2f1c0a;text-shadow:none}.ps .lrw small{display:block;font-weight:400;font-size:.62em;opacity:.9;color:inherit}.ps .lrw span{line-height:1.05}.ps .lrw b{flex:none;font-size:.9em}.ps .lmd{flex:none;width:1.6em;height:1.6em;border-radius:50%;display:grid;place-items:center;font-style:normal;background:#17305e;border:2px solid #c9922f;box-sizing:border-box;color:#f4dca0;text-shadow:none}.ps .m1 .lmd{background:#f2c230;color:#3a2708}.ps .m2 .lmd{background:#c3cad1;color:#26303a}.ps .m3 .lmd{background:#c77a3c;color:#2f1606}.ps .dimm{color:#f6e8c4;text-align:center;margin:1em;grid-column:1/-1}
+#gchat{position:absolute;z-index:3;margin:0;padding:0;min-width:0;border:12px solid transparent;border-image:url(img/fr_btn.webp) 26/12px stretch;border-radius:0;background:linear-gradient(#2c1d10,#0f0905);color:#f4dca0;font-family:Georgia,serif;font-weight:700;text-shadow:0 2px 3px #000;box-shadow:none;line-height:1}
+#dmb{position:absolute;z-index:4;margin:0;padding:0;min-width:0;border-radius:50%;background:#c0281f;border:4px solid #f0c04c;color:#fff;font-weight:700;box-shadow:0 3px 8px #000a;line-height:1}#gchat[hidden],#dmb[hidden]{display:none}
+.ps .fch{flex:none;font-style:normal;margin-left:auto;padding:.25em .3em;opacity:.75;cursor:pointer}.ps .fch.new{opacity:1;background:#c0281f;border-radius:.6em;color:#fff}.ps .pop .row{flex-wrap:wrap;justify-content:center}
+#chatbox{position:fixed;left:0;right:0;top:0;height:100%;z-index:8;background:#0a0b1cf2;display:flex;justify-content:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}
+#chatbox .cin{width:min(720px,100%);height:100%;box-sizing:border-box;display:flex;flex-direction:column;background:linear-gradient(#0e1c46,#081027);border:3px solid #c9922f;color:#f4ead2}
+#chatbox header{flex:none;display:flex;align-items:center;gap:8px;padding:6px 10px;background:linear-gradient(#2c1d10,#0f0905);border-bottom:2px solid #c9922f}#chatbox header b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;font:700 18px Georgia,serif;color:#f4dca0}#chatbox header button{margin:0;min-width:44px;min-height:40px;padding:0 10px}
+#chatbox .cms{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px;display:flex;flex-direction:column;gap:6px;-webkit-user-select:text;user-select:text}
+#chatbox .cm{align-self:flex-start;max-width:82%;background:#1b2d5e;border:1px solid #4b5f97;border-radius:12px 12px 12px 3px;padding:6px 10px;text-align:left;font-size:16px;line-height:1.3;overflow-wrap:anywhere}#chatbox .cm.me{align-self:flex-end;background:#6b4614;border-color:#c9922f;border-radius:12px 12px 3px 12px}#chatbox .cm small{margin-left:8px;opacity:.65;font-size:11px;white-space:nowrap}
+#chatbox .cnm{display:block;margin:0;padding:2px 0 3px;min-width:0;min-height:0;background:none;border:0;box-shadow:none;color:#ffd34d;font-weight:700;font-size:14px}#chatbox .cday{align-self:center;font-size:12px;opacity:.7;margin:4px}#chatbox .cst{flex:none;margin:0;padding:0 10px;text-align:center;font-size:14px;color:#ffd9a0}#chatbox .cms .cst{margin:auto}
+#chatbox form{flex:none;display:flex;gap:8px;padding:8px 10px}#chatbox form input{flex:1;min-width:0;margin:0;font-size:16px;padding:10px;border-radius:10px;border:2px solid #c9922f;background:#0b1330;color:#fff}#chatbox form button{margin:0}#chatbox .cin>button{margin:8px auto}
 .ps .alist{display:grid;grid-template-columns:1fr 1fr;overflow-y:auto;align-content:start;scrollbar-width:none}.ps .fslot{display:flex;align-items:center;justify-content:flex-start;gap:.5em;min-width:0;min-height:0;margin:0;padding:0 .5em;box-sizing:border-box;border:12px solid transparent;border-image:url(img/fr_btn.webp) 26/12px stretch;border-radius:0;box-shadow:none;background:linear-gradient(#2c1d10,#0f0905);color:#f4dca0;font-family:Georgia,serif;font-size:inherit;font-weight:700;text-shadow:0 1px 2px #000}.ps .fslot span{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden}.ps .fslot .dot{flex:none;width:.6em;height:.6em}
 .ps .ainp{width:100%!important;max-width:none!important;height:100%;box-sizing:border-box;text-align:center;border:12px solid transparent;border-image:url(img/fr_btn.webp) 26/12px stretch;border-radius:0;background:linear-gradient(#1c130b,#0b0704);color:#f6e8c4;font-family:Georgia,serif;margin:0;padding:0 12px}.ps .ainp::placeholder{color:#b59d6c}.ps .ainp:focus{outline:3px solid #f0c04c}
 .ps button.a{margin:0;min-height:0;padding:0}.ps .ini{white-space:normal;font-weight:400;line-height:1.25;color:#f3e3b8;overflow:visible}.ps .ibtn{border:12px solid transparent;border-image:url(img/fr_btn.webp) 26/12px stretch;border-radius:0;box-shadow:none;background:linear-gradient(#2c1d10,#0f0905);color:#f4dca0;font-family:Georgia,serif;text-shadow:0 2px 3px #000;cursor:pointer}.ps button.gbtn{border-radius:18px;font-family:Georgia,serif;box-shadow:none;background:linear-gradient(#f9dc86,#dba233)}
@@ -1414,12 +1424,13 @@ function friendsMenu(){leave();endQ();
   const pop=at(L.sheet,'pop');pop.append(el('b','',f.name+(on?' · online':' · offline')));
   const r=el('div','row');
   r.append(button('🎲 Invita',()=>{if(!ME.saved)return say('Prima salva il tuo nome nelle Impostazioni.');hostRoom(f)}));
+  if(CH().dm)r.append(button('💬 Scrivi',()=>{pop.remove();openChat(f)}));
   r.append(button('✕ Rimuovi',()=>{FRIENDS=FRIENDS.filter(x=>x.id!=f.id);keep('mdr-friends',FRIENDS);pop.remove();draw()},1),button('Annulla',()=>pop.remove(),1));pop.append(r)};
  const draw=()=>{if(!fl.isConnected)return;const top=fl.scrollTop;fl.textContent='';
   const isOn=f=>!!(status[f.id]||{}).on,list=[...FRIENDS].sort((a,b)=>isOn(b)-isOn(a)),n=list.length,on=list.filter(isOn).length;
   head.textContent=n?'I tuoi amici: '+n+(on?' · '+on+' online':'')+(n>8?' · scorri ↓':''):'Ancora nessun amico';
-  for(let i=0;i<Math.max(8,n+n%2);i++){const f=list[i],s=el(f?'button':'div','fslot');if(f){s.append(el('i','dot'+(isOn(f)?' on':' off')),el('span','',f.name));s.onclick=()=>actions(f);s.setAttribute('aria-label',f.name+(isOn(f)?', online':', offline'))}fl.append(s);const t=s.querySelector('span');for(let z=L.fs;t&&t.scrollWidth>t.clientWidth+1&&z>L.fs*.5;)s.style.fontSize=(z-=1)+'px'}
-  fl.scrollTop=top};
+  for(let i=0;i<Math.max(8,n+n%2);i++){const f=list[i],s=el(f?'button':'div','fslot');if(f){s.append(el('i','dot'+(isOn(f)?' on':' off')),el('span','',f.name));if(CH().dm){const c=el('i','fch','💬');c.dataset.id=f.id;c.setAttribute('role','button');c.setAttribute('aria-label','Scrivi a '+f.name);c.onclick=e=>{e.stopPropagation();openChat(f)};s.append(c)}s.onclick=()=>actions(f);s.setAttribute('aria-label',f.name+(isOn(f)?', online':', offline'))}fl.append(s);const t=s.querySelector('span');for(let z=L.fs;t&&t.scrollWidth>t.clientWidth+1&&z>L.fs*.5;)s.style.fontSize=(z-=1)+'px'}
+  chatBadges();fl.scrollTop=top};
  watch('flist',draw);poll();return P}
 
 function phShrink(box,max){const p=box.querySelector('p');if(!p)return;let f=max||26;p.style.fontSize=f+'px';while(p.scrollWidth>box.clientWidth&&f>12){f-=1;p.style.fontSize=f+'px'}}
@@ -1595,7 +1606,7 @@ async function deleteAccount(pw,say){try{const r=await idp('signInWithPassword',
 /* scaduti i 30 giorni, quando il giocatore rientra l'account sparisce davvero (con il suo stesso accesso) */
 async function purgeSelf(r,d){const t=r.idToken,uid=r.localId;
  const g=await db('gifts/'+uid,'GET',undefined,t).catch(()=>null);for(const id of Object.keys(g||{}))await db('gifts/'+uid+'/'+id,'DELETE',undefined,t).catch(()=>{});
- for(const p of[d.nk?'nicks/'+d.nk:'','players/'+uid,'accounts/'+uid,'wlog/'+uid,'deleted/'+uid])if(p)await db(p,'DELETE',undefined,t).catch(()=>{});
+ for(const p of[d.nk?'nicks/'+d.nk:'','players/'+uid,'accounts/'+uid,'wlog/'+uid,'dmx/'+uid,'deleted/'+uid])if(p)await db(p,'DELETE',undefined,t).catch(()=>{});
  await idp('delete',{idToken:t}).catch(()=>{})}
 async function rename(nick,pw,free,say){nick=nick.trim();const bad=nickError(nick);if(bad)return say(bad);const nk=nick.toLowerCase(),old=ACC.nk;
  if(!free&&wallet.d<NAME_COST)return say('Servono '+NAME_COST+' diamanti: ne hai '+wallet.d+'.');say('Cambio nickname…');
@@ -1747,8 +1758,8 @@ const met=()=>load('mdr-met',[]).filter(m=>m&&cleanId(m.id).length==6);
 function meet(n){const l=n.roster.filter((r,j)=>j!=n.me&&!/^BOT/.test(r.id)).map(r=>({id:r.id,name:r.name}));keep('mdr-met',l.concat(met().filter(m=>!l.some(x=>x.id==m.id))).slice(0,12))}
 
 const REASONS=['Insulti o offese','Molestie o minacce','Contenuti sessuali o rivolti a minori','Nome offensivo','Trucchi','Altro'];
-function report(id,name){const n=NET,j=n?n.roster.findIndex(r=>r.id==id):-1,said=j<0?[]:n.chat.filter(([f])=>f==j).slice(-10).map(([,t])=>t);
- modal('Segnala',box=>{const s=el('select','acc');s.append(new Option('Scegli il motivo',''),...REASONS.map(r=>new Option(r,r)));const t=field('Cosa è successo? (facoltativo)','text',200),m=el('p','st3',said.length?'Alleghiamo i suoi ultimi '+said.length+' messaggi in chat.':'');
+function report(id,name,lines){const n=NET,j=n?n.roster.findIndex(r=>r.id==id):-1,said=lines||(j<0)?lines||[]:n.chat.filter(([f])=>f==j).slice(-10).map(([,t])=>t);
+ modal('Segnala',box=>{const s=el('select','acc');s.append(new Option('Scegli il motivo',''),...REASONS.map(r=>new Option(r,r)));const t=field('Cosa è successo? (facoltativo)','text',200),m=el('p','st3',said.length?(said.length>1?'Alleghiamo i suoi ultimi '+said.length+' messaggi in chat.':'Alleghiamo il suo ultimo messaggio in chat.'):'');
   const b=button('Invia segnalazione',async()=>{if(!s.value){m.textContent='Scegli il motivo.';return}b.disabled=true;m.textContent='Invio…';
    try{const a=await fbToken(),who=(await findById(id).catch(()=>[])).sort((x,y)=>y.seen-x.seen)[0];
     await db('reports/'+a.uid+'_'+Date.now().toString(36),'PUT',{by:a.uid,byname:myName(),id,name:clean(name)||id,uid:who?who.uid:'',why:s.value,text:t.value.trim().slice(0,200),chat:said.join('\n').slice(0,2200),at:stamp},a.token);
@@ -1831,15 +1842,15 @@ setInterval(pushSync,15000);setTimeout(pushSync,4000);
 const iosGuide=box=>box.append(el('p','','Su iPhone e iPad le notifiche funzionano solo se il gioco è nella schermata Home (serve iOS 16.4 o successivo):'),el('p','','1. Tocca Condividi, il quadrato con la freccia in su.'),el('p','','2. Scegli «Aggiungi alla schermata Home».'),el('p','','3. Apri il gioco dalla nuova icona ed entra con il tuo account: lì potrai attivarle.'));
 function pushBox(first){keep('mdr-pushask',1);const s=pushState();modal('Inviti',box=>{const m=el('p','st3');
  const on=button('🔔 Attiva le notifiche',async()=>{on.disabled=true;m.textContent='Un attimo…';let ok=false;try{ok=await pushOn()}catch(e){}if(ok){closeModal();toast('🔔 Notifiche attive')}else{on.disabled=false;m.textContent=pushPerm()=='denied'?'Hai bloccato le notifiche: puoi riattivarle dalle impostazioni '+(APP?'del telefono, alla voce App.':'del browser per questo sito.'):'Non riesco ad attivarle adesso. Riprova più tardi.'}});
- if(s=='on')box.append(el('p','','🔔 Le notifiche sono attive su questo telefono: ti avvisiamo quando un amico ti invita, anche a gioco chiuso.'),button('Spegni le notifiche',async()=>{await pushOff();closeModal();toast('🔕 Notifiche spente')},1));
- else if(s=='off')box.append(el('p','','Vuoi una notifica quando un amico ti invita a giocare, anche se il gioco è chiuso?'),el('p','','La ricevi solo dai tuoi amici. Puoi spegnerla quando vuoi da Impostazioni.'),on,m);
+ if(s=='on')box.append(el('p','','🔔 Le notifiche sono attive su questo telefono: ti avvisiamo quando un amico ti invita o ti scrive, anche a gioco chiuso.'),button('Spegni le notifiche',async()=>{await pushOff();closeModal();toast('🔕 Notifiche spente')},1));
+ else if(s=='off')box.append(el('p','','Vuoi una notifica quando un amico ti invita a giocare o ti scrive, anche se il gioco è chiuso?'),el('p','','La ricevi solo dai tuoi amici. Puoi spegnerla quando vuoi da Impostazioni.'),on,m);
  else if(s=='ios')iosGuide(box);
  else if(s=='denied')box.append(el('p','',APP?'Hai bloccato le notifiche. Per riceverle, consentile dalle impostazioni del telefono, alla voce App, e poi torna qui.':'Hai bloccato le notifiche per questo sito. Per riceverle, consentile dalle impostazioni del browser e poi torna qui.'));
  else box.append(el('p','',(APP?'In questa versione dell\'app le notifiche non sono ancora attive.':'Questo browser non permette le notifiche.')+' Gli inviti li vedi quando apri il gioco.'));
  if(first)box.append(button('Non ora',closeModal,1));else box.append(button('Chiudi',closeModal))})}
 /* la domanda arriva una volta sola, a chi ha un account, quando è fermo sulla home */
 setInterval(()=>{if(!ACC||load('mdr-pushask',0)||!$('game').hidden||$('modal')||$('settings')||$('invite')||$('cover').style.display=='flex')return;const s=pushState();if(s=='off'||s=='ios')pushBox(true)},3000);
-{const st=settings;settings=()=>{const was=$('settings');st();if(was||!ACC)return;const b=$('settings').firstChild,r=el('div','setx');r.append(button('🔔 Notifiche degli inviti',()=>pushBox(),1));b.insertBefore(r,b.lastChild)}}
+{const st=settings;settings=()=>{const was=$('settings');st();if(was||!ACC)return;const b=$('settings').firstChild,r=el('div','setx');r.append(button('🔔 Notifiche degli amici',()=>pushBox(),1));b.insertBefore(r,b.lastChild)}}
 
 /* inviti mandati dalla mia stanza: il tempo che resta e la chiusura */
 const INV={},INVNO={};let invDraw=null;
@@ -1992,6 +2003,70 @@ function botFull(){if(!srvOn())return false;const day=new Date(now()).toISOStrin
 {const t=takeGifts;takeGifts=async()=>{if(!srvOn())return t();if(!$('game').hidden||$('cover').style.display=='flex'||$('modal')||eqBusy()||!await db('gifts/'+ACC.uid))return;
  const r=await pushCall('/eco',{id:opId(),op:'gift'});if(!r.w)return;setWallet(parse(r.w,EMPTY()));if(r.rev){ACC.synced=r.rev;keep('mdr-acc',ACC)}const got=r.got||[],m=r.msgs||[];
  if(got.length||m.length)modal('🎁 Hai un regalo!',box=>{m.forEach(x=>box.appendChild(el('p','',x)));got.forEach(x=>box.appendChild(el('p','','+ '+x)));box.appendChild(button('Grazie!',closeModal))})}}
+
+/* ---- chat con gli amici e chat globale. Si legge dal database, si scrive solo tramite il server (config/chat) ---- */
+const CH=()=>{const q=CFG.chat||{};return{dm:num(q.dm,0,0,1),all:num(q.all,0,0,1),gap:num(q.gap,10,0,600),len:num(q.len,200,20,500),days:num(q.days,30,1,365),hours:num(q.hours,24,1,720),poll:num(q.poll,5,3,60),box:num(q.box,30,15,300)}};
+let DMX={},dmAt=0,CHAT=null;
+const dmN=id=>(DMX[id]||{}).n||0,dmTot=()=>FRIENDS.reduce((s,f)=>s+dmN(f.id),0);
+/* messaggi non letti: una richiesta ogni tanto, solo dalla home */
+async function dmPoll(){dmAt=Date.now();if(!ACC||!CH().dm||document.hidden||!$('game').hidden)return;
+ try{const j=await db('dmx/'+ACC.uid)||{},was=DMX;DMX={};
+  Object.entries(j).forEach(([uid,m])=>{const id=cleanId(m.id);if(!isFriend(id)||isBlocked(id))return;DMX[id]={uid,n:Math.max(1,Math.min(99,+m.n||1)),at:+m.at||0};
+   const f=FRIENDS.find(x=>x.id==id);if(DMX[id].at>((was[id]||{}).at||0)&&!(CHAT&&CHAT.id==id))toast('💬 '+f.name+' ti ha scritto · tocca',()=>openChat(f),true)});
+  chatBadges()}catch(e){console.warn('messaggi:',e.message)}}
+setInterval(()=>{if(Date.now()-dmAt>=CH().box*1000)dmPoll()},1000);setTimeout(dmPoll,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dmPoll()});
+/* home: pulsante della chat globale e numero dei messaggi non letti sopra «Amici» */
+const gBtn=button('💬 Chat',()=>openChat()),dBtn=button('',()=>friendsMenu());gBtn.id='gchat';dBtn.id='dmb';
+{const l=lobby;lobby=up=>{l(up);const st=$('stage');if(gBtn.parentNode!=st)st.append(gBtn,dBtn);put(gBtn,up?[262,36,292,84]:[52,112,174,56]);put(dBtn,up?[448,752,76,76]:[288,322,56,56]);gBtn.style.fontSize=(up?38:25)+'px';dBtn.style.fontSize=(up?40:29)+'px';chatBadges()}}
+function chatBadges(){const n=ACC&&CH().dm?dmTot():0;gBtn.hidden=!CH().all;dBtn.hidden=!n;dBtn.textContent=n>99?'99+':n;dBtn.setAttribute('aria-label',n+' messaggi non letti');
+ document.querySelectorAll('.fch').forEach(e=>{const k=dmN(e.dataset.id);e.textContent='💬'+(k?' '+k:'');e.classList.toggle('new',!!k)})}
+{const a=applyConfig;applyConfig=(...x)=>{a(...x);chatBadges()}}fit();
+
+function closeChat(){if(!CHAT)return;clearInterval(CHAT.iv);CHAT.box.remove();CHAT=null}
+async function openChat(f){closeChat();if($('toast'))$('toast').style.display='none';const C=CH(),me=ACC?ACC.uid:'',box=el('div'),st=el('p','cst'),ms=el('div','cms'),form=el('form'),inp=el('input'),send=el('button','','Invia'),more=button('⋯',()=>person(f.id,f.name),1);
+ const c=CHAT={id:f?f.id:'',box,uid:'',m:{},n:0,busy:false,iv:0};box.id='chatbox';more.setAttribute('aria-label','Altro');
+ const head=el('header'),x=button('✕',closeChat,1);x.setAttribute('aria-label','Chiudi');head.append(el('b','',f?'💬 '+f.name:'💬 Chat globale'),...(f?[more]:[]),x);
+ inp.maxLength=C.len;inp.autocomplete='off';inp.placeholder='Messaggio…';form.append(inp,send);const inn=el('div','cin');inn.append(head,ms,st,form);box.append(inn);document.body.append(box);chatFit();
+ const say=t=>{st.textContent=t||''},alive=()=>CHAT==c;
+ if(!f&&!ACC)form.replaceWith(button('Per scrivere serve un account',needAccount));
+ const lock=()=>{const b=banLeft();inp.disabled=send.disabled=!!b;if(b)inp.placeholder='Chat bloccata: ancora '+span_(b)};lock();
+ const said=id=>Object.values(c.m).filter(m=>f?m.u!=me:m.i==id).slice(-10).map(m=>String(m.t));
+ /* tocco su un nome: amico, invito, segnala, blocca */
+ const person=(id,name)=>modal(name,b=>{
+  if(isFriend(id)){if(f)b.append(button('🎲 Invita a giocare',()=>{closeModal();closeChat();hostRoom({id,name})}))}
+  else b.append(button('➕ Aggiungi agli amici',async()=>{closeModal();say('Invio la richiesta…');try{const r=(await findById(id)).sort((p,q)=>q.seen-p.seen)[0];r?await sendRequest(r,say):say('Non trovo '+name+' nell\'elenco.')}catch(e){say('Richiesta non inviata.')}}));
+  b.append(button('🚩 Segnala',()=>report(id,name,said(id)),1),button('⛔ Blocca',()=>{askBlock(id,name);if(isBlocked(id)){closeModal();if(f){closeChat();$('flist')&&friendsMenu()}else draw()}},1),button('Annulla',closeModal,1))});
+ const draw=()=>{const end=ms.scrollHeight-ms.scrollTop-ms.clientHeight<60,lim=now()-(f?C.days*864e5:C.hours*36e5),l=Object.entries(c.m).sort(([a],[b])=>a<b?-1:1).map(([,m])=>m).filter(m=>m&&+m.at>lim&&!(m.i&&isBlocked(m.i)));let day='';ms.textContent='';
+  l.forEach(m=>{const d=new Date(+m.at),dd=d.toDateString(),mine_=m.u==me;if(dd!=day){day=dd;ms.append(el('div','cday',dd==new Date().toDateString()?'Oggi':d.toLocaleDateString('it',{day:'numeric',month:'long'})))}
+   const e=el('div','cm'+(mine_?' me':''));if(!f&&!mine_){const n=button(clean(m.n)||'Pirata',()=>person(cleanId(m.i),clean(m.n)||'Pirata'),1);n.className='cnm';e.append(n)}
+   e.append(el('span','',String(m.t).slice(0,500)),el('small','',d.toLocaleTimeString('it',{hour:'2-digit',minute:'2-digit'})));ms.append(e)});
+  if(!l.length)ms.append(el('p','cst',f?'Scrivi il primo messaggio a '+f.name+'.':'Ancora nessun messaggio. Rompi il ghiaccio!'));
+  if(end||c.n<2)ms.scrollTop=1e7};
+ const path=()=>f?'dm/'+[me,c.uid].sort().join('_'):'gchat';
+ const pull=async()=>{if(c.busy||!alive()||document.hidden)return;c.busy=true;
+  try{const a=await fbToken(),keys=Object.keys(c.m).sort(),last=c.n%12?keys[keys.length-1]:'',j=await fbJson(FB.db+'/'+path()+'.json?'+new URLSearchParams({auth:a.token,orderBy:'"$key"',limitToLast:'100',...(last?{startAt:JSON.stringify(last)}:{})}))||{};if(!alive())return;
+   const fresh=Object.entries(j).filter(([k])=>!c.m[k]),was=keys.length;c.m=last?{...c.m,...j}:j;c.n++;if(fresh.length||c.n==1||!last&&Object.keys(j).length!=was)draw();
+   if(f&&(dmN(f.id)||c.n>1&&fresh.some(([,m])=>m.u!=me))){delete DMX[f.id];chatBadges();db('dmx/'+me+'/'+c.uid,'DELETE').catch(()=>{})}}
+  catch(e){if(alive()&&!c.n){ms.textContent='';ms.append(el('p','cst',/Permission/i.test(e.message)?'La chat non è ancora attiva.':'Non riesco a leggere i messaggi: controlla la connessione.'))}}finally{c.busy=false}};
+ form.onsubmit=async e=>{e.preventDefault();const text=inp.value.trim();if(!text||send.disabled)return;
+  if(rude(text)){inp.value='';say(strike());return lock()}
+  send.disabled=true;say('');try{const r=await pushCall('/chat',f?{op:'dm',to:c.uid,text}:{op:'all',text});if(!alive())return;inp.value='';c.m[r.k]=r.m;draw();ms.scrollTop=1e7}
+  catch(x){if(alive())say(x.status==404?'La chat non è ancora attiva.':x.status?'Non inviato: '+x.message+'.':'Non inviato: controlla la connessione.')}
+  if(alive()){send.disabled=false;lock();inp.focus()}};
+ ms.append(el('p','cst','Carico…'));
+ if(f){c.uid=(DMX[f.id]||{}).uid||(status[f.id]||{}).uid||'';if(!c.uid)try{const r=(await findById(f.id)).sort((p,q)=>q.seen-p.seen)[0];c.uid=r?r.uid:''}catch(e){}if(!alive())return;
+  if(!c.uid){ms.textContent='';ms.append(el('p','cst','Non trovo '+f.name+' nell\'elenco dei giocatori.'));inp.disabled=send.disabled=true;return}}
+ pull();c.iv=setInterval(pull,C.poll*1000)}
+/* con la tastiera aperta la chat occupa solo lo spazio che resta */
+function chatFit(){const b=$('chatbox'),v=window.visualViewport;if(!b)return;b.style.top=(v?v.offsetTop:0)+'px';b.style.height=(v?v.height:innerHeight)+'px';const m=b.querySelector('.cms');if(m&&document.activeElement&&b.contains(document.activeElement))m.scrollTop=1e7}
+addEventListener('resize',chatFit);if(window.visualViewport){visualViewport.addEventListener('resize',chatFit);visualViewport.addEventListener('scroll',chatFit)}
+{const g=gameStarted,t=toMenu,h=hostRoom,j=joinRoom;gameStarted=()=>{closeChat();g()};toMenu=()=>{closeChat();t()};hostRoom=(...a)=>{closeChat();h(...a)};joinRoom=(...a)=>{closeChat();j(...a)}}
+/* apertura dalla notifica */
+function openDm(id,name){id=cleanId(id);if(!ACC||id.length!=6||!$('game').hidden)return;if(!isFriend(id))return;closeModal();openChat({id,name:clean((FRIENDS.find(f=>f.id==id)||{}).name||name)})}
+if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{const m=e.data||{};if(m.t=='dm')openDm(m.id,m.name)});
+{const q=new URLSearchParams(location.search);if(q.get('chat')){setTimeout(()=>openDm(q.get('chat'),q.get('da')),1200);history.replaceState(null,'',location.pathname)}}
+if(APP&&pushCan()){const N=plug('PushNotifications');N.createChannel({id:'messaggi',name:'Messaggi degli amici',importance:4,vibration:true}).catch(()=>{});
+ N.addListener('pushNotificationActionPerformed',a=>{const d=a.notification&&a.notification.data||{};if(d.dm)setTimeout(()=>openDm(d.dm,d.name),700)})}
 
 /* ---- installazione come app ---- */
 $('cog').onclick=settings;
