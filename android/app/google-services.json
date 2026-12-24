@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "308392677367",
+    "firebase_url": "https://mar-dei-relitti-default-rtdb.europe-west1.firebasedatabase.app",
+    "project_id": "mar-dei-relitti",
+    "storage_bucket": "mar-dei-relitti.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:308392677367:android:8cbe1b46fbe50d49bd68f2",
+        "android_client_info": {
+          "package_name": "com.mardeirelitti.gioco"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCwfDhVCQriSBYaqaUJ3M2Ov97JjuzjNNY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -467,25 +467,25 @@ try{Object.assign(wallet,JSON.parse(localStorage.getItem('mdr-wallet'))||{})}cat
 /* acquisti fatti con il vecchio negozio: stesso bonus nei nuovi livelli */
 if(wallet.v!=2){const u=wallet.upg||(wallet.upg={});if(u.cannoni)u.cannoni=u.cannoni*2-1;if(u.vele)u.vele*=2;wallet.v=2}
 const perks=()=>Object.fromEntries(UPG.map(u=>{const l=(wallet.upg||{})[u.id]||0;return[u.id,l?u.bonus[l-1]:0]}));
-function save(){try{localStorage.setItem('mdr-wallet',JSON.stringify(wallet))}catch(e){}showWallet();typeof onWalletSave=='function'&&onWalletSave()}
+function save(why,x){try{localStorage.setItem('mdr-wallet',JSON.stringify(wallet))}catch(e){}showWallet();typeof onWalletSave=='function'&&onWalletSave(why,x)}
 function showWallet(){$('wallet').innerHTML=mini('oro')+' <b>'+wallet.o+'</b> ori · 💎 <b>'+wallet.d+'</b> diamanti · vittorie <b>'+wallet.wins+'</b>'}
 const bonus=(p,k)=>p.upg&&p.upg[k]||0;
 const price=(o,d)=>mini('oro')+o+(d?' 💎'+d:'');
 function premio(p){
  if(NET)return netPrize(p);
  if(p.ai||p.i!=0||humans!=1)return humans>1?'<p><small>In più persone sullo stesso telefono non si vincono ori e diamanti.</small></p>':'';
- const o=WIN.base+WIN.per*(P.length-2),d=WIN.d;wallet.o+=o;wallet.d+=d;wallet.wins++;save();return'<p style="font-size:22px">+'+o+' '+mini('oro')+' ori · +'+d+' 💎 diamanti</p>'}
+ const o=WIN.base+WIN.per*(P.length-2),d=WIN.d;wallet.o+=o;wallet.d+=d;wallet.wins++;save('bot');return'<p style="font-size:22px">+'+o+' '+mini('oro')+' ori · +'+d+' 💎 diamanti</p>'}
 function shop(){
  const c=show('<h1 class="sr">Cantiere navale</h1><img class="shopimg" src="img/cantiere.webp" alt="Cantiere navale"><p>'+mini('oro')+' '+wallet.o+' · 💎 '+wallet.d+'</p>');
  c.classList.add('shopc');
  const item=(pic,title,info,label,on,fn)=>{const e=document.createElement('div');e.className='item';if(pic)e.appendChild(pic);const t=document.createElement('div');t.innerHTML='<b>'+title+'</b><br><small>'+info+'</small>';e.appendChild(t);const b=document.createElement('button');b.innerHTML=label;b.disabled=!on;b.onclick=fn;e.appendChild(b);c.appendChild(e)};
- const buy=(o,d,fn)=>()=>{wallet.o-=o;wallet.d-=d;fn();save();const y=c.scrollTop;shop();c.scrollTop=y};
+ const buy=(o,d,fn,why,x)=>()=>{wallet.o-=o;wallet.d-=d;fn();save(why,x);const y=c.scrollTop;shop();c.scrollTop=y};
  const can=(o,d)=>wallet.o>=o&&wallet.d>=d;
  SHIPS.filter(h=>h.on!==false||wallet.ships.includes(h.id)).sort((a,b)=>a.o-b.o).forEach(h=>{const pic=document.createElement('canvas');pic.width=pic.height=192;const px=pic.getContext('2d');px.save();const sg=px.createRadialGradient(96,152,6,96,160,100);sg.addColorStop(0,'#4fc0de');sg.addColorStop(.7,'#1b82a8');sg.addColorStop(1,'#0e5d82');px.fillStyle=sg;px.beginPath();px.ellipse(96,162,92,28,0,0,7);px.fill();px.strokeStyle='#ffffffaa';px.lineWidth=2.5;px.stroke();px.strokeStyle='#ffffff77';[[52,156,15],[126,150,13],[150,168,11],[36,168,11]].forEach(([a,b,r])=>{px.beginPath();px.arc(a,b,r,Math.PI*1.1,Math.PI*1.9);px.stroke()});px.restore();px.drawImage(shipSprite(COL[0],h.id),0,0);
   const own=wallet.ships.includes(h.id),used=wallet.ship==h.id;
-  item(pic,h.name,own?'Nella tua flotta':price(h.o,h.d),used?'In uso':own?'Usa':'Compra',!used&&(own||can(h.o,h.d)),buy(own?0:h.o,own?0:h.d,()=>{if(!own){wallet.ships.push(h.id);typeof stat=='function'&&stat('ship_'+h.id)}wallet.ship=h.id}))});
+  item(pic,h.name,own?'Nella tua flotta':price(h.o,h.d),used?'In uso':own?'Usa':'Compra',!used&&(own||can(h.o,h.d)),buy(own?0:h.o,own?0:h.d,()=>{if(!own){wallet.ships.push(h.id);typeof stat=='function'&&stat('ship_'+h.id)}wallet.ship=h.id},'nave',h.name))});
  UPG.forEach(u=>{const l=wallet.upg[u.id]||0,next=u.cost[l],max=u.cost.length;
-  item(null,u.title+' '+l+'/'+max,(next?'Prossimo: <b>'+u.names[l]+'</b><br>'+u.info(l)+'<br>'+price(...next):u.names[max-1]+'<br>'+u.info(max-1)),next?'Compra':'Al massimo',next&&can(...next),next&&buy(...next,()=>wallet.upg[u.id]=l+1))});
+  item(null,u.title+' '+l+'/'+max,(next?'Prossimo: <b>'+u.names[l]+'</b><br>'+u.info(l)+'<br>'+price(...next):u.names[max-1]+'<br>'+u.info(max-1)),next?'Compra':'Al massimo',next&&can(...next),next&&buy(...next,()=>wallet.upg[u.id]=l+1,'pot',u.names[l]))});
  const x=document.createElement('button');x.textContent='Chiudi';x.className='alt';x.onclick=hide;c.appendChild(x)
 }
 /* ---- animazioni ---- */
@@ -1476,11 +1476,18 @@ function tidy(w){w=Object.assign(EMPTY(),w||{});w.o=num(w.o,0);w.d=num(w.d,0);w.
  w.ships=[...new Set(['base',...(Array.isArray(w.ships)?w.ships:[])])].filter(id=>SHIPS.some(h=>h.id==id));if(!w.ships.includes(w.ship))w.ship='base';
  const u={};UPG.forEach(x=>{const l=num((w.upg||{})[x.id],0,0,DEF.upg[x.id].length);if(l)u[x.id]=l});w.upg=u;w.gifts=(Array.isArray(w.gifts)?w.gifts:[]).slice(-60);return w}
 const parse=(s,d)=>{try{return JSON.parse(s)||d}catch(e){return d}};
-const setWallet=w=>{wallet=tidy(w);keep('mdr-wallet',wallet);showWallet()};
+/* registro: ogni cambio di ori, diamanti, navi e potenziamenti, con motivo e saldo (wlog/uid, lo leggono solo i creatori) */
+const snap=()=>({o:wallet.o,d:wallet.d,s:wallet.ships.length,u:JSON.stringify(wallet.upg||{})});
+let LW=snap(),logN=0;
+function wlog(k,x){const a=LW,b=LW=snap();if(!ACC||a.o==b.o&&a.d==b.d&&a.s==b.s&&a.u==b.u)return;
+ const q=load('mdr-wq',[]);q.push({id:Date.now().toString(36)+(logN++%1296).toString(36).padStart(2,'0')+Math.random().toString(36).slice(2,5),k:k||'altro',o:b.o-a.o,d:b.d-a.d,bo:b.o,bd:b.d,...(x?{x:String(x).slice(0,200)}:{})});keep('mdr-wq',q.slice(-200))}
+async function sendLog(){const q=load('mdr-wq',[]);if(!q.length)return;const m={};q.forEach(({id,...e})=>m[id]={...e,at:stamp});
+ try{await db('wlog/'+ACC.uid,'PATCH',m);keep('mdr-wq',load('mdr-wq',[]).filter(e=>!m[e.id]))}catch(e){console.warn('registro:',e.message)}}
+const setWallet=w=>{wallet=tidy(w);LW=snap();keep('mdr-wallet',wallet);showWallet()};
 let pushT=0;
-function onWalletSave(){if(!ACC)return;ACC.dirty=true;keep('mdr-acc',ACC);clearTimeout(pushT);pushT=setTimeout(pushAccount,800)}
+function onWalletSave(why,x){wlog(why,x);if(!ACC)return;ACC.dirty=true;keep('mdr-acc',ACC);clearTimeout(pushT);pushT=setTimeout(pushAccount,800)}
 async function pushAccount(){if(!ACC)return false;const rev=Date.now(),w=JSON.stringify(wallet),f=JSON.stringify(FRIENDS);
- try{await db('accounts/'+ACC.uid,'PATCH',{w,f,rev,seen:stamp});Object.assign(ACC,{synced:rev,fsent:f,dirty:JSON.stringify(wallet)!=w});keep('mdr-acc',ACC);return true}catch(e){console.warn('salvataggio:',e.message);return false}}
+ try{await db('accounts/'+ACC.uid,'PATCH',{w,f,rev,seen:stamp,...(ACC.fa?{fa:ACC.fa}:{})});Object.assign(ACC,{synced:rev,fsent:f,dirty:JSON.stringify(wallet)!=w});keep('mdr-acc',ACC);await sendLog();return true}catch(e){console.warn('salvataggio:',e.message);return false}}
 
 /* ---- allineamento con il server ---- */
 let syncing=false,synced_=0;
@@ -1496,12 +1503,14 @@ async function sync(){if(syncing||document.hidden)return;const known=ACC||ME.sav
    const r=await db('accounts/'+ACC.uid);
    if(!r)return logout('Il tuo account non esiste più.');
    const changed=r.rev!=ACC.synced;
-   if(changed&&$('game').hidden){setWallet(parse(r.w,EMPTY()));FRIENDS=parse(r.f,[]);keep('mdr-friends',FRIENDS);Object.assign(ACC,{synced:r.rev,fsent:JSON.stringify(FRIENDS),dirty:false,nick:r.nick,nk:r.nk});keep('mdr-acc',ACC)}
+   const fix=r.fx&&r.fx!=ACC.fa; /* correzione dei creatori: finché non la si riceve, il server rifiuta i salvataggi */
+   if(changed&&$('game').hidden){setWallet(parse(r.w,EMPTY()));keep('mdr-wq',[]);FRIENDS=parse(r.f,[]);keep('mdr-friends',FRIENDS);Object.assign(ACC,{synced:r.rev,fsent:JSON.stringify(FRIENDS),dirty:false,nick:r.nick,nk:r.nk});if(fix)Object.assign(ACC,{fa:r.fx,fm:r.fm||'',dirty:true});keep('mdr-acc',ACC);if(fix)await pushAccount()}
    if(!changed&&(ACC.dirty||JSON.stringify(FRIENDS)!=ACC.fsent))await pushAccount();else if(first)await db('accounts/'+ACC.uid+'/seen','PUT',stamp);
-   await takeGifts();
+   fixNotice();await takeGifts();
    if(flags.rename&&$('game').hidden&&!$('modal'))renameBox(true)}
  }catch(e){console.warn('sincronizzazione:',e.message)}finally{syncing=false}}
 
+function fixNotice(){if(!ACC.fm||!$('game').hidden||$('cover').style.display=='flex'||$('modal'))return;const t=String(ACC.fm);ACC.fm='';keep('mdr-acc',ACC);modal('📜 Avviso sul tuo account',box=>box.append(el('p','',t),button('Ho letto',closeModal)))}
 async function takeGifts(){if(!ACC||!$('game').hidden||$('cover').style.display=='flex'||$('modal'))return;
  const all=await db('gifts/'+ACC.uid);if(!all)return;const got=[],msgs_=[];
  for(const[id,g]of Object.entries(all)){if(wallet.gifts.includes(id))continue;wallet.gifts.push(id);
@@ -1509,7 +1518,7 @@ async function takeGifts(){if(!ACC||!$('game').hidden||$('cover').style.display=
   Object.keys(g.ships||{}).forEach(s=>{const h=SHIPS.find(x=>x.id==s);if(h&&!wallet.ships.includes(s)){wallet.ships.push(s);got.push('nave '+h.name)}});
   UPG.forEach(u=>{const l=num((g.upg||{})[u.id],0,0,u.cost.length);if(l>(wallet.upg[u.id]||0)){wallet.upg[u.id]=l;got.push(u.title+': '+u.names[l-1])}});
   if(g.msg)msgs_.push(String(g.msg).slice(0,200))}
- setWallet(wallet);ACC.dirty=true;if(!await pushAccount())return;
+ wlog('regalo',got.join(', '));setWallet(wallet);ACC.dirty=true;if(!await pushAccount())return;
  for(const id of Object.keys(all))await db('gifts/'+ACC.uid+'/'+id,'DELETE').catch(()=>{});
  if(got.length||msgs_.length)modal('🎁 Hai un regalo!',box=>{msgs_.forEach(m=>box.appendChild(el('p','',m)));got.forEach(t=>box.appendChild(el('p','','+ '+t)));box.appendChild(button('Grazie!',closeModal))})}
 
@@ -1523,7 +1532,7 @@ async function pullBan(uid){try{const r=await db('bans/'+uid),m=load('mdr-mod',{
 /* ---- accesso ---- */
 function signedIn(r,email,acc){ /* r = risposta di Firebase; si salva tutto e si riapre la pagina pulita */
  keep('mdr-fb',r.refreshToken);
- keep('mdr-acc',{uid:r.localId,nick:acc.nick,nk:acc.nk,email,synced:acc.rev,fsent:acc.f||'[]',dirty:false});
+ keep('mdr-acc',{uid:r.localId,nick:acc.nick,nk:acc.nk,email,synced:acc.rev,fsent:acc.f||'[]',dirty:!!acc.fx&&acc.fa!=acc.fx,...(acc.fx?{fa:acc.fx}:{}),...(acc.fx&&acc.fa!=acc.fx?{fm:acc.fm||''}:{})});keep('mdr-wq',[]);
  keep('mdr-me',{id:cleanId(acc.id),name:acc.nick,saved:true});keep('mdr-wallet',tidy(parse(acc.w,EMPTY())));keep('mdr-friends',parse(acc.f,[]));keep('mdr-sent',{});
  location.reload()}
 async function createAccount(r,email,nick,pw){const uid=r.localId,t=r.idToken,nk=nick.toLowerCase(),rev=Date.now();
@@ -1576,7 +1585,7 @@ async function deleteAccount(pw,say){try{const r=await idp('signInWithPassword',
 /* scaduti i 30 giorni, quando il giocatore rientra l'account sparisce davvero (con il suo stesso accesso) */
 async function purgeSelf(r,d){const t=r.idToken,uid=r.localId;
  const g=await db('gifts/'+uid,'GET',undefined,t).catch(()=>null);for(const id of Object.keys(g||{}))await db('gifts/'+uid+'/'+id,'DELETE',undefined,t).catch(()=>{});
- for(const p of[d.nk?'nicks/'+d.nk:'','players/'+uid,'accounts/'+uid,'deleted/'+uid])if(p)await db(p,'DELETE',undefined,t).catch(()=>{});
+ for(const p of[d.nk?'nicks/'+d.nk:'','players/'+uid,'accounts/'+uid,'wlog/'+uid,'deleted/'+uid])if(p)await db(p,'DELETE',undefined,t).catch(()=>{});
  await idp('delete',{idToken:t}).catch(()=>{})}
 async function rename(nick,pw,free,say){nick=nick.trim();const bad=nickError(nick);if(bad)return say(bad);const nk=nick.toLowerCase(),old=ACC.nk;
  if(!free&&wallet.d<NAME_COST)return say('Servono '+NAME_COST+' diamanti: ne hai '+wallet.d+'.');say('Cambio nickname…');
@@ -1586,9 +1595,10 @@ async function rename(nick,pw,free,say){nick=nick.trim();const bad=nickError(nic
   await db('accounts/'+ACC.uid,'PATCH',{nick,nk},r.idToken);
   if(nk!=old)await db('nicks/'+old,'DELETE',undefined,r.idToken).catch(()=>{});
   ACC.nick=nick;ACC.nk=nk;keep('mdr-acc',ACC);ME.name=nick;keep('mdr-me',ME);
-  if(!free){wallet.d-=NAME_COST;save()}if(free){await db('flags/'+ACC.uid+'/rename','DELETE');delete FLAGS.rename}
+  if(!free){wallet.d-=NAME_COST;save('nick')}if(free){await db('flags/'+ACC.uid+'/rename','DELETE');delete FLAGS.rename}
   publish();closeModal();toast('Ora ti chiami '+nick)}catch(e){say(errore(e))}}
 function renameBox(forced){modal(forced?'Cambia nickname':'✏️ Nuovo nickname',box=>{const n=field('Nuovo nickname','text',14),p=field('La tua password','password',64,'current-password'),m=el('p','st3',forced?'Il moderatore ti chiede di scegliere un altro nickname.':NAME_COST?'Costa '+NAME_COST+' diamanti.':''),say=t=>m.textContent=t;
+ if(forced&&typeof FLAGS.rename=='string')box.append(el('p','','«'+FLAGS.rename+'»'));
  box.append(m,n,p,button('Conferma',()=>rename(n.value,p.value,forced,say)));if(!forced)box.appendChild(button('Annulla',closeModal,1))})}
 
 function accountMenu(tab){
@@ -1747,7 +1757,7 @@ function netPrize(p){const n=NET;if(!n||p.i!=n.me||!n.roster.some((r,j)=>j!=n.me
  const rnd_=matchMode()=='random',o=rnd_?WIN.ro:WIN.fo,d=rnd_?WIN.rd:WIN.fd,day=new Date(now()).toISOString().slice(0,10);let c=load('mdr-prz',{});if(c.day!=day)c={day,n:0};
  wallet.wins++;if(!o&&!d){save();return''}
  if(c.n>=WIN.max){save();return'<p><small>Hai già ricevuto i premi di '+WIN.max+' vittorie online oggi: domani si ricomincia.</small></p>'}
- c.n++;keep('mdr-prz',c);wallet.o+=o;wallet.d+=d;save();return'<p style="font-size:22px">+'+o+' '+mini('oro')+' ori'+(d?' · +'+d+' 💎 diamanti':'')+'</p>'}
+ c.n++;keep('mdr-prz',c);wallet.o+=o;wallet.d+=d;save('online');return'<p style="font-size:22px">+'+o+' '+mini('oro')+' ori'+(d?' · +'+d+' 💎 diamanti':'')+'</p>'}
 
 /* prima partita guidata: fumetti sopra il gioco vero; finché sono aperti il tempo del turno non scorre */
 const TUT=[['hand','La tua missione','Raccogli le carte scritte qui: è segreta. Sotto vedi quelle che hai già in mano.'],
@@ -1900,7 +1910,7 @@ const adLeft=()=>APP&&PUBB.rew&&(PUBB.ro||PUBB.rd)?Math.max(0,PUBB.rmax-adSt().r
 async function adReward(b){if(AD.busy)return;b.disabled=true;b.textContent='Un attimo…';let ok=false;
  try{if(!await adStart())throw Error(AD.why||'servizio non avviato');await plug('AdMob').prepareRewardVideoAd(adOpt(PUBB.idR,'5224354917'));
   ok=await adShow(()=>plug('AdMob').showRewardVideoAd().catch(e=>{if(e.code!='REWARDED_AD_CANCELLED')throw e})); /* chiuso prima della fine: non è un errore */
-  if(ok){wallet.o+=PUBB.ro;wallet.d+=PUBB.rd;save();adSave({r:adSt().r+1});toast('🎁 '+adPrize())}else toast('Il premio arriva guardando il video fino alla fine')}
+  if(ok){wallet.o+=PUBB.ro;wallet.d+=PUBB.rd;save('video');adSave({r:adSt().r+1});toast('🎁 '+adPrize())}else toast('Il premio arriva guardando il video fino alla fine')}
  catch(e){console.warn('video:',e.code||'',e.message);toast('Nessun video disponibile adesso. Riprova più tardi.'+(PUBB.idR?'':' (Prova: '+(e.message||e.code||'errore')+')'))}
  if(b.isConnected)shop()}
 const adPrize=()=>[PUBB.ro?'+'+PUBB.ro+' ori':'',PUBB.rd?'+'+PUBB.rd+(PUBB.rd==1?' diamante':' diamanti'):''].filter(Boolean).join(' e ');
