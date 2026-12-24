@@ -16,7 +16,7 @@ android {
         versionCode((System.getenv('VERSION_CODE') ?: '1') as Integer)
         versionName "1.0." + (System.getenv('VERSION_CODE') ?: '1')
         // senza ADMOB_APP_ID si usa il codice di prova pubblico di Google
-        manifestPlaceholders = [admobAppId: System.getenv('ADMOB_APP_ID') ?: 'ca-app-pub-3940256099942544~3347511713']
+        manifestPlaceholders = [admobAppId: System.getenv('ADMOB_APP_ID') ?: 'ca-app-pub-6725249529695725~9504794118']
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -25,6 +25,13 @@ android {
         }
     }
     signingConfigs {
+        /* solo per l'app di prova: firma sempre uguale, cosi' le nuove versioni si installano sopra. NON e' quella del Play Store */
+        prova {
+            storeFile file('prova.keystore')
+            storePassword 'mdrprova'
+            keyAlias 'prova'
+            keyPassword 'mdrprova'
+        }
         release {
             if (System.getenv('KEYSTORE_FILE')) {
                 storeFile file(System.getenv('KEYSTORE_FILE'))
@@ -35,6 +42,7 @@ android {
         }
     }
     buildTypes {
+        debug { signingConfig signingConfigs.prova }
         release {
             if (System.getenv('KEYSTORE_FILE')) signingConfig signingConfigs.release
             minifyEnabled true

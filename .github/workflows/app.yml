@@ -5,6 +5,7 @@ jobs:
   crea:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions: { contents: write }
     env: { VERSION_CODE: '${{ github.run_number }}' }
     steps:
       - uses: actions/checkout@v4
@@ -30,3 +31,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: prova, path: prova/esito }
+      # link fisso per scaricare l'ultima versione di prova: si aggiorna solo se le prove sopra sono riuscite
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          N="App di prova, versione $VERSION_CODE. Non e' quella del Play Store."
+          gh release view prova >/dev/null 2>&1 && gh release edit prova --notes "$N" || gh release create prova --prerelease --target app --title "Mar dei Relitti - app di prova" --notes "$N"
+          gh release upload prova out/mar-dei-relitti-prova.apk --clobber
