@@ -23,7 +23,7 @@
      ".validate": "newData.isNumber()"
     },
     "cups": {
-     ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000"
+     ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && (root.child('config').child('srv').child('on').val() == 1 ? (newData.val() == 0 || newData.val() == data.val() || newData.val() == root.child('accounts').child($uid).child('c').val()) : true)"
     },
     "$other": {
      ".validate": false
@@ -101,7 +101,7 @@
    ".read": "auth != null && (root.child('admins').child(auth.uid).val() === true || root.child('mods').child(auth.uid).val() === true)",
    "$uid": {
     ".read": "auth != null && auth.uid == $uid",
-    ".write": "auth != null && ((auth.uid == $uid && auth.token.email != null && (!data.child('fx').exists() || !newData.exists() || (newData.child('fa').val() == data.child('fx').val() && newData.child('fx').val() == data.child('fx').val()))) || root.child('admins').child(auth.uid).val() === true)",
+    ".write": "auth != null && ((auth.uid == $uid && auth.token.email != null && (!data.child('fx').exists() || !newData.exists() || (newData.child('fa').val() == data.child('fx').val() && newData.child('fx').val() == data.child('fx').val())) && (!newData.exists() || (newData.child('c').val() == data.child('c').val() && (root.child('config').child('srv').child('on').val() == 1 ? newData.child('w').val() == data.child('w').val() : true)))) || root.child('admins').child(auth.uid).val() === true)",
     ".validate": "newData.hasChildren(['id','nick','nk'])",
     "nick": {
      ".validate": "newData.isString() && newData.val().length <= 14"
@@ -125,7 +125,7 @@
    "$uid": {
     ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || (auth.uid == $uid && !newData.exists() && root.child('deleted').child($uid).child('until').val() <= now))",
     "$id": {
-     ".write": "auth != null && auth.uid == $uid && auth.token.email != null && newData.exists() && !newData.child('un').exists() && !newData.child('by').exists() && (!data.exists() || (data.child('k').val() == newData.child('k').val() && data.child('o').val() == newData.child('o').val() && data.child('d').val() == newData.child('d').val() && data.child('bo').val() == newData.child('bo').val() && data.child('bd').val() == newData.child('bd').val()))",
+     ".write": "auth != null && auth.uid == $uid && !(root.child('config').child('srv').child('on').val() == 1) && auth.token.email != null && newData.exists() && !newData.child('un').exists() && !newData.child('by').exists() && (!data.exists() || (data.child('k').val() == newData.child('k').val() && data.child('o').val() == newData.child('o').val() && data.child('d').val() == newData.child('d').val() && data.child('bo').val() == newData.child('bo').val() && data.child('bd').val() == newData.child('bd').val()))",
      ".validate": "newData.hasChildren(['k','o','d','bo','bd','at']) && $id.length <= 20",
      "k": {
       ".validate": "newData.isString() && newData.val().length <= 12"
