@@ -5,7 +5,7 @@ sh('adb forward tcp:9333 localabstract:webview_devtools_remote_'+sh('adb shell p
 const l=await(await fetch('http://127.0.0.1:9333/json')).json(),p=l.find(x=>x.type=='page'&&/localhost/.test(x.url));const w=new WebSocket(p.webSocketDebuggerUrl);await new Promise(r=>w.onopen=r);
 let n=0;const att={};w.onmessage=m=>{const d=JSON.parse(m.data);att[d.id]&&att[d.id](d.result)};
 const js=(e,ms=60000)=>Promise.race([new Promise(r=>{const i=++n;att[i]=x=>r(x.exceptionDetails?'ERRORE '+(x.exceptionDetails.exception?.description||''):x.result.value);w.send(JSON.stringify({id:i,method:'Runtime.evaluate',params:{expression:e,awaitPromise:true,returnByValue:true}}))}),nap(ms).then(()=>'tempo scaduto')]);
-dice('impostazioni',await js('JSON.stringify(PUBB)+" pronto:"+AD.ready+" motivo:"+(AD.why||"")'));
+dice('impostazioni',await js('"versione "+APPV+" "+JSON.stringify(PUBB)+" pronto:"+AD.ready+" motivo:"+(AD.why||"")'));
 dice('avvio',await js('(async()=>{PUBB.rew=1;closeModal();welcomeOn=false;hide();shop();return (await adStart())+" "+(AD.why||"")})()'));
 await js('window.prima=wallet.o;window.dopo="in corso";(()=>{const b=[...document.querySelectorAll(".shopc .item button")][0];adReward(b).then(()=>dopo="finito")})();1');
 let s='';for(let i=0;i<14;i++){await nap(3000);const a=sh('adb shell dumpsys activity activities | grep -m1 topResumedActivity').match(/\/([\w.]+)/);s+=' '+(a?a[1].split('.').pop():'?');if(i==4)sh('adb exec-out screencap -p > prova/esito/6_video.png');if(/AdActivity/.test(s)&&i==12)sh('adb shell input keyevent 4')}

@@ -195,6 +195,7 @@ main{max-width:none;padding:8px}main>h1{display:none}
  .hgbox{padding:5px 14px}.hg{font-size:34px}.hgt{font-size:15px}.hgt .cd{font-size:18px}
  #cover.sky button{min-height:36px;font-size:13px}#cover.sky .row{flex-wrap:wrap}#cover.sky .prow{padding:3px 8px;margin:2px 0}
 }
+#upd{position:fixed;inset:0;z-index:99999;background:#0d2230;color:#f4ead2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}#upd h1{font-size:24px;margin:0}#upd p{max-width:420px;margin:0}
 #wait{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;background:#0b2233ee;border:2px solid #c9922f;border-radius:20px;padding:8px 16px;display:none;white-space:nowrap;pointer-events:none}
 #nick,#fq{font-size:18px;padding:8px;border-radius:8px;border:2px solid #c9922f;width:12em;max-width:80vw;text-align:center}#max{font-size:20px;padding:4px 10px;border-radius:8px}.dim{color:#9fb6c2;font-size:13px}.chk{display:block;margin:6px}.chk input{width:18px;height:18px;vertical-align:middle}#rsize{font-size:20px;padding:4px 10px;border-radius:8px}.prow{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:5px 0;flex-wrap:wrap}.prow span{padding-left:6px;text-align:left;flex:1;min-width:9em}.prow button{padding:7px 9px;font-size:13px}#flist,#found{width:min(420px,92vw)}
 #side{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;max-height:70vh;max-height:70dvh;overflow:auto;z-index:8;background:#12293af7;border:2px solid #c9922f;border-radius:16px 16px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box}#side>.row:first-child{justify-content:space-between;margin-top:0}#msgs{max-height:34vh;overflow:auto;word-break:break-word}#side input{flex:1;min-width:0;font-size:16px;padding:9px;border-radius:8px;border:2px solid #c9922f}#side{border:20px solid transparent;border-image:url(img/fr_panel.webp) 46/20px stretch;border-radius:0;background:linear-gradient(#173a52,#0f2636) border-box;color:#f4ead2;padding:0 4px calc(4px + env(safe-area-inset-bottom))}#side b{color:#f6dc8d;font-family:Georgia,serif;font-size:18px}#side button{border:10px solid transparent;border-image:url(img/fr_gold.webp) 30/10px stretch;border-radius:10px;background:linear-gradient(#f7d77c,#d6a033);color:#2f1c0a;font:700 15px Georgia,serif;min-height:40px;padding:0 10px;box-shadow:none}#side button.alt{border-image:url(img/fr_btn.webp) 26/10px stretch;background:linear-gradient(#1b3f78,#0e2250);color:#f4dca0}#side input{border:2px solid #b8862a;background:#0e1a33;color:#f3e3b8}
@@ -310,7 +311,7 @@ function start(o){
  const homes=homeList(),missions=deal(n);
  for(let i=0;i<n;i++){const[hx,hy]=homes[i];
   P.push({i,goal:null,told:false,stuck:null,x:hx,y:hy,hx,hy,need:missions[i],hand:['oro','argento','rum',fortune()],ai:i>=hu,last:null})}
- MT=cleanTimes(MATCH_TIMES||TIMES);humans=hu;if(!(typeof NET!='undefined'&&NET)&&typeof BASE!='undefined'){BASE.forEach((v,i)=>NAMES[i]=v);if(hu==1&&typeof ME!='undefined'&&ME.name&&typeof myName=='function')NAMES[0]=myName()}if(hu==1){P[0].skin=wallet.ship;P[0].upg=perks();if(P[0].upg.stiva)P[0].hand.push(fortune())}scatter();makeFog();buildLayer();cur=0;round=1;over=false;busy=false;msgs=[];lastHuman=-1;limit={};span=Math.min(N,17);
+ MT=cleanTimes(MATCH_TIMES||TIMES);humans=hu;if(!(typeof NET!='undefined'&&NET)&&typeof BASE!='undefined'){BASE.forEach((v,i)=>NAMES[i]=v);if(hu==1&&typeof ME!='undefined'&&ME.name&&typeof myName=='function')NAMES[0]=myName()}if(hu==1){P[0].skin=myShip();P[0].glow=ACC?shipGlow(ME.id):'';P[0].upg=perks();if(P[0].upg.stiva)P[0].hand.push(fortune())}scatter();makeFog();buildLayer();cur=0;round=1;over=false;busy=false;msgs=[];lastHuman=-1;limit={};span=Math.min(N,17);
  $('setup').hidden=true;$('game').hidden=false;log('⚓ I pirati salpano!');typeof gameStarted=='function'&&gameStarted();turn()
 }
 const count=(p,k)=>p.hand.filter(c=>c==k).length;
@@ -810,7 +811,7 @@ function shipSprite(col,skin='base'){
  const grad=(x0,y0,x1,y1,...s)=>{const l=g.createLinearGradient(x0,y0,x1,y1);s.forEach((v,i)=>l.addColorStop(i/(s.length-1),v));return l};
  const path=(d,f,st)=>{const p=new Path2D(d);g.fillStyle=f;g.fill(p);if(st){g.strokeStyle=st;g.lineWidth=2;g.stroke(p)}};
  g.fillStyle='#ffffff55';g.beginPath();g.ellipse(96,164,88,13,0,0,7);g.fill();g.fillStyle='#00203066';g.beginPath();g.ellipse(100,166,70,9,0,0,7);g.fill();
- if(SHIPART[h.id]){SHIPART[h.id](g,{path,lg:grad,dot:(x,y,r,f)=>{g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,7);g.fill()},
+ const art=SHIPART[skin]||SHIPART[h.id];if(art){art(g,{path,lg:grad,dot:(x,y,r,f)=>{g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,7);g.fill()},
    mast:(x,y0,y1,cl='#3a220e')=>{g.strokeStyle=cl;g.lineWidth=5;g.beginPath();g.moveTo(x,y0);g.lineTo(x,y1);g.stroke()},
    band:(x,y,w)=>{g.fillStyle=col;g.fillRect(x,y,w,5)},flag:(x,y)=>path('M'+x+' '+y+'L'+(x-30)+' '+(y-7)+'L'+(x-20)+' '+(y+2)+'L'+(x-30)+' '+(y+10)+'L'+x+' '+(y+9)+'Z',col,'#1008')},col);return sprites[id]=c}
  g.strokeStyle='#3a220e';g.lineWidth=5;g.beginPath();g.moveTo(70,138);g.lineTo(70,22);g.moveTo(122,138);g.lineTo(122,32);g.moveTo(150,130);g.lineTo(188,104);g.stroke();
@@ -827,7 +828,7 @@ function shipSprite(col,skin='base'){
 }
 function ship(x,y,c,p,moving,tilt){const s=c*1.55,t=performance.now()/1000,ph=p.i*1.7,bob=Math.sin(t*2.2+ph)*c*.05,roll=Math.sin(t*1.6+ph)*(moving?.07:.045)+tilt;
  if(!moving){g.strokeStyle='#ffffff55';g.lineWidth=1.5;const u=(t*.6+p.i*.3)%1;g.globalAlpha=1-u;g.beginPath();g.ellipse(x,y+c*.38,c*(.45+u*.4),c*(.1+u*.12),0,0,7);g.stroke();g.globalAlpha=1}
- g.save();g.translate(x,y+bob+c*.3);g.rotate(roll);g.scale(p.dir||1,1);g.drawImage(shipSprite(COL[p.i],p.skin),-s/2,-s*.62-c*.3,s,s);g.restore();
+ g.save();g.translate(x,y+bob+c*.3);g.rotate(roll);g.scale(p.dir||1,1);if(p.glow){g.shadowColor=p.glow;g.shadowBlur=c*.45}g.drawImage(shipSprite(COL[p.i],p.skin),-s/2,-s*.62-c*.3,s,s);g.restore();
  const nm=typeof NAMES!='undefined'&&NAMES[p.i];if(nm){const fs=Math.max(11,Math.round(c*.3));g.save();g.font='700 '+fs+'px Georgia,serif';g.textAlign='center';g.textBaseline='middle';
   const w=g.measureText(nm).width+fs*.9,h=fs*1.45,bx=x-w/2,by=y+bob+c*.52,r=h/2;g.beginPath();g.moveTo(bx+r,by);g.arcTo(bx+w,by,bx+w,by+h,r);g.arcTo(bx+w,by+h,bx,by+h,r);g.arcTo(bx,by+h,bx,by,r);g.arcTo(bx,by,bx+w,by,r);g.closePath();
   g.fillStyle='#f6ebcfee';g.fill();g.lineWidth=p.i==cur?3:1.5;g.strokeStyle=p.i==cur?'#e0a21c':'#8a5d1c';g.stroke();g.fillStyle='#3a2708';g.fillText(nm,x,by+h/2+1);g.restore()}}
@@ -1055,8 +1056,8 @@ async function follow(n){while(n.live){const a=await n.next('a'),g=gen;n.handlin
 const stateHash=()=>JSON.stringify([round,cur,P.map(p=>[p.x,p.y,p.stuck,[...p.hand].sort()]),[...spots].slice(0,12)]);
 function mulberry(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const cleanUpg=o=>Object.fromEntries(UPG.map(u=>{const v=+(o&&o[u.id]);return[u.id,u.bonus.includes(v)?v:0]}));
-const shipId=x=>SHIPS.some(q=>q.id==x)?String(x):'base';
-function begin(o){NET.roster=o.roster;NET.mode=o.mode==='random'?'random':'';typeof endQ=='function'&&endQ();NET.gid=String(o.gid||'').replace(/[^A-Z0-9]/g,'').slice(0,12);(o.bots||[]).forEach(j=>NET.gone[j]=true);o.roster.forEach((r,i)=>NAMES[i]=r.name);rnd=mulberry(o.seed);NET.turns=0;const k=o.roster.length;MATCH_OFF=o.off||{};MATCH_TIMES=o.times;start({n:k,hu:k,nd:o.nd,size:o.size});o.roster.forEach((r,i)=>{if(P[i]){P[i].skin=shipId(r.ship);P[i].upg=cleanUpg(r.upg);if(P[i].upg.stiva)P[i].hand.push(['f1','f1','f2','f2','f3','fuga','antidoto','libero'][Math.floor(rnd()*8)])}});MATCH_OFF=null;MATCH_TIMES=null;tools();follow(NET);navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>wakeLock=l).catch(()=>{})}
+const shipId=(x,id)=>{const m=id&&playShip(id);return m&&m.ship==x||SHIPS.some(q=>q.id==x)?String(x):'base'};
+function begin(o){NET.roster=o.roster;NET.mode=o.mode==='random'?'random':'';typeof endQ=='function'&&endQ();NET.gid=String(o.gid||'').replace(/[^A-Z0-9]/g,'').slice(0,12);(o.bots||[]).forEach(j=>NET.gone[j]=true);o.roster.forEach((r,i)=>NAMES[i]=r.name);rnd=mulberry(o.seed);NET.turns=0;const k=o.roster.length;MATCH_OFF=o.off||{};MATCH_TIMES=o.times;start({n:k,hu:k,nd:o.nd,size:o.size});o.roster.forEach((r,i)=>{if(P[i]){P[i].skin=shipId(r.ship,r.id);P[i].glow=r.ship==(playShip(r.id)||{}).ship?shipGlow(r.id):'';P[i].upg=cleanUpg(r.upg);if(P[i].upg.stiva)P[i].hand.push(['f1','f1','f2','f2','f3','fuga','antidoto','libero'][Math.floor(rnd()*8)])}});MATCH_OFF=null;MATCH_TIMES=null;tools();follow(NET);navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>wakeLock=l).catch(()=>{})}
 function newPeer(id){const p=new Peer(id,window.PEER_OPTS||{});p.on('disconnected',()=>{if(PEER==p)setTimeout(()=>{if(PEER==p&&p.disconnected&&!p.destroyed)p.reconnect()},800)});return p}
 function answering(p){p.on('call',call=>{const n=NET;if(!n)return call.close();const j=n.roster.findIndex(r=>r.peer==call.peer);
  if(j<0||!MIC||!isFriend(n.roster[j].id))return call.close();call.answer(MIC);listen(n,j,call)})}
@@ -1193,7 +1194,7 @@ function friendsMenu(){leave();endQ();const u=panel('<div class="rib">👥 Amici
 function hostRoom(friend,rnd){leave();const code=rand(5),link=(APP?(newHome()||{url:'https://vasiler16-roman.github.io/mar-dei-relitti/'}).url:location.origin+location.pathname)+'?stanza='+code,guests=[];let size=rnd?rnd.size:+$('size').value,max=rnd?RANGE[size][1]:RANGE[size][0],bots=false,started=false;
  const u=panel('<h1>'+(rnd?'Partita casuale':'Stanza')+'</h1><p class="code">'+code+'</p><label>Mappa <select id="rsize">'+Object.keys(RANGE).filter(k=>[...$('size').options].some(o=>o.value==k)).map(k=>'<option value="'+k+'">'+k+'×'+k+'</option>').join('')+'</select></label> <label>Giocatori <select id="max"></select></label><label class="chk"><input type="checkbox" id="bots"> Riempi i posti vuoti con bot 🤖</label><div id="who"></div><p class="dim">Invita un amico</p><div id="inv"></div>',[['Invia il link',async()=>{try{if(navigator.share)await navigator.share({title:'Mar dei Relitti',url:link});else{await navigator.clipboard.writeText(link);u.st('Link copiato')}}catch(e){u.st(link)}}],['Inizia',()=>go()],['Annulla',cancel,1]]);
  const startBtn=()=>[...u.c.querySelector('.brow').children][1];
- const roster=()=>{const names=[];return[{id:ME.id,name:myName(),peer:PEER.id,cups:Math.max(0,wallet.cups|0),ship:shipId(wallet.ship),upg:perks()},...guests.map(g=>g.info)].map(r=>{let name=r.name,k=2;while(names.includes(name))name=r.name.slice(0,12)+' '+k++;names.push(name);return{...r,name}})};
+ const roster=()=>{const names=[];return[{id:ME.id,name:myName(),peer:PEER.id,cups:Math.max(0,wallet.cups|0),ship:shipId(myShip(),ME.id),upg:perks()},...guests.map(g=>g.info)].map(r=>{let name=r.name,k=2;while(names.includes(name))name=r.name.slice(0,12)+' '+k++;names.push(name);return{...r,name}})};
  const draw=()=>{if(started||!$('who'))return;const r=roster();$('who').textContent='';r.forEach((x,i)=>{const d=el('div','',(i+1)+'. '+x.name);d.style.color=COL[i];$('who').appendChild(d)});startBtn().disabled=!ready_();u.st(r.length<max?'⏳ Persone nella stanza: '+r.length+' di '+max:'');guests.forEach(g=>g.conn.open&&g.conn.send({t:'lobby',names:r.map(x=>x.name),max}))};
  function ready_(){const k=guests.length+1;if(rnd)return k>=rnd.min;return bots||k>=RANGE[size][0]&&guests.length>0}
  function go(){if(started||!PEER||!PEER.id||!ready_())return;started=true;const list=roster(),conns=[null,...guests.map(g=>g.conn)],n=channel(0,conns);
@@ -1209,7 +1210,7 @@ function hostRoom(friend,rnd){leave();const code=rand(5),link=(APP?(newHome()||{
  p.on('error',e=>{if(PEER==p&&!NET)u.st('Errore di collegamento ('+e.type+'). Riprova.')});
  p.on('connection',conn=>{let g=null;
   conn.on('data',m=>{if(m.t=='hello'&&!g){if(started||guests.length+1>=max||isBlocked(cleanId(m.id))){conn.send({t:'full'});setTimeout(()=>conn.close(),500);return}
-     g={conn,info:{id:cleanId(m.id),name:clean(m.name)||'Pirata',peer:conn.peer,cups:Math.max(0,Math.min(1e6,+m.cups||0)),ship:shipId(m.ship),upg:cleanUpg(m.upg)}};guests.push(g);draw();if(guests.length+1>=max)go()}
+     g={conn,info:{id:cleanId(m.id),name:clean(m.name)||'Pirata',peer:conn.peer,cups:Math.max(0,Math.min(1e6,+m.cups||0)),ship:shipId(m.ship,cleanId(m.id)),upg:cleanUpg(m.upg)}};guests.push(g);draw();if(guests.length+1>=max)go()}
    else if(g&&g.net&&NET==g.net)fromPeer(g.net,conn,m)});
   conn.on('close',()=>{if(!g)return;if(!started){guests.splice(guests.indexOf(g),1);draw()}else if(NET==g.net&&NET)drop_(g.net,g.index)})})}
 function joinRoom(pre,auto,rnd){leave();if(typeof FLAGS!='undefined'&&FLAGS.blocked)return void panel('<h1>Accesso bloccato</h1>',[['Chiudi',cancel,1]]);const u=panel('<h1>'+(rnd?'Partita casuale':'Entra in una stanza')+'</h1><input id="nick" maxlength="14" placeholder="Il tuo nome"><br><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="CODICE"><div id="who"></div>',[['Entra',go_],['Annulla',cancel,1]]);
@@ -1218,11 +1219,11 @@ function joinRoom(pre,auto,rnd){leave();if(typeof FLAGS!='undefined'&&FLAGS.bloc
   clearTimeout(tm);tm=setTimeout(()=>{if(PEER==p&&!heard)u.st('Nessuna risposta. Controlla il codice; se è giusto, la rete potrebbe bloccare il collegamento: prova con i dati mobili.')},15000);
   p.on('error',e=>{if(PEER==p&&!NET&&rnd&&e.type=='peer-unavailable'){leave();return void setTimeout(()=>randomMatch(rnd.size),800)}if(PEER==p&&!NET)u.st(e.type=='peer-unavailable'?code==INVCODE?'La stanza non c\'è più: chi ti ha invitato potrebbe aver chiuso il gioco.':'Stanza non trovata. Controlla il codice.':'Errore di collegamento ('+e.type+'). Riprova.')});
   p.on('open',()=>{const conn=p.connect(PRE+code,{reliable:true});
-   conn.on('open',()=>conn.send({t:'hello',id:ME.id,name:myName(),cups:Math.max(0,wallet.cups|0),ship:shipId(wallet.ship),upg:perks()}));
+   conn.on('open',()=>conn.send({t:'hello',id:ME.id,name:myName(),cups:Math.max(0,wallet.cups|0),ship:shipId(myShip(),ME.id),upg:perks()}));
    conn.on('data',m=>{heard=true;if(PEER!=p)return;
     if(m.t=='full'){if(rnd){REFUSED.add(code);leave();return void setTimeout(()=>randomMatch(rnd.size),1200)}u.st('La stanza è già piena o la partita è iniziata.')}
     else if(m.t=='lobby'){const w=$('who');if(!w)return;w.textContent='';m.names.forEach((x,i)=>{const d=el('div','',(i+1)+'. '+clean(x));d.style.color=COL[i];w.appendChild(d)});u.st('⏳ Sei dentro: '+m.names.length+' di '+m.max+'. Aspetta che si parta.')}
-    else if(m.t=='start'){m.bots=(m.bots||[]).map(Number);m.roster=m.roster.map(r=>({id:cleanId(r.id),name:clean(r.name)||'Pirata',peer:String(r.peer),cups:Math.max(0,Math.min(1e6,+r.cups||0)),ship:shipId(r.ship),upg:cleanUpg(r.upg)}));n=NET=channel(m.me,[conn]);n.seen[0]=Date.now();hide();begin(m)}
+    else if(m.t=='start'){m.bots=(m.bots||[]).map(Number);m.roster=m.roster.map(r=>({id:cleanId(r.id),name:clean(r.name)||'Pirata',peer:String(r.peer),cups:Math.max(0,Math.min(1e6,+r.cups||0)),ship:shipId(r.ship,cleanId(r.id)),upg:cleanUpg(r.upg)}));n=NET=channel(m.me,[conn]);n.seen[0]=Date.now();hide();begin(m)}
     else if(n)fromPeer(n,conn,m)});
    conn.on('close',()=>{if(n&&NET==n&&n.live&&n.host==0)migrate(n)})})};if(rnd)u.c.classList.add('rnd');if(auto)go_()}
 $('online').onclick=onlineMenu;$('amici').onclick=friendsMenu;
@@ -1652,10 +1653,9 @@ function chatBox(title,send){modal(title,box=>{const list=el('div');list.id='mch
 function soloChat(){chatBox('💬 Chat col moderatore',t=>{if(banLeft()){toast('Chat bloccata: ancora '+span_(banLeft()));return false}if(rude(t)){toast(strike());return false}MODCHAT.push([myName(),t]);chatList();if(liveId)db('live/'+liveId+'/state','PUT',{s:snapshot()}).catch(()=>{})})}
 
 /* la nave ammiraglia del moderatore (disegno scelto dal creatore) */
-const MODSHIP=new Image();later('img/nave_mod.webp',MODSHIP);
-function drawMods(){const list=WATCH?[WATCH.me,...Object.values(WATCH.others)]:Object.values(MODS);if(!list.length||!liveOn()&&!WATCH)return;const{cs,ox,oy}=view(),bob=Math.sin(performance.now()/450)*cs*.06;
- list.forEach(m=>{if(!(m.x>=0&&m.y>=0&&m.x<N&&m.y<N)||!MODSHIP.complete||!MODSHIP.naturalWidth)return;const x=(m.x+.5-ox)*cs,y=(m.y+.5-oy)*cs,w=Math.max(cs*2.7,46),h=w*MODSHIP.naturalHeight/MODSHIP.naturalWidth;
-  g.save();g.drawImage(MODSHIP,x-w/2,y-h*.62+bob,w,h);g.textAlign='center';g.textBaseline='middle';g.font='bold 11px Georgia';g.lineWidth=3;g.strokeStyle='#000b';g.fillStyle='#ffd34d';const t='🛡️ '+String(m.name).slice(0,14);g.strokeText(t,x,y+h*.38+8);g.fillText(t,x,y+h*.38+8);g.restore()})}
+function drawMods(){const list=WATCH?[[WATCH.uid,WATCH.me],...Object.entries(WATCH.others)]:Object.entries(MODS);if(!list.length||!liveOn()&&!WATCH)return;const{cs,ox,oy}=view(),bob=Math.sin(performance.now()/450)*cs*.06;
+ list.forEach(([uid,m])=>{const k=modShip(uid),im=shipPic(k.ship);if(!(m.x>=0&&m.y>=0&&m.x<N&&m.y<N)||!im.complete||!im.naturalWidth)return;const x=(m.x+.5-ox)*cs,y=(m.y+.5-oy)*cs,w=Math.max(cs*2.7,46)*k.size,h=w*im.naturalHeight/im.naturalWidth;
+  g.save();if(k.glow){g.shadowColor=k.glow;g.shadowBlur=w*.22}g.drawImage(im,x-w/2,y-h*.62+bob,w,h);g.shadowBlur=0;g.textAlign='center';g.textBaseline='middle';g.font='bold 11px Georgia';g.lineWidth=3;g.strokeStyle='#000b';g.fillStyle=k.color;const t=(k.icon?k.icon+' ':'')+String(m.name).slice(0,14);g.strokeText(t,x,y+h*.38+8);g.fillText(t,x,y+h*.38+8);g.restore()})}
 {const p=paint;paint=function(){p();drawMods()}}
 
 /* ---- la parte del moderatore (index.html?modera=ID) ---- */
@@ -1908,6 +1908,33 @@ if(APP){const s=shop;shop=()=>{s();const n=adLeft(),c=document.querySelector('.s
  const st=settings;settings=()=>{const was=$('settings');st();if(was||!AD.options)return;const x=$('settings').firstChild,r=el('div','setx');r.append(button('Scelte sulla pubblicità',()=>plug('AdMob').showPrivacyOptionsForm().catch(()=>{}),1));x.insertBefore(r,x.lastChild)};
  /* il consenso si chiede sulla home, solo se la pubblicità è accesa */
  const iv=setInterval(()=>{if(!(PUBB.on||PUBB.rew)||!$('game').hidden||$('modal')||$('cover').style.display=='flex')return;clearInterval(iv);adStart()},2000)}
+
+/* ---- navi dei moderatori: si scelgono nel pannello (config/modships). Le immagini si scaricano solo se servono ---- */
+const STAFFIMG={reale:['Drago Reale','img/nave_reale.webp'],mod:['Ammiraglia blu','img/nave_mod.webp'],mod_rossa:['Ammiraglia rossa','img/nave_mod_rossa.webp'],mod_verde:['Ammiraglia verde','img/nave_mod_verde.webp'],mod_nera:['Ammiraglia nera','img/nave_mod_nera.webp']};
+const staffPic={},hex_=(v,d)=>/^#[0-9a-f]{6}$/i.test(v||'')?v:d;
+function shipPic(id){if(SHIPIMG[id])return SHIPIMG[id];if(!STAFFIMG[id])id='mod';if(!staffPic[id]){staffPic[id]=new Image();staffPic[id].src=STAFFIMG[id][1]}return staffPic[id]}
+const shipName=id=>STAFFIMG[id]?STAFFIMG[id][0]:(SHIPS.find(h=>h.id==id)||SHIPS[0]).name;
+const modShip=uid=>{const m=(CFG.modships||{})[uid]||{};return{ship:STAFFIMG[m.ship]||SHIPIMG[m.ship]?m.ship:'mod',size:Math.max(.6,Math.min(1.8,+m.size||1)),glow:hex_(m.glow,''),color:hex_(m.color,'#ffd34d'),icon:[...String(m.icon===undefined?'🛡️':m.icon)].slice(0,4).join('')}};
+/* come nave propria quando si gioca: solo l'aspetto, e solo se nel pannello c'è l'ID di chi la usa */
+const playShip=id=>{const m=Object.values(CFG.modships||{}).find(m=>m&&m.play&&m.id&&m.id==id);return m&&(STAFFIMG[m.ship]||SHIPIMG[m.ship])?m:null};
+const myShip=()=>{const m=ACC&&playShip(ME.id);return m?m.ship:wallet.ship};
+const shipGlow=id=>{const m=playShip(id);return m?hex_(m.glow,''):''};
+Object.keys(STAFFIMG).forEach(k=>{SHIPART[k]=(g,T,col)=>{const im=shipPic(k);if(!(im.complete&&im.naturalWidth)){setTimeout(()=>Object.keys(sprites).filter(x=>x.endsWith(k)).forEach(x=>delete sprites[x]),400);return SHIPART.base(g,T,col)}
+ const s=Math.min(184/im.naturalWidth,150/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;g.imageSmoothingQuality='high';g.drawImage(im,(192-w)/2,168-h,w,h)}});
+{const s=shop;shop=()=>{s();const m=ACC&&playShip(ME.id),c=document.querySelector('.shopc .item');if(m&&c)c.before(el('p','','🛡️ Quando giochi usi la nave da moderatore «'+shipName(m.ship)+'». Per tornare alle navi della tua flotta, togli la spunta nel pannello.'))};$('shop').onclick=()=>shop()}
+
+/* ---- app: aggiornamento obbligatorio e invito a scaricarla ---- */
+const APPV=+(navigator.userAgent.match(/\bMdrApp\/(\d+)/)||[])[1]||0;
+const appCfg=()=>{const a=CFG.app||{};return{min:+a.min||0,url:/^https:\/\/\S+$/.test(a.url||'')?a.url:'',show:!!a.show}};
+const oldApp=()=>{const a=appCfg();return APP&&a.url&&a.min>APPV};
+function updBox(){const on=oldApp()&&$('game').hidden&&!WATCH;let d=$('upd');if(!on){d&&d.remove();return}if(d)return;
+ d=el('div');d.id='upd';d.append(el('h1','','⚓ È disponibile un aggiornamento'),el('p','','Per continuare a giocare installa la nuova versione: così tutti i pirati giocano con le stesse regole.'),button('Aggiorna',()=>window.open(appCfg().url,'_blank')),el('small','','La tua versione: '+APPV+' · richiesta: '+appCfg().min));document.body.appendChild(d)}
+setInterval(updBox,1000);
+{const s=start;start=function(o){if(oldApp()&&$('game').hidden)return updBox();return s(o)}}
+/* nel browser, solo sui telefoni Android e solo se acceso dal pannello */
+const getApp=()=>{const a=appCfg();return!APP&&a.show&&a.url&&/Android/.test(navigator.userAgent)?a.url:''};
+{const s=settings;settings=()=>{const was=$('settings');s();if(was)return;const x=$('settings').querySelector('.namebox2'),u=getApp();if(u)x.before(button('📲 Scarica l\'app',()=>window.open(u,'_blank')));if(APP&&APPV)$('settings').querySelector('.st2').textContent='Versione dell\'app: '+APPV}}
+setInterval(()=>{const u=getApp();if(!u||!$('game').hidden||$('modal')||$('settings')||$('cover').style.display=='flex'||load('mdr-getapp','')==new Date().toDateString())return;keep('mdr-getapp',new Date().toDateString());toast('📲 C\'è l\'app per Android: tocca qui per scaricarla',()=>window.open(u,'_blank'))},3000);
 
 /* ---- installazione come app ---- */
 $('cog').onclick=settings;

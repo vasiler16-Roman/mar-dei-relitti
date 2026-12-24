@@ -13,8 +13,10 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - run: npm ci
+      # il gioco legge qui il numero di versione, per l'aggiornamento obbligatorio
+      - run: sed -i "s#MdrApp/1\"#MdrApp/$VERSION_CODE\"#" capacitor.config.json && grep MdrApp capacitor.config.json
       # le notifiche si accendono solo quando c'e' il file di Firebase
-      - run: if [ -f android/app/google-services.json ]; then sed -i 's#MdrApp/1"#MdrApp/1 push"#' capacitor.config.json; fi
+      - run: if [ -f android/app/google-services.json ]; then sed -i -E 's#(MdrApp/[0-9]+)"#\1 push"#' capacitor.config.json; fi
       - run: npx cap sync android
       - run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "platforms;android-37" "build-tools;37.0.0" >/dev/null || true
       - run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug bundleRelease
