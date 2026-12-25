@@ -66,11 +66,11 @@ async function load(){const[players,accounts,bans,flags,mods,config,log,live,del
 const online=p=>Date.now()-p.seen<90000,banned=p=>(DATA.bans[p.uid]||{}).until>Date.now(),blocked=p=>(DATA.flags[p.uid]||{}).blocked;
 const ago=t=>{if(!t)return'mai';const m=(Date.now()-t)/60000;return m<2?'adesso':m<60?Math.round(m)+' min fa':m<1440?Math.round(m/60)+' ore fa':Math.round(m/1440)+' giorni fa'};
 
-function draw(){const P=DATA.players,tabs=[['stats','📊 Dashboard'],['players','Giocatori'],['check','🔎 Controlli'],['games','🛡️ Partite'],['chat','💬 Chat'],['reports','🚩 Segnalazioni'+(Object.keys(DATA.reports).length?' ('+Object.keys(DATA.reports).length+')':'')],['log','📜 Log'],...(ADMIN?[['gifts','🎁 Regali'],['game','Economia e partite'],['pubb','📺 Pubblicità'],['navi','⚓ Navi moderatori'],['rank','🏆 Classifica'],['rand','🎲 Casuali'],['manage','Gestione']]:[])];
+function draw(){const P=DATA.players,tabs=[['stats','📊 Dashboard'],['players','Giocatori'],['check','🔎 Controlli'],['games','🛡️ Partite'],['chat','💬 Chat'],['reports','🚩 Segnalazioni'+(Object.keys(DATA.reports).length?' ('+Object.keys(DATA.reports).length+')':'')],['log','📜 Log'],...(ADMIN?[['gifts','🎁 Regali'],['game','Economia e partite'],['pubb','📺 Pubblicità'],['eventi','🎉 Eventi'],['navi','⚓ Navi moderatori'],['rank','🏆 Classifica'],['rand','🎲 Casuali'],['manage','Gestione']]:[])];
  $('app').replaceChildren(
   el('nav',{},...tabs.map(([k,t])=>btn(t,()=>{tab=k;draw()},tab!=k)),btn('↻',act(async()=>{}),true),btn('Esci',logout,true)),
   dim('Account: '+P.filter(p=>p.acc).length+' · online: '+P.filter(online).length+' · bannati: '+P.filter(banned).length+' · bloccati: '+P.filter(blocked).length+(ADMIN?'':' · sei moderatore')),
-  ({stats:statsView,rank:rankView,rand:randView,games:gamesView,reports:reportsView,log:logView,players:playersView,check:checkView,card:cardView,chat:chatView,gifts:giftsView,game:gameView,pubb:pubbView,navi:naviView,manage:manageView})[tab]())}
+  ({stats:statsView,rank:rankView,rand:randView,games:gamesView,reports:reportsView,log:logView,players:playersView,check:checkView,card:cardView,chat:chatView,gifts:giftsView,game:gameView,pubb:pubbView,navi:naviView,eventi:eventiView,manage:manageView})[tab]())}
 
 /* ---- classifica: coppe e ranghi ---- */
 const RANK_NAMES=['Mozzo','Marinaio','Corsaro','Bucaniere','Capitano','Comandante','Ammiraglio','Leggenda'];
@@ -112,7 +112,7 @@ function statsView(){const P=DATA.players,now=Date.now(),acc=P.filter(p=>p.acc),
  const own={};acc.forEach(p=>((p.w||{}).ships||[]).forEach(s=>own[s]=(own[s]||0)+1));
  const rk=Array(8).fill(0);P.filter(p=>p.cups>0).forEach(p=>rk[rankOf(p.cups,cfg.ranks)]++);
  const top=P.filter(p=>p.cups>0).sort((a,b)=>b.cups-a.cups).slice(0,10);
- const nameOf=id=>(SHIPS.find(s=>s[0]==id)||[0,id])[1],mapOf=k=>k.replace('map_','')+'×'+k.replace('map_','');
+ const nameOf=id=>EVD[id]?EVD[id].ship:EVD[id.slice(2)]?EVD[id.slice(2)].wake:(SHIPS.find(s=>s[0]==id)||[0,id])[1],mapOf=k=>k.replace('map_','')+'×'+k.replace('map_','');
  return el('div',{},el('h2',{textContent:'Giocatori'}),el('div',{className:'row',style:'flex-wrap:wrap;gap:8px'},tile('Online adesso (circa)',P.filter(online).length),tile('Attivi nelle ultime 24 ore',day(864e5)),tile('Attivi negli ultimi 7 giorni',day(6048e5)),tile('Account totali',acc.length),tile('Nell\'elenco (anche ospiti)',P.length),tile('Nuovi account (7 giorni)',acc.filter(p=>now-(+p.created||0)<6048e5).length)),
   el('h2',{textContent:'Partite (ultimi '+(days.length||0)+' giorni con dati)'}),card(bars(sum('games_'),k=>({games_random:'🎲 casuali',games_friends:'👥 con amici',games_room:'🏠 stanze',games_bot:'🤖 contro bot'})[k]||k),dim('Ricerche casuali: '+(tot.search||0)+' · spostati di mappa: '+(tot.moved||0)+' · finite contro un bot: '+(tot.botfallback||0)+' · partite totali: '+sum('games_').reduce((a,x)=>a+x[1],0))),
   el('h2',{textContent:'Mappe giocate'}),card(bars(sum('map_'),mapOf)),
@@ -155,7 +155,7 @@ function playersView(){return searchBox(()=>DATA.players,p=>{const w=p.w||{},b=D
    ADMIN&&p.acc&&(DATA.del[p.uid]?btn('Ripristina account',act(async()=>{await db('deleted/'+p.uid,'DELETE');await note('Ripristinato '+p.name,p.uid,'','restore')},'Ripristinato'),true):btn('Elimina account (90 giorni)',()=>{if(!confirm('Eliminare l\'account di '+p.name+'? Hai 90 giorni per ripristinarlo.'))return;const w=askWhy('Eliminazione di '+p.name);if(!w)return;act(async()=>{await db('deleted/'+p.uid,'PUT',{at:stamp,until:Date.now()+90*864e5,by:'admin',nk:p.nk||'',nick:String(p.name).slice(0,14)});await note('Eliminato (ripristinabile per 90 giorni) '+p.name,p.uid,w,'delete')},'Eliminato')()},true)),
    ADMIN&&!p.acc&&btn('Cancella dati',()=>{if(!confirm('Cancellare i progressi di '+p.name+'? Non si può annullare.'))return;const w=askWhy('Cancellazione dati di '+p.name);if(!w)return;act(async()=>{await db('flags/'+p.uid+'/blocked','PUT',true);for(const x of['accounts/','players/','gifts/'])await db(x+p.uid,'DELETE');if(p.nk)await db('nicks/'+p.nk,'DELETE');await note('Cancellati i dati di '+p.name,p.uid,w,'wipe')},'Cancellati')()},true)),...(mine.length?[el('b',{textContent:'Storico'}),...mine.slice(0,30).map(l=>dim(fmt(l)))]:[dim('Nessuna azione registrata.')]));
  return card(el('b',{textContent:(online(p)?'🟢 ':'⚪ ')+p.name}),dim((p.acc?'account':'ospite')+' · ID '+(p.id||'?')+' · ultimo accesso: '+ago(p.seen)+(DATA.mods[p.uid]?' · moderatore':'')+(banned(p)?' · 🚫 ban fino al '+new Date(b.until).toLocaleString('it'):'')+(blocked(p)?' · ⛔ bloccato'+(mine.find(l=>l.kind=='block')?' da '+mine.find(l=>l.kind=='block').by+' il '+new Date(mine.find(l=>l.kind=='block').at).toLocaleDateString('it')+(mine.find(l=>l.kind=='block').why?' · motivo: '+mine.find(l=>l.kind=='block').why:''):' · nessun motivo registrato'):'')+(DATA.del[p.uid]?' · 🗑️ eliminato, definitivo il '+new Date(DATA.del[p.uid].until).toLocaleDateString('it'):'')),
-  p.acc&&dim((w.o||0)+' ori · '+(w.d||0)+' diamanti · '+((w.ships||[]).length||1)+' navi · '+(w.wins||0)+' vittorie'),p.acc&&row(btn('📋 Apri la scheda',()=>openCard(p.uid))),det)})}
+  p.acc&&dim((w.o||0)+' ori · '+(w.d||0)+' diamanti · '+((w.ships||[]).length||1)+' navi · '+(w.ev&&w.ev.own&&Object.keys(w.ev.own).length?Object.keys(w.ev.own).map(k=>EVD[k]?EVD[k].ship:(EVD[k.slice(2)]||{}).wake||k).join(', ')+' · ':'')+(w.wins||0)+' vittorie'),p.acc&&row(btn('📋 Apri la scheda',()=>openCard(p.uid))),det)})}
 
 /* ---- scheda del giocatore: cosa possiede, registro, togli e ridai ---- */
 let cardUid='';const openCard=uid=>{cardUid=uid;tab='card';draw();scrollTo(0,0)};
@@ -259,6 +259,53 @@ function naviView(){const uids=[S.uid,...Object.keys(DATA.mods).filter(u=>u!=S.u
    row(label('Grandezza',size)),row(el('label',{},glowOn,' Bagliore '),glow,label('Colore del nome',color),label('Simbolo',icon)),el('label',{className:'row'},play,'Usala anche quando gioca (solo aspetto, nessun vantaggio)'),!(p&&p.id)&&dim('Per usarla quando gioca serve che apra il gioco almeno una volta con l\'account.'),
    row(btn('💾 Salva',act(async()=>{await db('config/modships/'+uid,'PUT',{ship,size:size.value/100,glow:glowOn.checked?glow.value:'',color:color.value,icon:sym(),play:play.checked,id:p&&p.id||''});await note('Nave da moderatore di '+name+': '+(pics.find(x=>x[0]==ship)||pics[1])[1],uid)},'Salvato: vale entro un minuto'))))};
  return el('div',{},dim('La nave che si vede quando un moderatore entra in una partita. Solo tu puoi cambiarle. Per aggiungere un moderatore: Giocatori → Nomina moderatore.'),...uids.map(one))}
+
+/* ---- eventi: temi, date, missioni e prezzi (config/ev) ---- */
+/* ---- eventi: regole uguali per gioco, pannello e server (config/ev). m: 0 spento, 1 nelle date, 2 sempre. L'ultimo dell'elenco vince se due temi si sovrappongono ---- */
+const EVD={
+ natale:{t:'Natale',i:'🎄',a:'12-08',b:'01-06',ship:'Stella di Natale',wake:'Scia di fiocchi di neve',win:5,on:3,day:4,so:0,sd:40,wo:0,wd:15},
+ capodanno:{t:'Capodanno',i:'🎆',a:'12-29',b:'01-03',ship:'Fenice di Mezzanotte',wake:'Scia di scintille d\'oro',win:5,on:3,day:3,so:0,sd:50,wo:0,wd:20}};
+const evIs=id=>Object.prototype.hasOwnProperty.call(EVD,String(id));
+const evNum=(v,d,a,b)=>v===''||v==null||!isFinite(+v)?d:Math.max(a,Math.min(b,Math.round(+v)));
+const evMd=(v,d)=>/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v||'')?v:d;
+const evConf=c=>Object.fromEntries(Object.entries(EVD).map(([id,d])=>{const v=((c||{}).ev||{})[id]||{},n=(k,a,b)=>evNum(v[k],d[k],a,b);
+ return[id,{t:d.t,i:d.i,m:evNum(v.m,1,0,2),a:evMd(v.a,d.a),b:evMd(v.b,d.b),ship:String(v.ship||d.ship).slice(0,24),wake:String(v.wake||d.wake).slice(0,30),win:n('win',0,99),on:n('on',0,99),day:n('day',0,60),so:n('so',0,1e7),sd:n('sd',0,1e7),wo:n('wo',0,1e7),wd:n('wd',0,1e7),sell:evNum(v.sell,1,0,1),mis:evNum(v.mis,1,0,1),mus:evNum(v.mus,1,0,1)}]}));
+/* giorno in Italia, AAAA-MM-GG */
+const evDay=ms=>{const p={};new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(ms)).forEach(x=>p[x.type]=x.value);return p.year+'-'+p.month+'-'+p.day};
+const evOpen=(e,ms)=>{if(e.m!=1)return e.m==2;const x=evDay(ms).slice(5);return e.a<=e.b?e.a<=x&&x<=e.b:x>=e.a||x<=e.b};
+/* edizione: Natale che finisce a gennaio resta quello dell'anno prima */
+const evEd=(id,e,ms)=>{const d=evDay(ms),y=+d.slice(0,4);return id+(e.a>e.b&&d.slice(5)<=e.b?y-1:y)};
+const evHas=(w,k)=>!!(w.ev&&w.ev.own&&w.ev.own[k]);
+function evTidy(w){if(!w.ev)return w;const v=w.ev&&typeof w.ev=='object'?w.ev:{},own={},p={};
+ for(const id in EVD){if((v.own||{})[id])own[id]=1;if((v.own||{})['s_'+id])own['s_'+id]=1}
+ Object.entries(v.p||{}).filter(([k,x])=>x&&typeof x=='object'&&EVD[k.slice(0,-4)]).sort((a,b)=>a[0].slice(-4)<b[0].slice(-4)?-1:1).slice(-6).forEach(([k,x])=>p[k]={w:evNum(x.w,0,0,999),o:evNum(x.o,0,0,999),d:evNum(x.d,0,0,999),g:String(x.g||'').slice(0,10)});
+ w.ev={own,p,ship:own[v.ship]&&EVD[v.ship]?v.ship:'',wake:EVD[v.wake]&&own['s_'+v.wake]?v.wake:''};return w}
+const evProg=(w,id,e,ms)=>({w:0,o:0,d:0,g:'',...(((w.ev||{}).p||{})[evEd(id,e,ms)]||{})});
+/* conta un passo ('w' vittoria, 'o' partita online, 'd' giorno) in tutti gli eventi aperti e consegna i premi; dice se è cambiato qualcosa */
+function evStep(w,E,ms,k){let ch=false;for(const id in E){const e=E[id];if(!e.mis||!evOpen(e,ms)||!(e.win||e.on||e.day))continue;const p=evProg(w,id,e,ms),day=evDay(ms);
+  if(k=='d'){if(p.g==day)continue;p.g=day}p[k]=Math.min(999,p[k]+1);ch=true;
+  w.ev=w.ev||{};w.ev.p={...w.ev.p,[evEd(id,e,ms)]:p};const own=w.ev.own={...w.ev.own},all=p.w>=e.win&&p.o>=e.on&&p.d>=e.day;
+  if(e.day?p.d>=e.day:all)own['s_'+id]=1;if(all)own[id]=1}
+ if(ch)evTidy(w);return ch}
+/* acquisto con ori e diamanti: '' se va bene, altrimenti il motivo */
+function evBuy(w,E,ms,id,what){const e=evIs(id)&&E[id],s=what=='wake',k=s?'s_'+id:id;if(!e)return'evento sconosciuto';if(evHas(w,k))return'';if(!e.sell||!evOpen(e,ms))return'non in vendita';
+ const o=s?e.wo:e.so,d=s?e.wd:e.sd;if(w.o<o||w.d<d)return'non hai abbastanza ori o diamanti';w.o-=o;w.d-=d;w.ev={...w.ev,own:{...(w.ev||{}).own,[k]:1}};evWear(w,s?null:id,s?id:null);return''}
+/* cosa si usa: '' per togliere, null per lasciare com'è */
+function evWear(w,ship,wake){if(!w.ev&&!ship&&!wake)return;w.ev={...w.ev};if(ship!=null)w.ev.ship=ship;if(wake!=null)w.ev.wake=wake;evTidy(w)}
+
+const MESI='gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre'.split(' ');
+function eventiView(){const E=evConf(CFG),now=Date.now(),srv=!!+(CFG.srv||{}).on,note_=dim('');
+ if(srv)fetch(ECO).then(r=>r.json()).then(x=>{if(!(x.v>=7))note_.textContent='⚠️ Il server di ori e diamanti è acceso ma ha il codice vecchio: i temi funzionano, le missioni e gli acquisti degli eventi restano fermi finché non incolli la versione 7 su Cloudflare.'}).catch(()=>{});
+ const one=([id,e])=>{const D=EVD[id],m=el('select',{},new Option('Automatico, nelle date','1'),new Option('Sempre acceso','2'),new Option('Spento','0'));m.value=e.m;
+  const data=v=>{const g=numIn(+v.slice(3)),k=el('select',{},...MESI.map((t,i)=>new Option(t,i+1)));g.min=1;g.max=31;k.value=+v.slice(0,2);return{g,k,get:()=>{const a=+k.value,d=Math.round(+g.value),x=String(a).padStart(2,'0')+'-'+String(d).padStart(2,'0');if(!(d>=1&&d<=new Date(2028,a,0).getDate()))throw Error('data non valida: '+g.value+' '+MESI[a-1]);return x}}};
+  const a=data(e.a),b=data(e.b),F=Object.fromEntries(['win','on','day','so','sd','wo','wd'].map(k=>[k,numIn(e[k])])),mis=chk('Missioni accese',e.mis),sell=chk('In vendita durante l\'evento',e.sell),mus=chk('Musica sulla home',e.mus),ship=el('input',{value:e.ship,maxLength:24}),wake=el('input',{value:e.wake,maxLength:30});
+  const save=act(async()=>{const c=(k,h)=>evNum(F[k].value,D[k],0,h);await db('config/ev/'+id,'PUT',{m:+m.value,a:a.get(),b:b.get(),win:c('win',99),on:c('on',99),day:c('day',60),so:c('so',1e7),sd:c('sd',1e7),wo:c('wo',1e7),wd:c('wd',1e7),mis:mis.c.checked?1:0,sell:sell.c.checked?1:0,mus:mus.c.checked?1:0,ship:ship.value.trim()||D.ship,wake:wake.value.trim()||D.wake});await note('Evento '+e.t+': '+m.selectedOptions[0].text.toLowerCase())},'Salvato: vale entro un minuto');
+  return el('div',{},el('h2',{textContent:e.i+' '+e.t+(evOpen(e,now)?' · 🟢 in corso':'')}),card(row(label('Stato',m)),row(label('Dal',a.g),a.k,label('al',b.g),b.k),mus.row,
+   el('b',{textContent:'Missioni'}),mis.row,row(label('Vittorie',F.win),label('Partite online',F.on),label('Giorni di gioco',F.day)),dim('0 = missione tolta. Con i giorni si vince la scia, con tutte le missioni la nave. Chi vince tiene il premio per sempre.'),
+   el('b',{textContent:'Nave'}),row(label('Nome',ship),label('ori',F.so),label('💎',F.sd)),el('b',{textContent:'Scia'}),row(label('Nome',wake),label('ori',F.wo),label('💎',F.wd)),sell.row,
+   el('div',{className:'gal'},el('img',{src:'img/nave_'+id+'.webp',alt:'',loading:'lazy'}),el('img',{src:'img/ev_'+id+'_win.webp',alt:'',loading:'lazy'})),
+   row(btn('💾 Salva',save),btn('👁️ Anteprima',()=>window.open('index.html?evento='+id,'_blank'),true),btn('Valori iniziali',()=>confirm('Rimettere date, missioni e prezzi iniziali di '+e.t+'?')&&act(async()=>{await db('config/ev/'+id,'DELETE');await note('Evento '+e.t+': valori iniziali')},'Rimessi')(),true))))};
+ return el('div',{},dim('Il tema cambia tutte le schermate, per tutti. Se due eventi si sovrappongono si vede quello più in basso, e le missioni valgono per entrambi. L\'anteprima la vedi solo tu.'),note_,...Object.entries(E).map(one))}
 
 /* ---- server di ori, diamanti e coppe ---- */
 const ECO='https://notifiche.mardeirelitti.workers.dev/eco';
