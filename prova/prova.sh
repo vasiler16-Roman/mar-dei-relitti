@@ -13,13 +13,13 @@ test -n "$(adb shell pidof $P)"
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 7; adb exec-out screencap -p > $E/2_orizzontale.png; true
 adb shell settings put system user_rotation 0; sleep 5
 # entra come ospite e avvia una partita
-tocca(){ for t in 1 2 3 4 5 6; do adb shell rm -f /sdcard/u.xml; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/u.xml 2>/dev/null | grep -qi "$1" && break; sleep 4; done; B=$(adb shell cat /sdcard/u.xml 2>/dev/null | tr '>' '\n' | grep -iE "(text|content-desc)=\"[^\"]*$1" | head -1 | grep -oE 'bounds="[^"]+' | grep -oE '[0-9]+' | tr '\n' ' '); [ -n "$B" ] || { G="$G [$1 non trovato]"; return 0; }; set -- $B; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 6; }
-tocca "Ho letto"
-tocca "Gioca come ospite"; adb exec-out screencap -p > $E/3_ospite.png; true
-tocca "Salpa"; adb exec-out screencap -p > $E/4_partita.png; true
+tocca(){ for t in 1 2 3 4 5 6; do adb shell rm -f /sdcard/u.xml; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/u.xml 2>/dev/null | grep -qiE "$1" && break; sleep 4; done; B=$(adb shell cat /sdcard/u.xml 2>/dev/null | tr '>' '\n' | grep -iE "(text|content-desc)=\"[^\"]*($1)" | head -1 | grep -oE 'bounds="[^"]+' | grep -oE '[0-9]+' | tr '\n' ' '); [ -n "$B" ] || { G="$G [$1 non trovato]"; return 0; }; set -- $B; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 6; }
+tocca "Ho letto|Got it"
+tocca "Gioca come ospite|Play as a guest"; adb exec-out screencap -p > $E/3_ospite.png; true
+tocca "Salpa|Set sail"; adb exec-out screencap -p > $E/4_partita.png; true
 # video con premio (serve la voce accesa nel pannello)
 adb shell pm clear $P >/dev/null; adb logcat -c; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 15
-tocca "Ho letto"; tocca "Gioca come ospite"; sleep 10; dice consenso "$(schermo)"; adb exec-out screencap -p > $E/5_consenso.png
+tocca "Ho letto|Got it"; tocca "Gioca come ospite|Play as a guest"; sleep 10; dice consenso "$(schermo)"; adb exec-out screencap -p > $E/5_consenso.png
 for t in 1 2 3 4 5; do adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true
   B=$(adb shell cat /sdcard/u.xml 2>/dev/null | tr '>' '\n' | grep -E '(text|content-desc)="(Consent|Acconsento)"' | grep -oE 'bounds="[^"]+' | grep -oE '[0-9]+' | tr '\n' ' ' || true); [ -n "$B" ] || break; set -- $B
   X=$((($1+$3)/2)); Y=$((($2+$4)/2)); T="$T $X,$Y"; adb shell input swipe $X $Y $X $Y 120; sleep 5; done; dice premuto "$T"
