@@ -166,6 +166,33 @@
     }
    }
   },
+  "plog": {
+   ".read": "auth != null && (root.child('admins').child(auth.uid).val() === true || root.child('mods').child(auth.uid).val() === true)",
+   "$uid": {
+    "$id": {
+     ".write": "auth != null && auth.uid == $uid && auth.token.email != null && !data.exists() && newData.exists() && root.child('config').child('log').child('on').val() == 1",
+     ".validate": "newData.hasChildren(['k','at']) && $id.length >= 8 && $id.length <= 20",
+     "k": {
+      ".validate": "newData.isString() && newData.val().length <= 12"
+     },
+     "x": {
+      ".validate": "newData.isString() && newData.val().length <= 300"
+     },
+     "at": {
+      ".validate": "newData.val() == now"
+     },
+     "$other": {
+      ".validate": false
+     }
+    }
+   }
+  },
+  "arcm": {
+   ".read": "auth != null && root.child('admins').child(auth.uid).val() === true"
+  },
+  "hold": {
+   ".read": "auth != null && root.child('admins').child(auth.uid).val() === true"
+  },
   "panel": {
    ".read": "auth != null && (root.child('admins').child(auth.uid).val() === true || root.child('mods').child(auth.uid).val() === true)",
    ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"

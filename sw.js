@@ -8,10 +8,13 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!='GET'||new URL(
  if(v&&!r.headers.has('range'))return e.respondWith((async()=>{const c=await caches.open(A),h=await c.match(v);if(h)return h;const n=await fetch(v);if(n.ok)c.put(v,n.clone());return n})());
  e.respondWith(fetch(r,{cache:'no-cache'}).then(res=>{if(res.ok){const copy=res.clone();caches.open(C).then(c=>c.put(r,copy))}return res}).catch(()=>caches.match(r,{ignoreSearch:true})))});
 /* invito o messaggio da un amico */
+const NT={"it":["Un amico","ti ha scritto","Tocca per leggere il messaggio.","ti invita a giocare","Tocca per entrare nella stanza","vale fino alle"],"en":["A friend","wrote to you","Tap to read the message.","invites you to play","Tap to enter the room","valid until"],"ro":["Un prieten","ți-a scris","Atinge ca să citești mesajul.","te invită la joc","Atinge ca să intri în cameră","valabil până la"],"fr":["Un ami","t'a écrit","Touche pour lire le message.","t'invite à jouer","Touche pour entrer dans le salon","valable jusqu'à"],"de":["Ein Freund","hat dir geschrieben","Tippe, um die Nachricht zu lesen.","lädt dich zum Spielen ein","Tippe, um dem Raum beizutreten","gültig bis"],"es":["Un amigo","te ha escrito","Toca para leer el mensaje.","te invita a jugar","Toca para entrar en la sala","válido hasta las"],"pt":["Um amigo","escreveu para você","Toque para ler a mensagem.","convida você para jogar","Toque para entrar na sala","válido até as"]};
+const lng=async()=>{try{const r=await caches.match('lingua',{cacheName:'mdr-lang'}),l=r&&await r.text();return NT[l]?l:'it'}catch(e){return'it'}};
 self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(x){}
- if(d.dm)return e.waitUntil(self.registration.showNotification('💬 '+(d.name||'Un amico')+' ti ha scritto',{body:'Tocca per leggere il messaggio.',icon:base+'icon-192.png',badge:base+'icon-192.png',tag:'chat-'+d.dm,renotify:true,data:d}));
- const h=d.until?new Date(d.until).toLocaleTimeString('it',{hour:'2-digit',minute:'2-digit'}):'';
- e.waitUntil(self.registration.showNotification('🏴‍☠️ '+(d.name||'Un amico')+' ti invita a giocare',{body:'Tocca per entrare nella stanza'+(h?' (vale fino alle '+h+')':'')+'.',icon:base+'icon-192.png',badge:base+'icon-192.png',tag:'invito-'+(d.name||''),renotify:true,data:d}))});
+ e.waitUntil((async()=>{const l=await lng(),n=NT[l],who=d.name||n[0];
+ if(d.dm)return self.registration.showNotification('💬 '+who+' '+n[1],{body:n[2],icon:base+'icon-192.png',badge:base+'icon-192.png',tag:'chat-'+d.dm,renotify:true,data:d});
+ const h=d.until?new Date(d.until).toLocaleTimeString(l,{hour:'2-digit',minute:'2-digit'}):'';
+ return self.registration.showNotification('🏴‍☠️ '+who+' '+n[3],{body:n[4]+(h?' ('+n[5]+' '+h+')':'')+'.',icon:base+'icon-192.png',badge:base+'icon-192.png',tag:'invito-'+(d.name||''),renotify:true,data:d})})())});
 self.addEventListener('notificationclick',e=>{e.notification.close();const d=e.notification.data||{};e.waitUntil((async()=>{
  const w=(await clients.matchAll({type:'window',includeUncontrolled:true})).find(c=>c.url.startsWith(base)&&!c.url.includes('admin.html'));
  if(w&&d.dm){w.postMessage({t:'dm',id:d.dm,name:d.name});return w.focus()}
